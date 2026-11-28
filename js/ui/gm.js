@@ -23,7 +23,8 @@ function viewGm() {
     ${!Store.gmReady ? `<div class="gm-warn">⚠ Il database non ha ancora il ruolo GM: esegui <b>supabase/schema.sql</b> nell'editor SQL di Supabase.</div>` : ""}
 
     <div class="section-title"><h2>☠ Nemici <span class="hint">${enemies.length}</span></h2>
-      <span class="en-actions"><button type="button" class="btn small yellow" data-action="gm-gen-enemy">⚄ Genera nemico</button>
+      <span class="en-actions"><button type="button" class="btn small yellow" data-action="gm-gen-encounter">⚄ Genera incontro</button>
+      <button type="button" class="btn small yellow ghost" data-action="gm-gen-enemy">⚄ Genera nemico</button>
       <button type="button" class="btn ghost small" data-action="gm-new-enemy">+ Nemico a mano</button></span></div>
     ${enemies.length ? `<div class="en-grid">${enemies.map(enemyCard).join("")}</div>`
       : `<p class="hint">Nessun nemico. «Genera nemico» crea una scheda semplificata come quelle del manuale scegliendo Fascia (1 Scagnozzi → 4 Boss), Livello (Base, Hardened, Elite) e, se vuoi, un Ruolo (Solo, Tech, Medtech, Nomade, Netrunner).</p>`}

@@ -1690,6 +1690,24 @@ a.quest-tag:hover { background: color-mix(in srgb, var(--c) 20%, transparent); }
 .en-check .warn { color: var(--yellow); }
 .en-check .ok { color: var(--green); }
 .en-sum { color: var(--text); }
+/* generatore di incontri */
+.enc-par { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
+.enc-gen { display: flex; align-items: flex-end; min-width: 0; }
+.enc-gen .btn { width: 100%; white-space: normal; }
+.enc-head { margin: 4px 0 10px; }
+.enc-list { display: grid; gap: 8px; }
+.enc-g { border: 1px solid var(--line); border-left: 3px solid var(--yellow); padding: 8px 10px; display: grid; gap: 6px; min-width: 0; }
+.enc-g.enc-c { border-left-color: #ff8a3d; }
+.enc-g.enc-b { border-left-color: var(--red); }
+.enc-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.enc-slot { font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); min-width: 70px; }
+.enc-name { flex: 1 1 180px; min-width: 0; width: auto; padding: 3px 6px; }
+.enc-tier { font-size: 12px; color: var(--cyan); }
+.enc-n { display: inline-flex; align-items: center; gap: 4px; }
+.enc-n b { min-width: 30px; text-align: center; }
+.enc-sum { display: grid; gap: 2px; font-size: 13px; }
+.enc-wpns { color: var(--muted); }
+.enc-wpns b, .enc-stats b { color: var(--yellow); font-weight: normal; }
 .en-nat { font-family: var(--font-mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
 .en-nat b { color: var(--green); }
 .sh-row.en-sk { grid-template-columns: 1fr 80px 64px 56px 28px; }
