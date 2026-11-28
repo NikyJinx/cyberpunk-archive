@@ -10,7 +10,8 @@
 // by = codice casuale di questo dispositivo (non l'email: le mappe viaggiano sul canale pubblico).
 const DRAW_TOOLS = [
   ["move", "✋", "Muovi token e mappa"], ["ruler", "📏", "Righello: trascina per misurare (lo vedono tutti)"],
-  ["ping", "📍", "Ping: clicca per segnalare un punto, trascina per un'area (lo vedono tutti) · anche Alt + clic"], ["free", "✏", "Matita"],
+  ["ping", "📍", "Ping: clicca per segnalare un punto, trascina per un'area (lo vedono tutti) · anche Alt + clic"],
+  ["boom", "💣", "Granata: l'area di 10 × 10 m segue il mouse; clicca per posizionarla, poi «💥 Esplodi» (la vedono tutti)"], ["free", "✏", "Matita"],
   ["line", "╱", "Linea con la misura"], ["rect", "▭", "Rettangolo"], ["square", "◻", "Quadrato"], ["circle", "◯", "Cerchio: trascina dal centro"],
   ["shift", "✥", "Sposta: trascina un disegno o una forma (clic = selezionala per cambiarne colore e riempimento)"],
   ["erase", "⌫", "Gomma: clicca una forma per cancellarla"],
@@ -150,7 +151,7 @@ function drawBarFull() {
   const bgCtl = L === "map" && m && m.image ? `<span class="tt-sep"></span><button type="button" class="tt-tool tt-txt" data-action="tt-bg-fit" title="Rimetti l'immagine a coprire tutta la mappa">↺ Adatta</button>
     <label class="tt-chk" title="Acceso: l'immagine si sposta e si ridimensiona di casella in casella. Spento: libera"><input type="checkbox" data-bg-snap ${ls.get("nc-bg-snap", true) ? "checked" : ""}> griglia</label>
     <label class="tt-chk" title="Ridimensionando, l'immagine tiene le sue proporzioni"><input type="checkbox" data-bg-keep ${ls.get("nc-bg-keep", true) ? "checked" : ""}> proporzioni</label>` : "";
-  return `${layers}${DRAW_TOOLS.filter(([k]) => draw || k === "move" || k === "ruler" || k === "ping").map(([k, ic, tip]) => `<button type="button" class="tt-tool ${tt.tool === k ? "on" : ""}" data-action="tt-tool" data-tool="${k}" title="${esc(tip)}" aria-label="${esc(tip)}">${ic}</button>`).join("")}
+  return `${layers}${DRAW_TOOLS.filter(([k]) => draw || k === "move" || k === "ruler" || k === "ping" || k === "boom").map(([k, ic, tip]) => `<button type="button" class="tt-tool ${tt.tool === k ? "on" : ""}" data-action="tt-tool" data-tool="${k}" title="${esc(tip)}" aria-label="${esc(tip)}">${ic}</button>`).join("")}
     ${draw ? `<span class="tt-sep"></span>${DRAW_COLORS.map(c => `<button type="button" class="tt-color ${c === tt.color ? "on" : ""}" data-action="tt-color" data-c="${c}" style="--c:${c}" aria-label="Colore ${c}"></button>`).join("")}${fillBtn}
       ${sel ? `<span class="tt-sep"></span><span class="tt-zbar" title="Piano della forma selezionata nel suo layer">${[["back", "⤓", "Porta in fondo"], ["down", "↓", "Scendi di un piano"], ["up", "↑", "Sali di un piano"], ["front", "⤒", "Porta in primo piano"]]
         .map(([z, ic, tip]) => `<button type="button" class="tt-tool" data-action="tt-shape-z" data-z="${z}" title="${tip}" aria-label="${tip}">${ic}</button>`).join("")}</span>` : ""}
@@ -167,6 +168,7 @@ function setTool(k) {
   if (tt.tool === "ruler" && k !== "ruler") rulerSend(null);   // il mio righello sparisce anche dagli schermi degli altri
   tt.tool = DRAW_TOOLS.some(t => t[0] === k) ? k : "move";
   tt.selShape = null; drawCur = null; drawTmp(null); drawLabel(null, "");
+  if (tt.tool !== "boom") boomClear();
   renderDrawBar();
 }
 // fn riceve e restituisce le forme del layer attivo; le altre restano come sono
@@ -238,6 +240,7 @@ function drawDown(ev, cellAt) {
     return true;
   }
   if (tt.tool === "ping") { const p = cellAt(ev); drawCur = { k: "ping", a: p, b: p, id: ev.pointerId }; try { $("#tt-wrap").setPointerCapture(ev.pointerId); } catch {} return true; }
+  if (tt.tool === "boom") { const p = cellAt(ev); drawCur = { k: "boom", a: p, b: p, id: ev.pointerId }; try { $("#tt-wrap").setPointerCapture(ev.pointerId); } catch {} boomAim(p, ev); return true; }
   if (tt.tool !== "ruler" && !canDraw()) return true;
   const p = cellAt(ev);
   drawCur = { k: tt.tool, a: p, b: p, pts: [[p.x, p.y]], id: ev.pointerId };
@@ -256,6 +259,7 @@ function drawMove(ev, cellAt) {
     drawLabel(ev, d.dx || d.dy ? sqLabel(Math.max(Math.abs(Math.round(d.dx)), Math.abs(Math.round(d.dy)))) : "");
     return true;
   }
+  if (d.k === "boom") { boomAim(p, ev); return true; }
   if (d.k === "ping") {
     const r = pingR(d.a, p);
     drawTmp(r ? { k: "circle", x1: d.a.x, y1: d.a.y, x2: d.a.x + r, y2: d.a.y } : null); drawLabel(ev, r ? `ping · raggio ${r} caselle · ${r * 2} m` : "");
@@ -278,6 +282,7 @@ function drawUp(ev, cancel) {
     return true;
   }
   if (d.k === "ping") { drawTmp(null); drawLabel(ev, ""); if (!cancel) pingAt(d.a, pingR(d.a, d.b)); return true; }
+  if (d.k === "boom") { drawLabel(ev, ""); if (cancel) boomShow(); else boomSet(d.b); return true; }
   // il righello resta disegnato finché non ne tracci un altro (o cambi strumento)
   if (d.k === "ruler") { drawLabel(ev, ""); rulerSend(cancel ? null : drawShape("ruler", d.a, d.b), true); return true; }
   drawTmp(null); drawLabel(ev, "");
@@ -377,6 +382,163 @@ function pingAt(p, r = 0, send = true, who = "", c = "") {
   box.appendChild(g);
   setTimeout(() => g.remove(), 3600);
 }
+// ---------- GRANATA ----------
+// Esplosivi del manuale: colpiscono tutti in un'area di 10 × 10 m, cioè 5 × 5 caselle da 2 m attorno alla casella scelta.
+// Come il ping, non si salva: passa sul canale in tempo reale ({ t: "boom", map, x, y, who }).
+const BOOM_R = 2;   // caselle attorno al centro
+const boomCell = p => ({ x: Math.floor(num(p.x)), y: Math.floor(num(p.y)) });
+// token toccati dall'area (anche solo in parte); ognuno vede solo i token che ha
+function boomHits(m, c) {
+  const x0 = c.x - BOOM_R, y0 = c.y - BOOM_R, x1 = c.x + BOOM_R + 1, y1 = c.y + BOOM_R + 1;
+  return mapTokens(m).filter(t => { const s = tokSize(t), tx = num(t.x), ty = num(t.y); return tx < x1 && tx + s > x0 && ty < y1 && ty + s > y0; });
+}
+// mira: l'area segue il mouse; il clic la posiziona (tt.boom) e si conferma con «💥 Esplodi»
+tt.boom = null;
+const boomAimSvg = (c, fixed, who = "") => { const P = v => v * CELL;
+  return `<rect class="fx-boom-aim ${fixed ? "set" : ""}" x="${P(c.x - BOOM_R)}" y="${P(c.y - BOOM_R)}" width="${P(BOOM_R * 2 + 1)}" height="${P(BOOM_R * 2 + 1)}"/><circle class="fx-boom-dot" cx="${P(c.x + .5)}" cy="${P(c.y + .5)}" r="8"/>`
+    + (who ? `<text class="fx-boom-who" x="${P(c.x + .5)}" y="${P(c.y - BOOM_R) - 10}">💣 ${esc(who)}</text>` : ""); };
+function boomAim(p, ev, fixed = false) {
+  const c = boomCell(p), box = $("#tt-draw-tmp"), n = boomHits(curMap(), c).length;
+  if (box) box.innerHTML = boomAimSvg(c, fixed);
+  if (ev) drawLabel(ev, `💣 10 × 10 m${n ? ` · ${n} token nell'area` : ""}`);
+  boomAimSend(c, fixed);
+}
+// la mia mira agli altri: solo quando cambia casella o la posiziono (al massimo ogni 80 ms); c = null = toglila
+let aimLast = 0, aimTimer = null, aimSig = "";
+function boomAimSend(c, fixed = false) {
+  const m = curMap(); if (!fxShared(m)) return;
+  const sig = c ? `${m.id}:${c.x}:${c.y}:${fixed ? 1 : 0}` : "";
+  if (sig === aimSig) return; aimSig = sig;
+  const msg = c ? { t: "boomaim", map: m.id, by: drawMe(), who: fxWho(), x: c.x, y: c.y, set: !!fixed } : { t: "boomaim", map: m.id, by: drawMe(), clear: true };
+  clearTimeout(aimTimer);
+  const go = () => { aimLast = Date.now(); Store.send(msg); };
+  if (!c || fixed || Date.now() - aimLast > 80) go(); else aimTimer = setTimeout(go, 80);
+}
+// le mire degli altri: spariscono con l'esplosione, con «Annulla» o dopo un po' senza notizie
+tt.aims = {};
+function boomAimLive(msg) {
+  const by = String(msg.by || ""); if (!by || by === drawMe()) return;
+  if (msg.clear) delete tt.aims[by];
+  else tt.aims[by] = { map: String(msg.map || ""), who: String(msg.who || "").slice(0, 40), x: Math.floor(num(msg.x)), y: Math.floor(num(msg.y)), set: !!msg.set, at: Date.now() };
+  if (onTable()) renderFx();
+}
+// passando il mouse con la granata in mano (finché non l'hai posizionata)
+function boomHover(ev, cellAt) {
+  if (tt.tool !== "boom" || tt.boom || drawCur) return false;
+  boomAim(cellAt(ev), ev); return true;
+}
+function boomSet(p) {
+  tt.boom = boomCell(p); boomShow();
+}
+function boomShow() {
+  const ask = $("#tt-boom-ask"), m = curMap();
+  if (!tt.boom || !m) { if (ask) ask.hidden = true; return; }
+  boomAim(tt.boom, null, true);
+  const hits = boomHits(m, tt.boom);
+  if (ask) { ask.hidden = false; ask.innerHTML = `<span>💣 Area 10 × 10 m · ${hits.length ? `<b>${hits.length}</b> token<span class="boom-names">: ${esc(hits.slice(0, 4).map(tokName).join(", "))}${hits.length > 4 ? ` e altri ${hits.length - 4}` : ""}</span>` : "nessun token"} <small class="boom-names">· clicca altrove per spostarla</small></span>
+    <button type="button" class="btn small" data-action="tt-boom-go">💥 Esplodi</button><button type="button" class="btn ghost small" data-action="tt-boom-x">✕ Annulla</button>`; }
+}
+function boomClear() {
+  tt.boom = null; const ask = $("#tt-boom-ask"); if (ask) ask.hidden = true;
+  if (tt.tool === "boom" || !drawCur) drawTmp(null);
+  boomAimSend(null);
+}
+function boomGo() {
+  if (!tt.boom) return;
+  const c = tt.boom; boomClear(); boomAt({ x: c.x, y: c.y });
+}
+function boomAt(p, send = true, who = "") {
+  const m = curMap(), box = $("#tt-fx .fx-pings"); if (!m) return;
+  const c = boomCell(p), P = v => v * CELL, cx = P(c.x + .5), cy = P(c.y + .5);
+  if (send && fxShared(m)) Store.send({ t: "boom", map: m.id, x: c.x, y: c.y, who: fxWho(), by: drawMe() });
+  const hits = boomHits(m, c);
+  if (send) toast(`💣 Esplosione${hits.length ? `: ${hits.map(tokName).join(", ")}` : ": nessun token nell'area"}`);
+  if (!box) return;
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.setAttribute("class", "fx-boom");
+  g.innerHTML = who ? `<text x="${cx}" y="${P(c.y - BOOM_R) - 10}">💣 ${esc(who)}</text>` : "";
+  box.appendChild(g);
+  boomFx(cx, cy);
+  // i token colpiti lampeggiano per qualche secondo
+  const els = hits.map(t => $(`.tt-token[data-tok="${CSS.escape(t.id)}"]`)).filter(Boolean);
+  els.forEach(el => el.classList.add("boom-hit"));
+  setTimeout(() => { g.remove(); els.forEach(el => el.classList.remove("boom-hit")); }, 4500);
+}
+// ---------- esplosione: particelle su un canvas sopra la mappa ----------
+// lampo, palla di fuoco, onda d'urto, scintille, detriti, fumo, braci e bruciatura che resta qualche secondo.
+// Il canvas sta nelle coordinate della mappa (si ingrandisce con lo zoom) e sparisce da solo.
+function boomFx(cx, cy) {
+  const board = $("#tt-board"); if (!board) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const R = CELL * 4.5, S = R * 2, q = clamp((window.devicePixelRatio || 1) * (tt.zoom || 1), .6, 2);
+  const cv = document.createElement("canvas");
+  cv.className = "fx-boom-cv"; cv.width = Math.round(S * q); cv.height = Math.round(S * q);
+  cv.style.cssText = `left:${cx - R}px;top:${cy - R}px;width:${S}px;height:${S}px`;
+  board.appendChild(cv);
+  const g = cv.getContext("2d"); g.scale(q, q);
+  const rnd = (a, b) => a + Math.random() * (b - a), O = R;   // O = centro nel canvas
+  const out = (sp, a = rnd(0, Math.PI * 2)) => ({ vx: Math.cos(a) * sp, vy: Math.sin(a) * sp });
+  const fire = [], sparks = [], smoke = [], debris = [], embers = [];
+  for (let i = 0; i < (reduce ? 0 : 54); i++) fire.push({ x: O, y: O, ...out(rnd(90, 520)), r: rnd(16, 32), g: rnd(55, 120), life: rnd(.55, 1.3), t: -rnd(0, .1), h: rnd(-1, 1) });
+  for (let i = 0; i < (reduce ? 0 : 60); i++) sparks.push({ x: O, y: O, ...out(rnd(260, 760)), life: rnd(.25, .7), t: 0, w: rnd(1, 2.6) });
+  for (let i = 0; i < (reduce ? 0 : 26); i++) smoke.push({ x: O + rnd(-20, 20), y: O + rnd(-20, 20), ...out(rnd(25, 110)), r: rnd(26, 46), g: rnd(22, 48), life: rnd(2.2, 3.4), t: -rnd(.12, .45), s: rnd(.4, .65) });
+  for (let i = 0; i < (reduce ? 0 : 14); i++) debris.push({ x: O, y: O, ...out(rnd(150, 420)), a: rnd(0, 6), va: rnd(-12, 12), z: rnd(3, 7), life: rnd(.6, 1.1), t: 0 });
+  for (let i = 0; i < (reduce ? 0 : 30); i++) embers.push({ x: O, y: O, ...out(rnd(30, 200)), life: rnd(1.2, 2.6), t: -rnd(.05, .3), f: rnd(0, 6) });
+  const T = reduce ? 1.2 : 4.2, t0 = performance.now();
+  // colore del fuoco con l'età: bianco → giallo → arancione → rosso → fumo scuro
+  const fireCol = k => k < .15 ? [255, 255, 235] : k < .35 ? [255, 215, 90] : k < .6 ? [255, 130, 35] : k < .85 ? [200, 50, 20] : [70, 40, 35];
+  const blob = (x, y, r, [cr, cg, cb], a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, `rgba(${cr},${cg},${cb},${a})`); gr.addColorStop(.45, `rgba(${cr},${cg},${cb},${a * .55})`); gr.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+  let last = t0, dt = 0;
+  // attrito che non dipende dai fotogrammi al secondo
+  const damp = (p, k) => { const f = Math.exp(-k * dt); p.vx *= f; p.vy *= f; };
+  const frame = now => {
+    const t = (now - t0) / 1000; dt = Math.min(.05, (now - last) / 1000); last = now;
+    g.clearRect(0, 0, S, S);
+    // bruciatura a terra: resta e sfuma alla fine
+    const scA = Math.min(1, t / .25) * (t > T - 1 ? Math.max(0, (T - t) / 1) : 1);
+    if (scA > 0) { g.globalCompositeOperation = "source-over"; const gr = g.createRadialGradient(O, O, 0, O, O, CELL * 1.7);
+      gr.addColorStop(0, `rgba(10,6,4,${.75 * scA})`); gr.addColorStop(.6, `rgba(25,14,8,${.45 * scA})`); gr.addColorStop(1, "rgba(25,14,8,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(O, O, CELL * 1.7, 0, Math.PI * 2); g.fill(); }
+    // fumo (sotto il fuoco)
+    g.globalCompositeOperation = "source-over";
+    for (const p of smoke) { p.t += dt; if (p.t < 0 || p.t > p.life) continue; const k = p.t / p.life;
+      p.x += p.vx * dt; p.y += p.vy * dt; damp(p, .8); p.r += p.g * dt;
+      blob(p.x, p.y, p.r, [45, 42, 46], p.s * Math.sin(Math.PI * Math.min(1, k * 1.15))); }
+    // detriti
+    for (const p of debris) { p.t += dt; if (p.t > p.life) continue; const k = p.t / p.life;
+      p.x += p.vx * dt; p.y += p.vy * dt; damp(p, 2.6); p.a += p.va * dt;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = `rgba(30,24,20,${1 - k})`; g.fillRect(-p.z / 2, -p.z / 2, p.z, p.z * .7); g.restore(); }
+    g.globalCompositeOperation = "lighter";
+    // lampo iniziale
+    if (t < .35) blob(O, O, CELL * (1.2 + t * 7), [255, 245, 210], (1 - t / .35) * .95);
+    // onde d'urto
+    for (const [d, w, a] of [[0, 9, .8], [.08, 4, .45]]) { const k = (t - d) / .55; if (k <= 0 || k >= 1) continue;
+      const rr = CELL * .4 + (R - CELL * .4) * (1 - Math.pow(1 - k, 3));
+      g.strokeStyle = `rgba(255,220,150,${a * (1 - k)})`; g.lineWidth = w * (1 - k) + 1; g.beginPath(); g.arc(O, O, rr, 0, Math.PI * 2); g.stroke(); }
+    // palla di fuoco
+    for (const p of fire) { p.t += dt; if (p.t < 0 || p.t > p.life) continue; const k = p.t / p.life;
+      p.x += p.vx * dt; p.y += p.vy * dt; damp(p, 3.2); p.r += p.g * dt * (1 - k);
+      blob(p.x, p.y, p.r, fireCol(Math.min(1, k + p.h * .08)), (1 - k) * .62); }
+    // scintille: scie veloci che rallentano
+    for (const p of sparks) { p.t += dt; if (p.t > p.life) continue; const k = p.t / p.life;
+      const x0 = p.x, y0 = p.y; p.x += p.vx * dt; p.y += p.vy * dt; damp(p, 4);
+      g.strokeStyle = `rgba(255,${200 + Math.round(55 * (1 - k))},120,${1 - k})`; g.lineWidth = p.w;
+      g.beginPath(); g.moveTo(x0 - p.vx * .03, y0 - p.vy * .03); g.lineTo(p.x, p.y); g.stroke(); }
+    // braci che tremolano
+    for (const p of embers) { p.t += dt; if (p.t < 0 || p.t > p.life) continue; const k = p.t / p.life;
+      p.x += p.vx * dt; p.y += p.vy * dt; damp(p, 1.6);
+      const a = (1 - k) * (.55 + .45 * Math.sin(p.f + t * 22)); g.fillStyle = `rgba(255,${120 + Math.round(80 * (1 - k))},40,${a})`;
+      g.beginPath(); g.arc(p.x, p.y, 1.8, 0, Math.PI * 2); g.fill(); }
+    g.globalCompositeOperation = "source-over";
+    if (t < T && cv.isConnected) requestAnimationFrame(frame); else cv.remove();
+  };
+  requestAnimationFrame(frame);
+  // la mappa trema un attimo
+  const sz = $("#tt-sizer");
+  if (sz && !reduce) { sz.classList.remove("boom-shake"); void sz.offsetWidth; sz.classList.add("boom-shake"); setTimeout(() => sz.classList.remove("boom-shake"), 500); }
+}
 // il mio righello agli altri (al massimo ogni 80 ms; final = posizione finale, s = null = toglilo)
 let rulerLast = 0, rulerTimer = null;
 function rulerSend(s, final = false) {
@@ -395,13 +557,16 @@ function rulerLive(msg) {
 }
 function renderFx() {
   const box = $("#tt-fx .fx-rulers"), m = curMap(); if (!box || !m) return;
+  if (tt.boom) boomShow();
   box.innerHTML = Object.values(tt.rulers).filter(x => x.map === m.id).map(x => shapeSvg({ ...x.s, k: "ruler", c: "#f3e600" }, true)
-    + shapeTxt({ ...x.s, k: "ruler", label: `${x.who ? x.who + " · " : ""}${x.s.label}` })).join("");
+    + shapeTxt({ ...x.s, k: "ruler", label: `${x.who ? x.who + " · " : ""}${x.s.label}` })).join("")
+    + Object.values(tt.aims).filter(x => x.map === m.id).map(x => boomAimSvg(x, x.set, x.who || "?")).join("");
 }
-// i righelli degli altri spariscono dopo 15 secondi senza movimenti
+// i righelli degli altri spariscono dopo 15 secondi senza movimenti; le mire dopo 15 s (2 minuti se posizionate)
 setInterval(() => {
   const old = Object.keys(tt.rulers).filter(k => Date.now() - tt.rulers[k].at > 15000);
-  if (old.length) { old.forEach(k => delete tt.rulers[k]); if (onTable()) renderFx(); }
+  const oldA = Object.keys(tt.aims).filter(k => Date.now() - tt.aims[k].at > (tt.aims[k].set ? 120000 : 15000));
+  if (old.length || oldA.length) { old.forEach(k => delete tt.rulers[k]); oldA.forEach(k => delete tt.aims[k]); if (onTable()) renderFx(); }
 }, 2000);
 
 // menù del tasto destro: cosa si può fare sul token, sulla forma o sul punto cliccato
@@ -428,6 +593,7 @@ function openCtx(ev, p) {
     items.push(B("tt-shape", "🎨 Colore attuale", `${id} data-op="color"`) + B("tt-shape", "⤒ In primo piano", `${id} data-op="front"`) + B("tt-shape", "⤓ In fondo", `${id} data-op="back"`) + B("tt-shape", "🗑 Elimina", `${id} data-op="del"`, "danger"));
   }
   items.push(B("tt-ping-here", "📍 Ping qui", `data-x="${r2(p.x)}" data-y="${r2(p.y)}"`));
+  items.push(B("tt-boom-here", "💣 Granata qui…", `data-x="${r2(p.x)}" data-y="${r2(p.y)}"`));
   const menu = document.createElement("div");
   menu.id = "tt-ctx"; menu.className = "tt-ctx"; menu.setAttribute("role", "menu");
   menu.innerHTML = items.join("");

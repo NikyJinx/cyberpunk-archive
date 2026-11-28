@@ -69,6 +69,7 @@ function viewTable() {
         <div class="tt-wrap" id="tt-wrap"><div class="tt-sizer" id="tt-sizer"><div class="tt-board" id="tt-board">
           <div class="tt-bg" id="tt-bg"></div><div class="tt-grid"></div><svg class="tt-draw" id="tt-draw" aria-hidden="true"></svg><svg class="tt-arrows" id="tt-arrows" aria-hidden="true"></svg><div class="tt-tokens" id="tt-tokens"></div><svg class="tt-draw tmp" id="tt-draw-tmp" aria-hidden="true"></svg><svg class="tt-draw tt-fx" id="tt-fx" aria-hidden="true"><g class="fx-rulers"></g><g class="fx-pings"></g></svg>
         </div></div><div class="tt-ruler" id="tt-ruler" hidden></div></div>
+        <div class="tt-boom-ask" id="tt-boom-ask" hidden></div>
         <div class="tt-zoom">
           <button type="button" class="gp-btn" data-action="tt-zoom" data-d="-1" aria-label="Riduci">−</button>
           <span id="tt-zl"></span>
@@ -410,6 +411,7 @@ function bindTable() {
   wrap.addEventListener("pointermove", ev => {
     if (bgMove(ev, cellAt)) return;
     if (drawMove(ev, cellAt)) return;
+    if (boomHover(ev, cellAt)) return;
     const d = tt.drag;
     if (d) {
       const m = curMap(), { W, H } = mapSize(m), size = tokSize(d.t), p = cellAt(ev);
@@ -668,6 +670,9 @@ async function tableAction(a, el) {
     case "tt-size": { if (!t || !gmTools()) return; const n = clamp(tokSize(t) + num(el.dataset.d), 1, 6); if (n !== tokSize(t)) await saveToken({ ...t, size: n }); return; }
     case "tt-shape": return shapeOp(el.dataset.id, el.dataset.op);
     case "tt-ping-here": return pingAt({ x: num(el.dataset.x), y: num(el.dataset.y) });
+    case "tt-boom-here": if (tt.tool !== "boom") setTool("boom"); return boomSet({ x: num(el.dataset.x), y: num(el.dataset.y) });
+    case "tt-boom-go": return boomGo();
+    case "tt-boom-x": return boomClear();
     case "tt-hp": {
       if (!t || (!tokSheet(t) && !gmTools())) return;   // nemici e token generici: solo il GM
       const e = tokSheet(t), d = num(el.dataset.d);
@@ -757,6 +762,10 @@ function onLive(msg) {
   if (!msg || typeof msg !== "object") return;
   if (msg.t === "ping") { const m = curMap(); if (onTable() && m && m.id === msg.map) pingAt({ x: num(msg.x), y: num(msg.y) }, num(msg.r), false, String(msg.who || "").slice(0, 40), msg.c); return; }
   if (msg.t === "ruler") { rulerLive(msg); return; }
+  if (msg.t === "boomaim") { boomAimLive(msg); return; }
+  if (msg.t === "boom") {
+    if (msg.by && tt.aims[String(msg.by)]) { delete tt.aims[String(msg.by)]; if (onTable()) renderFx(); }
+    const m = curMap(); if (onTable() && m && m.id === msg.map) boomAt({ x: num(msg.x), y: num(msg.y) }, false, String(msg.who || "").slice(0, 40)); return; }
   if (msg.t === "move" || msg.t === "move-end") {
     const id = String(msg.id);
     if (tt.drag && tt.drag.t.id === id) return;
