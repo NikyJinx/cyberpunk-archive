@@ -334,9 +334,10 @@ function fbcHtml(e) {
   if (!f) return edit && isPerson(e) ? `<div class="fbc-off"><button type="button" class="btn ghost small" data-action="fbc-edit" data-id="${id}" title="Full Body Conversion (Going Metal): corpo, telaio, umanità del pacchetto">⚙ Full Body Conversion</button></div>` : "";
   const B = f.B, inc = B.inc.map(([ref, n]) => { const c = CW.byId(ref); return `${c ? c.name : ref}${n > 1 ? ` ×${n}` : ""}`; });
   const pk = cyberItems(e).filter(it => it.pkg && it.installed !== false).length;
-  const fx = cyberFx(e), hp = hpMaxOf(e);
-  return `<section class="fbc">
-    <header><span class="cy-title">⬢ Full Body Conversion</span><b>${esc(B.name)}</b>
+  const fx = cyberFx(e), hp = hpMaxOf(e), fold = ls.get("nc-fbc-fold", false);
+  return `<section class="fbc ${fold ? "fbc-fold" : ""}">
+    <header><button type="button" class="cb-tog" data-action="fbc-fold" title="Riduci o espandi la Full Body Conversion" aria-expanded="${!fold}">${fold ? "▸" : "▾"}</button><span class="cy-title">⬢ Full Body Conversion</span><b>${esc(B.name)}</b>
+      <span class="fbc-mini">BODY <b>${fx.body}</b> · PF ${hp} · ${num(f.hl) + num(f.bio)} HL</span>
       ${edit ? `<button type="button" class="btn ghost small" data-action="fbc-edit" data-id="${id}">✎ Corpo</button><button type="button" class="btn small cyan" data-action="fbc-repair" data-id="${id}" title="Cybertech VD 15, 4 ore: PF al massimo (se fallisce, almeno a metà). Serve un Lifestyle Good Prepak o migliore.">🔧 Ripara</button>` : ""}</header>
     <div class="fbc-grid">
       <span><small class="sh-k">Telaio</small> ${esc(f.F.name)} · BODY <b>${fx.body}</b> · PF ${hp}</span>
@@ -351,6 +352,12 @@ function fbcHtml(e) {
       <li>Con Lifestyle Good Prepak o migliore: ogni giorno di riposo recupera PF pari al BODY; «🔧 Ripara» li riporta al massimo. Un EMP colpisce i singoli pezzi, non tutto il corpo.</li>
     </ul>
   </section>`;
+}
+// riquadro FBC ridotto: scelta di chi guarda, salvata solo in questo browser
+function fbcFold(el) {
+  const box = el.closest(".fbc"), fold = !box.classList.contains("fbc-fold");
+  ls.set("nc-fbc-fold", fold); box.classList.toggle("fbc-fold", fold);
+  el.textContent = fold ? "▸" : "▾"; el.setAttribute("aria-expanded", String(!fold));
 }
 // modulo del corpo FBC: modello, umanità del pacchetto e del Biosystem, dotazione
 function fbcEdit(id) {

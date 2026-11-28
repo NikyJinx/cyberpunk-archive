@@ -348,6 +348,7 @@ document.addEventListener("click", async ev => {
     case "cb-buy-ammo": { const e = state.entries.find(x => x.id === id); mkBack = el.dataset.map ? { id } : { id, tab: "combat" }; mkBuy(el.dataset.key, e); break; }
     case "cb-reload": cbReload(id, el.dataset.i); break;
     case "cb-fold": cbFold(el); break;
+    case "fbc-fold": fbcFold(el); break;
     case "cb-fold-all": cbFoldAll(el); break;
     case "cb-dmg": cbDamage(wSrc(el.dataset.src, id, el.dataset.i, el.dataset.tok), num(el.dataset.mult)); break;
     case "sheet-status": { const e = state.entries.find(x => x.id === el.dataset.stSheet); if (e && Store.canEdit()) statusOp(el, sheetStatusApply(e)); break; }
