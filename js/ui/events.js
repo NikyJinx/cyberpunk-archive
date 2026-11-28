@@ -119,6 +119,7 @@ document.addEventListener("click", async ev => {
     case "gm-new-entry": editEntry(null, { kind: "npc", gmOnly: true }); break;
     // nemici
     case "gm-gen-enemy": editEnemy(null, CPR.generateEnemy(1, "base")); break;
+    case "gm-gen-encounter": openEncounter(); break;
     case "gm-new-enemy": editEnemy(null, { v: 3, role: "none", roleRank: 0, extraPoints: 0, tier: 1, level: "base", name: "", stats: Object.fromEntries(CPR.STATS.map(s => [s.id, s.id === "LUCK" ? 0 : 5])), armor: {}, weapons: [], skills: [], picks: [] }); break;
     case "enemy-open": openEnemy(id); break;
     case "enemy-edit": editEnemy(id); break;
