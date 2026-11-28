@@ -91,8 +91,12 @@ async function doExport() {
 // ---------- modal ----------
 // opts.entry = { id, tab }: è la scheda di un personaggio, che si può spostare, ridimensionare,
 // sganciare dalla pagina (la pagina dietro resta usabile) o aprire in una finestra a parte
+// modalRet: la scheda da cui è partito un modulo (Speciali, Compra…); chi annulla o chiude il modulo ci torna
+let modalRet = null;
 function openModal(html, narrow = false, opts = {}) {
   const m = $("#modal"), keepY = opts.entry && m.dataset.entry === opts.entry.id ? m.scrollTop : 0;
+  if (opts.entry) modalRet = null;
+  else if (m.open && m.dataset.entry) modalRet = { id: m.dataset.entry, tab: m.dataset.tab };
   closeLightbox();
   m.className = "modal" + (narrow ? " narrow" : "");
   m.removeAttribute("style"); delete m.dataset.entry; delete m.dataset.tab;
@@ -107,10 +111,15 @@ function openModal(html, narrow = false, opts = {}) {
   m.scrollTop = keepY;
   placeDrawer();
 }
-function closeModal() {
+// back: chiusura chiesta da chi guarda (×, Annulla, Esc, clic fuori): da un modulo si torna alla scheda
+function closeModal(back = false) {
   const m = $("#modal");
   // nella finestra esterna: dai moduli torno alla scheda, dalla scheda chiudo la finestra
   if (POP) { if (m.dataset.entry) window.close(); else openEntry(POP, ls.get("nc-pop-tab", "sheet")); return; }
+  if (back && modalRet && !m.dataset.entry) {
+    const r = modalRet; openEntry(r.id, r.tab);
+    if (m.dataset.entry) return;   // se la scheda non c'è più, chiudo e basta
+  }
   if (m.open) m.close();
 }
 
@@ -214,15 +223,19 @@ window.addEventListener("resize", () => { const m = $("#modal"); if (m.classList
 
 $("#modal").addEventListener("close", () => {
   if ($("#modal").open) return; // riaperto prima che l'evento arrivasse
+  modalRet = null;
   closeLightbox();
   $("#modal").innerHTML = "";
   placeDrawer();
   const r = /^#\/(database|appunti)\/.+/.exec(location.hash);
   if (r) history.replaceState(null, "", "#/" + r[1]);
 });
-$("#modal").addEventListener("cancel", ev => { if (lightbox) { ev.preventDefault(); closeLightbox(); } });
+$("#modal").addEventListener("cancel", ev => {
+  if (lightbox) { ev.preventDefault(); closeLightbox(); }
+  else if (modalRet && !$("#modal").dataset.entry) { ev.preventDefault(); closeModal(true); }
+});
 $("#modal").addEventListener("click", ev => {
   if (ev.target !== ev.currentTarget || POP) return;
   const r = ev.currentTarget.getBoundingClientRect();
-  if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) closeModal();
+  if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) closeModal(true);
 });

@@ -78,7 +78,7 @@ document.addEventListener("click", async ev => {
   const el = ev.target.closest("[data-action]"); if (!el) return;
   const a = el.dataset.action, id = el.dataset.id;
   switch (a) {
-    case "close": closeModal(); break;
+    case "close": closeModal(true); break;
     case "settings": openSettings(); break;
     case "export": doExport(); break;
     case "logout": await Store.signOut(); closeModal(); toast("Disconnesso"); break;
@@ -346,6 +346,8 @@ document.addEventListener("click", async ev => {
     case "cb-ammo-shop": mkAmmoFor(id, el.dataset.i, !el.closest("#modal")); break;
     case "cb-buy-ammo": { const e = state.entries.find(x => x.id === id); mkBack = el.dataset.map ? { id } : { id, tab: "combat" }; mkBuy(el.dataset.key, e); break; }
     case "cb-reload": cbReload(id, el.dataset.i); break;
+    case "cb-fold": cbFold(el); break;
+    case "cb-fold-all": cbFoldAll(el); break;
     case "cb-dmg": cbDamage(wSrc(el.dataset.src, id, el.dataset.i, el.dataset.tok), num(el.dataset.mult)); break;
     case "sheet-status": { const e = state.entries.find(x => x.id === el.dataset.stSheet); if (e && Store.canEdit()) statusOp(el, sheetStatusApply(e)); break; }
     case "tok-status": { const t = state.tokens.find(x => x.id === el.dataset.stTok); if (t && Store.canEdit()) statusOp(el, tokStatusApply(t)); break; }

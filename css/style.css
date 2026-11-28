@@ -1939,6 +1939,10 @@ button.en-tr:hover, button.en-tr:focus-visible { background: rgba(243,230,0,.08)
 /* tab Combattimento */
 .cb-wpn { display: grid; gap: 8px; }
 .cb-wh { display: flex; align-items: flex-start; gap: 10px; }
+.cb-tog { background: none; border: 1px solid var(--line); color: var(--cyan); width: 24px; height: 24px; padding: 0; flex: none; cursor: pointer; font-size: 12px; line-height: 1; }
+.cb-tog:hover { border-color: var(--cyan); }
+.cb-fold { gap: 6px; }
+.cb-fold .cb-more, .cb-fold .cb-wh em, .cb-fold > .cb-ctl > .cb-aim, .cb-fold > .cb-ctl > .cb-loc, .cb-fold > .cb-ctl > .cb-ammo, .cb-fold > .cb-ctl > .cb-shop, .cb-fold > .cb-ctl > .hint { display: none; }
 .cb-last { margin-left: auto; font-family: var(--font-head); font-size: 22px; color: var(--cyan); border: 1px solid rgba(0,240,255,.4); padding: 0 8px; min-width: 40px; text-align: center; }
 .cb-last.c-success { color: var(--green); border-color: var(--green); }
 .cb-last.c-fail { color: var(--red); border-color: var(--red); }

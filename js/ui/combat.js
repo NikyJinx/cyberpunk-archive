@@ -195,8 +195,9 @@ function cbCard(X, mini = false) {
   if (!dmg && !X.autoOnly) dmg = btn(`data-action="cb-dmg" ${A}`, `Damage ${esc(X.dmg)}`, "btn small yellow", L && L.aim ? (CPR.AIMED.find(a => a.id === L.aim) || {}).eff : "");
   const sub = X.sub || `${X.T.label ? esc(X.T.label) + " · " : ""}${esc(X.skillLabel)} · base ${X.base}${X.w.rof ? ` · ROF ${esc(X.w.rof)}` : ""}${X.w.mag && !X.mag ? ` · Mag ${esc(X.w.mag)}` : ""}`;
   if (mini) return cbMini(X, M, L, A, btn, ammoOpts, dmg);
-  return `<div class="wpn cb-wpn ${X.isSub ? "cb-sub" : ""}">
-    <div class="cb-wh"><span class="wpn-n"><span class="nd-name">${esc(X.w.name)}</span>
+  const fold = !X.isSub && cbFolded().includes(X.key);
+  return `<div class="wpn cb-wpn ${X.isSub ? "cb-sub" : ""} ${fold ? "cb-fold" : ""}" data-cb-key="${esc(X.key)}">
+    <div class="cb-wh">${X.isSub ? "" : `<button type="button" class="cb-tog" data-action="cb-fold" title="Riduci o espandi l'arma" aria-expanded="${!fold}">${fold ? "▸" : "▾"}</button>`}<span class="wpn-n"><span class="nd-name">${esc(X.w.name)}</span>
       <small>${sub}${X.autoMax ? ` · Autofire ${esc(X.afDmg)} ×${X.autoMax}` : ""} ${X.autoOnly ? "" : ` · ${X.ammo.nodmg ? `${esc(X.ammo.name)}: niente danni` : `danno ${esc(X.dmg)}`}`}</small>${X.w.note ? `<em>${esc(X.w.note)}</em>` : ""}${X.isSub && X.two ? `<em>Solo impugnando l'arma a due mani.</em>` : ""}</span>
       ${X.mag ? `<span class="cb-mag ${X.loaded ? X.loaded < Math.min(10, X.mag) && X.autoMax ? "low" : "" : "empty"}" title="Colpi nel caricatore">${X.loaded}/${X.mag}</span>` : ""}
       ${L ? `<span class="cb-last ${L.crit ? "c-" + L.crit : ""}" title="Ultimo tiro">${L.total}</span>` : ""}</div>
@@ -207,11 +208,12 @@ function cbCard(X, mini = false) {
       ${X.autoMax ? btn(`data-action="cb-roll" ${A} data-mode="auto"`, `Autofire <b>${X.afBase}</b> ×${X.autoMax}`, "btn small ghost", `REF + Autofire ${X.afLvl} + 1d10, ${X.afShots} colpi: danno ${X.afDmg} × quanto superi la VD, al massimo ×${X.autoMax}`) + btn(`data-action="cb-roll" ${A} data-mode="supp"`, "Soppressione", "btn small ghost", `Fuoco di soppressione, ${X.suppShots} colpi`) : ""}
       ${X.kind === "pc" && !X.isSub ? `<label class="cb-ammo"><span class="sh-k">Qualità</span><select data-cb-qual ${A} ${X.edit ? "" : "disabled"} title="Excellent: +1 agli attacchi · Poor: si inceppa con un 1">${WQ.map(([v, l]) => `<option value="${v}" ${v === (X.w.quality || "standard") ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
       ${ammoOpts.length > 1 || X.w.ammo ? `<label class="cb-ammo"><span class="sh-k">Munizioni</span><select data-cb-ammo ${A} ${X.edit ? "" : "disabled"} title="${X.mag ? "Cambiando tipo, i colpi nel caricatore tornano nelle scorte e ricarichi con il nuovo tipo; quelle che non hai si comprano" : "Tipo di munizioni"}">${ammoOpts.map(a => `<option value="${esc(a.id)}" ${a.id === (X.ammo.id || "") ? "selected" : ""}>${esc(a.name)}${X.mag ? ((n => n || a.id === (X.w.ammo || "") || a.mod ? ` (${n})` : " · 🛒 compra")(ammoStockN(X.ent, X.fam, a.id))) : ""}</option>`).join("")}</select></label>` : ""}
-      ${X.mag && X.edit && mkCanBuyFor(X.ent) ? btn(`data-action="cb-ammo-shop" data-id="${esc(X.id)}" data-i="${X.i}"`, "🛒 Munizioni", "btn small ghost", `Compra munizioni ${X.fam} per ${X.w.name}`) : ""}
+      ${X.mag && X.edit && mkCanBuyFor(X.ent) ? btn(`data-action="cb-ammo-shop" data-id="${esc(X.id)}" data-i="${X.i}"`, "🛒 Munizioni", "btn small ghost cb-shop", `Compra munizioni ${X.fam} per ${X.w.name}`) : ""}
       ${X.mag && X.edit ? btn(`data-action="cb-reload" data-id="${esc(X.id)}" data-i="${X.i}"`, `⟳ Ricarica <small>${ammoStockN(state.entries.find(x => x.id === X.id), X.fam, X.ammo.id)} in scorta</small>`, "btn small ghost cyan", `Riempie il caricatore con le munizioni ${X.fam} · ${X.ammo.name} dell'inventario`) : ""}
       ${X.weakness ? `<label class="check cb-aim" title="Individuare Debolezze: +${X.weakness} al danno del primo colpo a segno del round (prima dell'armatura)"><input type="checkbox" data-cb-weak ${A} ${M.weak ? "checked" : ""}> 1° colpo del round +${X.weakness}</label>` : ""}
       <span class="cb-dmg">${dmg}</span>
     </div>
+    <div class="cb-more">
     ${X.ammoEff ? `<p class="hint">${esc(X.ammo.name)}: ${esc(X.ammoEff)}</p>` : ""}
     ${X.kind === "pc" && X.w.quality === "poor" ? `<p class="hint">Poor: con un 1 sul d10 l'arma si inceppa (un'Azione per sbloccarla).</p>` : ""}
     ${X.kind === "pc" && !X.isSub ? spHtml(X) : ""}
@@ -219,7 +221,25 @@ function cbCard(X, mini = false) {
     ${X.kind === "pc" && !X.isSub ? attAttacks(X.ent, X.i).map(x => cbCard(pcSrc(X.ent, `${X.i}.${x.k}`))).join("") : ""}
     ${M.aim ? `<p class="hint">${esc((CPR.AIMED.find(a => a.id === (M.loc || "head")) || {}).eff || "")}</p>` : ""}
     ${cbTable(X, L)}
+    </div>
   </div>`;
+}
+// armi ridotte nella tab Combattimento: è una scelta di chi guarda, salvata solo in questo browser
+const cbFolded = () => ls.get("nc-cb-fold", []);
+function cbFoldSet(card, fold) {
+  if (!card) return;
+  const k = card.dataset.cbKey, list = cbFolded().filter(x => x !== k);
+  if (fold) list.push(k);
+  ls.set("nc-cb-fold", list);
+  card.classList.toggle("cb-fold", fold);
+  const t = card.querySelector(":scope > .cb-wh > .cb-tog");
+  if (t) { t.textContent = fold ? "▸" : "▾"; t.setAttribute("aria-expanded", String(!fold)); }
+}
+const cbFold = el => { const c = el.closest(".cb-wpn"); cbFoldSet(c, !c.classList.contains("cb-fold")); };
+function cbFoldAll(el) {
+  const cards = [...el.closest("[data-combat]").querySelectorAll(".sh-weapons > .cb-wpn")];
+  const fold = cards.some(c => !c.classList.contains("cb-fold"));
+  cards.forEach(c => cbFoldSet(c, fold));
 }
 // versione ridotta per il pannello del token sulla mappa: niente qualità, accessori, note e tabella intera
 function cbMini(X, M, L, A, btn, ammoOpts, dmg) {
@@ -306,7 +326,7 @@ function combatHtml(e) {
       <div class="sh-status"><span class="sh-k">Stati</span>${statusChips(s.status, edit ? sheetStatusAttrs(e) : null)}</div>
       ${mods.length ? `<div class="sh-mods"><span class="sh-k">Modificatori speciali</span>${mods.map(m => `<span class="st-chip" title="${esc(m.note || "")}">${esc(m.name || "Modificatore")} <b>${num(m.value) > 0 ? "+" : ""}${num(m.value)}</b> <small>${esc((CPR.MOD_TARGETS.find(t => t[0] === m.target) || [, ""])[1])}</small></span>`).join("")}</div>` : ""}
       ${cyberFxHtml(e, true)}
-      <div class="sh-sec-head"><h4>Weapons</h4></div>
+      <div class="sh-sec-head"><h4>Weapons</h4>${weapons.filter(w => !w.away).length > 1 ? `<button type="button" class="btn ghost small" data-action="cb-fold-all" title="Riduce tutte le armi; se sono già tutte ridotte, le espande">▸▾ Riduci / espandi tutte</button>` : ""}</div>
       ${weapons.some(w => !w.away) ? `<div class="sh-weapons">${weapons.map((w, i) => w.away ? "" : cbCard(pcSrc(e, i))).join("")}</div>`
         : `<p class="hint">${weapons.length ? "Tutte le armi sono a casa: portane una con te qui sotto o dall'Equipaggiamento." : "Nessuna arma: aggiungile da «Modifica scheda»."}</p>`}
       ${awayBox(e, edit)}
