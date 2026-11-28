@@ -2269,6 +2269,24 @@ body.popout > :not(dialog):not(#toasts):not(.dice-drawer) { display: none !impor
 .fx-ping .r2 { animation-delay: .4s; }
 .fx-ping.area .a { fill: var(--pc); fill-opacity: .18; animation: fx-area 1.2s ease-in-out 3; }
 .fx-ping text { font: 600 18px var(--font-mono); fill: #fff; text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: 4px; }
+/* granata: mira, lampo, onda d'urto, schegge, fumo e area di 10 × 10 m */
+.fx-boom-aim { fill: rgba(255,138,61,.12); stroke: #ff8a3d; stroke-width: 3; stroke-dasharray: 10 6; }
+.fx-boom-aim.set { fill: rgba(255,90,30,.22); stroke-dasharray: none; animation: fx-area 1.2s ease-in-out infinite; }
+.tt-boom-ask { position: absolute; left: 10px; bottom: 10px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; max-width: calc(100% - 200px); padding: 6px 10px; background: rgba(7,7,11,.92); border: 1px solid #ff8a3d; font-size: 13px; }
+.tt-boom-ask[hidden] { display: none; }
+.tt-boom-ask b { color: #ff8a3d; }
+.tt-boom-ask small { color: var(--muted); }
+@media (max-width: 600px) { .tt-boom-ask { right: 10px; bottom: 54px; max-width: none; } .tt-boom-ask .boom-names { display: none; } }
+.fx-boom-dot { fill: #ff8a3d; }
+.fx-boom-who { font: 600 18px var(--font-mono); fill: #ffb36b; text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: 4px; }
+.fx-boom text { font: 600 18px var(--font-mono); fill: #fff; text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: 4px; animation: fx-boom-area 4.5s ease-out forwards; }
+.fx-boom-cv { position: absolute; z-index: 6; pointer-events: none; }
+.tt-sizer.boom-shake { animation: fx-boom-shake .45s linear; }
+@keyframes fx-boom-shake { 0%, 100% { transform: none; } 15% { transform: translate(-7px, 4px); } 30% { transform: translate(6px, -5px); } 45% { transform: translate(-4px, -3px); } 60% { transform: translate(4px, 3px); } 80% { transform: translate(-2px, 1px); } }
+@keyframes fx-boom-area { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.tt-token.boom-hit { animation: fx-boom-hit .5s ease-in-out 6; }
+@keyframes fx-boom-hit { 50% { box-shadow: 0 0 0 4px #ff8a3d, 0 0 18px 6px rgba(255,90,30,.8); } }
+@media (prefers-reduced-motion: reduce) { .tt-token.boom-hit, .tt-sizer.boom-shake { animation: none; } }
 @keyframes fx-ring { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
 @keyframes fx-area { 0%, 100% { stroke-opacity: 1; fill-opacity: .1; } 50% { stroke-opacity: .4; fill-opacity: .32; } }
 @media (prefers-reduced-motion: reduce) { .fx-ping .r1, .fx-ping .r2, .fx-ping.area .a { animation: none; opacity: 1; } }
