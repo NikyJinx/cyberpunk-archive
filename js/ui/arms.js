@@ -6,6 +6,7 @@
 // ---------- TIPI DI MUNIZIONE DEL MANUALE ----------
 // calibri del sito (CPR.WEAPON_TYPES[].ammo): «Proiettili» = pistole e fucili, «Slug» = shotgun (slug e cartucce a pallini)
 // nodmg: non fa danni, il pulsante del danno tira «sdmg» (se c'è) o mostra l'effetto · dv: VD della prova della vittima
+// drug: dosi di droga da strada per colpo (la droga caricata si sceglie nell'arma: w.drug = id della droga del Night Market)
 // {dv} e {sdmg} nell'effetto si sostituiscono con i valori (anche quelli cambiati nelle munizioni modificate)
 const AM_P = ["Pistola Media", "Pistola Pesante", "Pistola Molto Pesante", "Fucile"], AM_S = "Slug", AM_A = "Frecce", AM_G = "Granate", AM_R = "Razzi";
 const AMMO_BASE = [
@@ -30,8 +31,8 @@ const AMMO_BASE = [
   { id: "hyper", name: "Hyper Expansive", fams: [AM_A, ...AM_P, AM_S], cost: 100, src: "Solo of Fortune 2045", eff: "Quando causa una Critical Injury, la vittima ritira finché esce una ferita che non ha già e subisce anche quella (senza Bonus Damage)." },
   { id: "hollow", name: "Hollow Point / Frecce seghettate", fams: [AM_A, ...AM_P, AM_S], cost: 30, src: "Solo of Fortune 2045", eff: "La prima volta che causa una Critical Injury nell'attacco, la penalità base del Death Save della vittima sale di 1 (oltre a quella della ferita). Se la ferita è Foreign Object, la vittima ritira finché esce un'altra ferita e subisce anche quella (con Bonus Damage)." },
   { id: "tracer", name: "Traccianti", fams: [...AM_P], cost: 40, atkAuto: 1, src: "Solo of Fortune 2045", eff: "+1 a colpire in autofire (già contato)." },
-  { id: "arrowhypo", name: "Arrowhypo", fams: [AM_A], cost: 100, lot: 1, nodmg: true, src: "Solo of Fortune 2045", eff: "Nessun danno: chi è colpito riceve la dose di droga da strada caricata nella freccia (una per freccia). Si recupera come una freccia normale." },
-  { id: "airburst", name: "Airburst", fams: [AM_G, AM_R], cost: 125, lot: 1, nodmg: true, src: "Solo of Fortune 2045", eff: "Si carica con tre dosi della stessa droga da strada. Nessun danno: chi è colpito è esposto a una dose (gas). Filtri Nasali, maschere antigas e simili proteggono." },
+  { id: "arrowhypo", name: "Arrowhypo", fams: [AM_A], cost: 100, lot: 1, nodmg: true, drug: 1, src: "Solo of Fortune 2045", eff: "Nessun danno: chi è colpito riceve la dose di droga da strada caricata nella freccia (una per freccia). Si recupera come una freccia normale." },
+  { id: "airburst", name: "Airburst", fams: [AM_G, AM_R], cost: 125, lot: 1, nodmg: true, drug: 3, src: "Solo of Fortune 2045", eff: "Si carica con tre dosi della stessa droga da strada. Nessun danno: chi è colpito è esposto a una dose (gas). Filtri Nasali, maschere antigas e simili proteggono." },
   { id: "minic9", name: "Mini C9 (Stickybomb)", fams: [AM_G], cost: 60, lot: 1, dmg: "6d6", src: "Solo of Fortune 2045", eff: "Solo per la Stickybomb Launcher. Colpito il bersaglio, la carica si pianta con Demolitions VD 17: 6d6 se riesce, 4d6 se fallisce, come una granata perforante. Esplode solo a distanza, con un'Azione, dopo 30 secondi (10 round)." },
 ].map(a => ({ ...a, id: "cpr-" + a.id, builtin: true }));
 // la Base c'è per tutti i calibri tranne granate e razzi

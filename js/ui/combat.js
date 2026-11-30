@@ -16,6 +16,9 @@ function finishSrc(X) {
   X.AT = X.autoMax ? CPR.autoById(w.autoRange || CPR.autoDefault(X.cat) || "smg") : null;
   X.ammo = X.ent ? ammoOfE(X.ent, X.cat, w.ammo || "", famOfW(w, X.cat)) : ammoOf(X.cat, w.ammo || "", famOfW(w, X.cat));
   X.ammoEff = ammoEff(X.ammo);
+  // munizioni con dentro una droga (Arrowhypo, Airburst): la droga scelta nell'arma
+  X.drug = X.ammo.drug && w.drug ? (MK.byId(w.drug) || null) : null;
+  if (X.ammo.drug) X.ammoEff += X.drug ? ` · Droga: ${X.drug.name}${X.drug.dur ? ` (dura ${X.drug.dur}` : " ("}${X.drug.dv ? `, Resist Torture/Drugs VD ${X.drug.dv}` : ""}): ${X.drug.primary || ""}` : " · Nessuna droga scelta.";
   // caricatore: solo le armi della scheda con un caricatore (i nemici del GM non contano i colpi)
   X.fam = famOfW(w, X.cat); X.noBase = noBaseW(w);
   X.mag = X.kind === "pc" && !X.melee && X.fam ? magOf(w, X.cat) : 0;
@@ -151,7 +154,7 @@ function cbDamage(X, mult) {
   if (X.w.nodmg || X.nodmg) return X.post({ kind: "damage", label: `${X.w.name} · nessun danno`, total: 0, dice: [], mods: [], note: X.w.note || "" });
   if (X.ammo.nodmg) {
     const r = X.ammo.sdmg ? CPR.rollExpr(X.ammo.sdmg, { damage: true }) : null;
-    return X.post({ kind: "damage", label: `${X.w.name} · ${X.ammo.name}${r ? ` · danni se fallisce la prova` : ""}`, ...(r || { total: 0, dice: [], mods: [] }), crit: "", note: X.ammoEff });
+    return X.post({ kind: "damage", label: `${X.w.name} · ${X.ammo.name}${X.drug ? ` · ${X.drug.name}` : ""}${r ? ` · danni se fallisce la prova` : ""}`, ...(r || { total: 0, dice: [], mods: [] }), crit: "", note: X.ammoEff });
   }
   const L = (cbMem[X.key] || {}).last, auto = L && L.mode === "auto" && mult;
   const r = CPR.rollExpr(auto ? X.afDmg : X.dmg, { damage: true });
@@ -190,7 +193,7 @@ function cbCard(X, mini = false) {
   const ammoOpts = (X.ent ? ammoListE(X.ent, X.cat, X.fam) : ammoList(X.cat, X.fam)).filter(a => !X.noBase || a.id || a.id === (X.w.ammo || "x"));
   let dmg = "";
   if (L && L.mode === "auto") dmg = [...new Set(L.bands.filter(b => b.mult).map(b => b.mult))].sort((a, b) => a - b).map(m => btn(`data-action="cb-dmg" ${A} data-mult="${m}"`, `Danno ${esc(X.afDmg)} × ${m}`, "btn small yellow")).join("");
-  if (X.ammo.nodmg) dmg = btn(`data-action="cb-dmg" ${A}`, X.ammo.sdmg ? `${esc(X.ammo.name)}: ${esc(X.ammo.sdmg)} se fallisce` : `Effetto ${esc(X.ammo.name)}`, "btn small yellow", X.ammoEff);
+  if (X.ammo.nodmg) dmg = btn(`data-action="cb-dmg" ${A}`, X.ammo.sdmg ? `${esc(X.ammo.name)}: ${esc(X.ammo.sdmg)} se fallisce` : `Effetto ${esc(X.drug ? X.drug.name : X.ammo.name)}`, "btn small yellow", X.ammoEff);
   // solo autofire: il danno compare dopo la raffica (danno dell'autofire × quanto superi la VD)
   if (!dmg && !X.autoOnly) dmg = btn(`data-action="cb-dmg" ${A}`, `Damage ${esc(X.dmg)}`, "btn small yellow", L && L.aim ? (CPR.AIMED.find(a => a.id === L.aim) || {}).eff : "");
   const sub = X.sub || `${X.T.label ? esc(X.T.label) + " · " : ""}${esc(X.skillLabel)} · base ${X.base}${X.w.rof ? ` · ROF ${esc(X.w.rof)}` : ""}${X.w.mag && !X.mag ? ` · Mag ${esc(X.w.mag)}` : ""}`;
@@ -208,6 +211,7 @@ function cbCard(X, mini = false) {
       ${X.autoMax ? btn(`data-action="cb-roll" ${A} data-mode="auto"`, `Autofire <b>${X.afBase}</b> ×${X.autoMax}`, "btn small ghost", `REF + Autofire ${X.afLvl} + 1d10, ${X.afShots} colpi: danno ${X.afDmg} × quanto superi la VD, al massimo ×${X.autoMax}`) + btn(`data-action="cb-roll" ${A} data-mode="supp"`, "Soppressione", "btn small ghost", `Fuoco di soppressione, ${X.suppShots} colpi`) : ""}
       ${X.kind === "pc" && !X.isSub ? `<label class="cb-ammo"><span class="sh-k">Qualità</span><select data-cb-qual ${A} ${X.edit ? "" : "disabled"} title="Excellent: +1 agli attacchi · Poor: si inceppa con un 1">${WQ.map(([v, l]) => `<option value="${v}" ${v === (X.w.quality || "standard") ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
       ${ammoOpts.length > 1 || X.w.ammo ? `<label class="cb-ammo"><span class="sh-k">Munizioni</span><select data-cb-ammo ${A} ${X.edit ? "" : "disabled"} title="${X.mag ? "Cambiando tipo, i colpi nel caricatore tornano nelle scorte e ricarichi con il nuovo tipo; quelle che non hai si comprano" : "Tipo di munizioni"}">${ammoOpts.map(a => `<option value="${esc(a.id)}" ${a.id === (X.ammo.id || "") ? "selected" : ""}>${esc(a.name)}${X.mag ? ((n => n || a.id === (X.w.ammo || "") || a.mod ? ` (${n})` : " · 🛒 compra")(ammoStockN(X.ent, X.fam, a.id))) : ""}</option>`).join("")}</select></label>` : ""}
+      ${cbDrugSel(X)}
       ${X.mag && X.edit && mkCanBuyFor(X.ent) ? btn(`data-action="cb-ammo-shop" data-id="${esc(X.id)}" data-i="${X.i}"`, "🛒 Munizioni", "btn small ghost cb-shop", `Compra munizioni ${X.fam} per ${X.w.name}`) : ""}
       ${X.mag && X.edit ? btn(`data-action="cb-reload" data-id="${esc(X.id)}" data-i="${X.i}"`, `⟳ Ricarica <small>${ammoStockN(state.entries.find(x => x.id === X.id), X.fam, X.ammo.id)} in scorta</small>`, "btn small ghost cyan", `Riempie il caricatore con le munizioni ${X.fam} · ${X.ammo.name} dell'inventario`) : ""}
       ${X.weakness ? `<label class="check cb-aim" title="Individuare Debolezze: +${X.weakness} al danno del primo colpo a segno del round (prima dell'armatura)"><input type="checkbox" data-cb-weak ${A} ${M.weak ? "checked" : ""}> 1° colpo del round +${X.weakness}</label>` : ""}
@@ -241,6 +245,18 @@ function cbFoldAll(el) {
   const fold = cards.some(c => !c.classList.contains("cb-fold"));
   cards.forEach(c => cbFoldSet(c, fold));
 }
+// tendina della droga per le munizioni che ne contengono una: tutte le droghe del Night Market,
+// con le dosi che il personaggio ha nell'inventario (servono N dosi per colpo: Arrowhypo 1, Airburst 3)
+function cbDrugSel(X, mini = false) {
+  if (!X.ammo.drug) return "";
+  const own = {}; (X.ent ? gearItems(X.ent) : []).filter(g => g.cat === "droghe").forEach(g => { const d = drugOf(g); if (d) own[d.id] = (own[d.id] || 0) + (num(g.qty) || 1); });
+  const list = mkVisible(MK.all().filter(it => it.type === "drug")).sort((a, b) => (own[b.id] ? 1 : 0) - (own[a.id] ? 1 : 0) || a.name.localeCompare(b.name, "it"));
+  const cur = X.w.drug || "", title = `Droga caricata in ${X.ammo.name}: ${X.ammo.drug} dose${X.ammo.drug > 1 ? "i" : ""} per colpo · tra parentesi le dosi nell'inventario`;
+  const sel = `<select data-cb-drug ${X.attrs} ${X.edit ? "" : "disabled"} aria-label="Droga" title="${esc(title)}">
+    <option value="" ${cur ? "" : "selected"}>— scegli la droga —</option>
+    ${list.map(d => `<option value="${esc(d.id)}" ${d.id === cur ? "selected" : ""}>${esc(d.name)}${own[d.id] ? ` (${own[d.id]})` : ""}</option>`).join("")}</select>`;
+  return mini ? sel : `<label class="cb-ammo cb-drug"><span class="sh-k">💉 Droga</span>${sel}</label>`;
+}
 // versione ridotta per il pannello del token sulla mappa: niente qualità, accessori, note e tabella intera
 function cbMini(X, M, L, A, btn, ammoOpts, dmg) {
   const stock = X.mag ? ammoStockN(X.ent, X.fam, X.ammo.id) : 0;
@@ -258,6 +274,7 @@ function cbMini(X, M, L, A, btn, ammoOpts, dmg) {
     </div>
     ${X.mag && X.edit ? `<div class="cb-ctl">
       ${ammoOpts.length > 1 || X.w.ammo ? `<select data-cb-ammo ${A} aria-label="Munizioni" title="Munizioni: quelle segnate 🛒 si comprano">${ammoOpts.map(a => `<option value="${esc(a.id)}" ${a.id === (X.ammo.id || "") ? "selected" : ""}>${esc(a.name)}${((n => n || a.id === (X.w.ammo || "") || a.mod ? ` (${n})` : " 🛒")(ammoStockN(X.ent, X.fam, a.id)))}</option>`).join("")}</select>` : ""}
+      ${cbDrugSel(X, true)}
       ${btn(`data-action="cb-reload" data-id="${esc(X.id)}" data-i="${X.i}"`, `⟳ ${stock}`, "btn small ghost cyan", `Ricarica: ${stock} ${X.ammo.name} in scorta`)}
       ${mkCanBuyFor(X.ent) ? btn(`data-action="cb-ammo-shop" data-id="${esc(X.id)}" data-i="${X.i}"`, "🛒", "btn small ghost", `Compra munizioni ${X.fam}`) : ""}
     </div>` : ""}
@@ -427,7 +444,7 @@ function editSheet(id) {
     <input data-f="auto" type="number" min="0" max="10" placeholder="× max" title="Moltiplicatore massimo dell'autofire (vuoto = quello della categoria: SMG 3, fucile d'assalto 4; 0 o vuoto su armi senza autofire)" value="${esc(w.auto ?? "")}">
     <select data-f="quality" title="Qualità: Excellent dà +1 agli attacchi; Poor si inceppa con un 1">${WQ.map(([v, l]) => `<option value="${v}" ${v === (w.quality || "standard") ? "selected" : ""}>${l}</option>`).join("")}</select>
     <input data-f="note" placeholder="Note (Smartgun…)" value="${esc(w.note)}">
-    <input type="hidden" data-f="away" value="${w.away ? "1" : ""}"><input type="hidden" data-f="afShots" value="${esc(w.afShots || "")}"><input type="hidden" data-f="market" value="${esc(w.market || "")}"><input type="hidden" data-f="ammo" value="${esc(w.ammo || "")}"><input type="hidden" data-f="range" value="${esc(w.range || "")}"><input type="hidden" data-f="autoRange" value="${esc(w.autoRange || "")}"><input type="hidden" data-f="loaded" value="${esc(w.loaded ?? "")}"><input type="hidden" data-f="slots" value="${esc(w.slots ?? "")}"><input type="hidden" data-f="attach" value="${esc(w.attach && w.attach.length ? JSON.stringify(w.attach) : "")}"><input type="hidden" data-f="xtra" value="${esc(w.specials || w.charges || w.autoOnly || w.noAim || w.suppShots ? JSON.stringify({ specials: w.specials, charges: w.charges, chargesLeft: w.chargesLeft, batteryCost: w.batteryCost, autoOnly: w.autoOnly, noAim: w.noAim, suppShots: w.suppShots }) : "")}">
+    <input type="hidden" data-f="away" value="${w.away ? "1" : ""}"><input type="hidden" data-f="afShots" value="${esc(w.afShots || "")}"><input type="hidden" data-f="market" value="${esc(w.market || "")}"><input type="hidden" data-f="ammo" value="${esc(w.ammo || "")}"><input type="hidden" data-f="range" value="${esc(w.range || "")}"><input type="hidden" data-f="autoRange" value="${esc(w.autoRange || "")}"><input type="hidden" data-f="loaded" value="${esc(w.loaded ?? "")}"><input type="hidden" data-f="slots" value="${esc(w.slots ?? "")}"><input type="hidden" data-f="attach" value="${esc(w.attach && w.attach.length ? JSON.stringify(w.attach) : "")}"><input type="hidden" data-f="xtra" value="${esc(w.specials || w.charges || w.autoOnly || w.noAim || w.suppShots || w.drug ? JSON.stringify({ specials: w.specials, charges: w.charges, chargesLeft: w.chargesLeft, batteryCost: w.batteryCost, autoOnly: w.autoOnly, noAim: w.noAim, suppShots: w.suppShots, drug: w.drug }) : "")}">
     <button type="button" class="gp-btn del" data-row-del aria-label="Rimuovi">✕</button></div>`;
   const modRow = (m = {}) => `<div class="sh-row mod-row">
     <label class="check" title="Attivo"><input type="checkbox" data-f="on" ${m.on === false ? "" : "checked"}></label>

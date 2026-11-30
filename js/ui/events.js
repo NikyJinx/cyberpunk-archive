@@ -67,6 +67,31 @@ function askConfirm(message, okLabel = "Elimina") {
   });
 }
 
+// scelta fra più risposte: [{ v, label, cls }] · chiudendo (Esc, clic fuori) risponde null
+function askChoice(message, buttons, title = "SCEGLI") {
+  return new Promise(resolve => {
+    const d = document.createElement("dialog");
+    d.className = "modal narrow confirm";
+    d.innerHTML = `
+      <div class="modal-head"><h2>// ${esc(title)}</h2></div>
+      <div class="modal-body"><p class="confirm-msg">${esc(message)}</p></div>
+      <div class="modal-foot">
+        <button type="button" class="btn ghost small cyan left" data-c="">Annulla</button>
+        ${buttons.map((b, i) => `<button type="button" class="btn ${b.cls || ""}" data-c="${i + 1}">${esc(b.label)}</button>`).join("")}
+      </div>`;
+    let answer = null;
+    d.addEventListener("click", ev => {
+      const b = ev.target.closest("[data-c]");
+      if (b) { answer = b.dataset.c ? buttons[num(b.dataset.c) - 1].v : null; d.close(); }
+      else if (ev.target === d) d.close();
+    });
+    d.addEventListener("close", () => { d.remove(); resolve(answer); });
+    document.body.appendChild(d);
+    d.showModal();
+    $(`[data-c="${buttons.length}"]`, d).focus();
+  });
+}
+
 async function confirmDelete(col, list, id, label, after) {
   const rec = list.find(x => x.id === id);
   if (!rec || !(await askConfirm(`Eliminare definitivamente "${label(rec)}"? Non si può annullare.`))) return null;
@@ -420,6 +445,7 @@ document.addEventListener("change", ev => {
     X.save(f, t.value);
     return;
   }
+  if (t.matches("[data-cb-drug]")) { const X = wSrc(t.dataset.src, t.dataset.id, t.dataset.i, t.dataset.tok); if (X && X.edit) X.save("drug", t.value); return; }
   if (t.matches("[data-sp-rider]")) { const X = wSrc(t.dataset.src, t.dataset.id, t.dataset.i, t.dataset.tok); if (X) { spMem(X).riders[t.dataset.spRider] = t.checked; } return; }
   if (t.matches("[data-att-on]")) { if (t.value !== "") attOn(t.dataset.id, num(t.dataset.i), num(t.value)); return; }
   // tab Ruoli

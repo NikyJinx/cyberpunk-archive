@@ -46,6 +46,16 @@ function rollCard(r) {
   const dice = (r.dice || []).map(d => `<span class="rd ${d.s === 10 ? "d10" : d.s === 6 ? "d6" : ""} ${esc(d.t || "")}" title="d${d.s}${d.t === "drop" ? " · scartato" : ""}">${d.t === "minus" ? "−" : ""}${d.v}</span>`).join("");
   const mods = (r.mods || []).map(m => `<span class="rm">${m.v < 0 ? "−" : "+"}${Math.abs(m.v)}${m.l ? ` <small>${esc(m.l)}</small>` : ""}</span>`).join("");
   const crit = { success: "Critical Success", fail: "Critical Failure", injury: "Critical Injury" }[r.crit];
+  // armi e munizioni senza danno (Arrowhypo, Flashbang, Airhypo…): niente «0» grande, solo l'effetto, una riga per parte
+  if (r.kind === "damage" && !(r.dice || []).length && !(r.mods || []).length && !num(r.total)) {
+    const parts = String(r.note || "").split(" · ").map(x => x.trim()).filter(Boolean);
+    return `<div class="rl fx ${r.local ? "local" : ""} ${r.gmOnly ? "secret" : ""}">
+    <div class="rl-head"><b class="rl-who">${who}</b>${r.gmOnly ? `<span class="rl-secret" title="Lo vedono solo i GM">🔒 SEGRETO</span>` : ""}${time}</div>
+    <div class="rl-label">${esc(r.label || "Effetto")}</div>
+    <div class="rl-fx"><span class="rl-fx-tag">✦ Effetto</span>${parts.length ? parts.map((x, i) => `<div class="${i ? "rl-fx-more" : "rl-fx-main"}">${esc(x)}</div>`).join("") : `<div class="rl-fx-main">Nessun danno</div>`}</div>
+    ${r.local ? `<div class="rl-note">solo su questo dispositivo · accedi per condividere i tiri</div>` : ""}
+  </div>`;
+  }
   return `<div class="rl ${r.crit ? "c-" + esc(r.crit) : ""} ${r.local ? "local" : ""} ${r.gmOnly ? "secret" : ""}">
     <div class="rl-head"><b class="rl-who">${who}</b>${r.gmOnly ? `<span class="rl-secret" title="Lo vedono solo i GM">🔒 SEGRETO</span>` : ""}${time}</div>
     <div class="rl-label">${esc(r.label || r.expr || "Tiro")}</div>
