@@ -37,7 +37,7 @@ function ammoAdd(x, fam, id, n) {
   if (g.qty <= 0) g0.items = g0.items.filter(y => y !== g);
 }
 // ricarica dalle scorte; con un tipo diverso i colpi rimasti tornano nelle scorte
-function cbReload(id, i, type) {
+async function cbReload(id, i, type) {
   const e = state.entries.find(x => x.id === id), R = e && pcWeapon(e, i), w = R && R.w; if (!w || !Store.canEdit()) return;
   const cat = sheetWeaponCat(w), fam = famOfW(w, cat), mag = magOf(w, cat); if (!fam || !mag) return;
   const cur = w.ammo || "";
@@ -49,12 +49,26 @@ function cbReload(id, i, type) {
   const need = mag - keep, take = Math.min(need, ammoStockN(e, fam, to));
   if (!change && !need) return toast("Il caricatore è già pieno", "ok");
   if (!change && !take) return toast(`Niente ${fam} · ${A.name} nelle scorte: comprale al Night Market (Munizioni)`, "err");
+  // munizioni con dentro una droga: chiedo se togliere le dosi dall'inventario (Arrowhypo 1 per colpo, Airburst 3)
+  const D = A.drug && take && w.drug ? MK.byId(w.drug) : null;
+  let doses = 0;
+  if (D) {
+    const need2 = take * A.drug, own = gearItems(e).filter(g => g.cat === "droghe" && (drugOf(g) || {}).id === D.id).reduce((t, g) => t + (num(g.qty) || 1), 0);
+    const ans = await askChoice(`Carichi ${take} ${A.name} con ${D.name}: servono ${need2} dos${need2 > 1 ? "i" : "e"} (${A.drug} per colpo). Nell'inventario ne hai ${own}.`,
+      [{ v: "keep", label: "Carica senza togliere", cls: "ghost" }, ...(own ? [{ v: "take", label: `💉 Togli ${Math.min(need2, own)} dos${Math.min(need2, own) > 1 ? "i" : "e"}`, cls: "cyan" }] : [])], "DOSI DI DROGA");
+    if (!ans) return;
+    if (ans === "take") doses = Math.min(need2, own);
+  }
   entryPatch(id, x => {
     const W0 = ((x.sheet || {}).weapons || [])[R.wi], W = W0 && (R.k == null ? W0 : (W0.attach || [])[R.k]); if (!W) return null;
     ammoAdd(x, fam, cur, back); ammoAdd(x, fam, to, -take);
     W.ammo = to; W.loaded = keep + take;
+    // le dosi si tolgono dalle voci di quella droga, una dopo l'altra
+    let left = doses; const items = ((x.gear || {}).items) || [];
+    for (let j = items.length - 1; j >= 0 && left > 0; j--) { const g = items[j]; if (g.cat !== "droghe" || (drugOf(g) || {}).id !== D.id) continue;
+      const q = num(g.qty) || 1, k = Math.min(q, left); left -= k; if (q - k <= 0) items.splice(j, 1); else g.qty = q - k; }
     return x;
-  }, `${w.name}: ${keep + take}/${mag} ${A.name}${back ? ` · ${back} ${ammoOfE(e, cat, cur, fam).name} tornati nelle scorte` : ""}${take < need ? (take || keep ? " · scorte finite" : " · niente nelle scorte") : ""}`);
+  }, `${w.name}: ${keep + take}/${mag} ${A.name}${D ? ` (${D.name})` : ""}${back ? ` · ${back} ${ammoOfE(e, cat, cur, fam).name} tornati nelle scorte` : ""}${take < need ? (take || keep ? " · scorte finite" : " · niente nelle scorte") : ""}${doses ? ` · −${doses} dos${doses > 1 ? "i" : "e"} di ${D.name}` : ""}`);
 }
 const statusList = () => rules().status || [];
 const statusOf2 = id => statusList().find(s => s.id === id);
