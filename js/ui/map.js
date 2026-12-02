@@ -450,7 +450,7 @@ function bindTable() {
   wrap.addEventListener("pointerup", ev => end(ev, false));
   wrap.addEventListener("pointercancel", ev => end(ev, true));
   wrap.addEventListener("wheel", ev => { ev.preventDefault(); setZoom(tt.zoom * (ev.deltaY < 0 ? 1.15 : 1 / 1.15), ev.clientX, ev.clientY); }, { passive: false });
-  wrap.addEventListener("contextmenu", ev => { ev.preventDefault(); if (tt.drag || drawCur) return; openCtx(ev, cellAt(ev)); });
+  wrap.addEventListener("contextmenu", ev => { ev.preventDefault(); if (drawCur && drawCur.k === "ruler") { rulerCorner(cellAt(ev)); return; } if (tt.drag || drawCur) return; openCtx(ev, cellAt(ev)); });
   wrap.addEventListener("dblclick", ev => {
     const el = ev.target.closest(".tt-token"); if (!el) return;
     const t = state.tokens.find(x => x.id === el.dataset.tok), e = t && tokEntry(t);

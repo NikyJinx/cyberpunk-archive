@@ -9,9 +9,10 @@
 // sul canale in tempo reale, così li vede chi è sulla stessa mappa.
 // by = codice casuale di questo dispositivo (non l'email: le mappe viaggiano sul canale pubblico).
 const DRAW_TOOLS = [
-  ["move", "✋", "Muovi token e mappa"], ["ruler", "📏", "Righello: trascina per misurare (lo vedono tutti)"],
+  ["move", "✋", "Muovi token e mappa"], ["ruler", "📏", "Righello: trascina per misurare (lo vedono tutti) · mentre trascini, tasto destro = angolo e prosegui da lì"],
   ["ping", "📍", "Ping: clicca per segnalare un punto, trascina per un'area (lo vedono tutti) · anche Alt + clic"],
   ["boom", "💣", "Granata: l'area di 10 × 10 m segue il mouse; clicca per posizionarla, poi «💥 Esplodi» (la vedono tutti)"], ["free", "✏", "Matita"],
+  ["text", "T", "Scritta: clicca dove scrivere (dimensione e colore nella barra) · clicca una tua scritta per cambiarla"],
   ["line", "╱", "Linea con la misura"], ["rect", "▭", "Rettangolo"], ["square", "◻", "Quadrato"], ["circle", "◯", "Cerchio: trascina dal centro"],
   ["shift", "✥", "Sposta: trascina un disegno o una forma (clic = selezionala per cambiarne colore e riempimento)"],
   ["erase", "⌫", "Gomma: clicca una forma per cancellarla"],
@@ -20,6 +21,11 @@ const DRAW_COLORS = ["#ff2a3d", "#f3e600", "#00f0ff", "#3dff9a", "#ff2bd6", "#ff
 tt.tool = "move"; tt.color = ls.get("nc-draw-color", DRAW_COLORS[0]);
 // riempimento di rettangoli, quadrati e cerchi: acceso = colorati dentro, spento = solo il bordo (nf: true)
 tt.fill = ls.get("nc-draw-fill", true); tt.selShape = null;
+// scritte: dimensione in caselle (si ingrandisce con lo zoom come la mappa)
+const TEXT_SIZES = [["s", "S", .35, "Piccola"], ["m", "M", .55, "Media"], ["l", "L", .85, "Grande"], ["xl", "XL", 1.4, "Enorme"]];
+tt.tsize = ls.get("nc-text-size", "m");
+const textFs = id => (TEXT_SIZES.find(x => x[0] === id) || TEXT_SIZES[1])[2];
+const textSizeOf = s => (TEXT_SIZES.reduce((b, x) => Math.abs(x[2] - num(s.fs)) < Math.abs(b[2] - num(s.fs)) ? x : b, TEXT_SIZES[1]))[0];
 let drawCur = null;
 const drawMe = () => { let id = ls.get("nc-draw-me", ""); if (!id) { id = NET.uid(); ls.set("nc-draw-me", id); } return id; };
 const canDraw = () => Store.canEdit();
@@ -48,6 +54,21 @@ const r2 = v => Math.round(v * 100) / 100;
 const sqLabel = n => `${n} ${n === 1 ? "casella" : "caselle"} · ${n * 2} m`;
 const cellOf = p => ({ x: Math.floor(p.x), y: Math.floor(p.y) });
 
+// righello con angoli: dalla casella di partenza, per gli angoli messi col tasto destro, fino al puntatore
+function rulerShape(a, wp, b) {
+  const cells = [cellOf(a), ...(wp || []), cellOf(b)].filter((c, i, l) => !i || c.x !== l[i - 1].x || c.y !== l[i - 1].y);
+  const n = cells.slice(1).reduce((t, c, i) => t + Math.max(Math.abs(c.x - cells[i].x), Math.abs(c.y - cells[i].y)), 0);
+  const pts = cells.map(c => [c.x + .5, c.y + .5]), last = pts[pts.length - 1];
+  return { k: "ruler", pts, x1: pts[0][0], y1: pts[0][1], x2: last[0], y2: last[1], n, label: sqLabel(n) + (cells.length > 2 ? ` · ${cells.length - 1} tratti` : "") };
+}
+// tasto destro mentre si trascina il righello: un angolo nella casella sotto il puntatore
+function rulerCorner(p) {
+  const d = drawCur; if (!d || d.k !== "ruler") return false;
+  const c = cellOf(p), wp = d.wp = d.wp || [], last = wp[wp.length - 1] || cellOf(d.a);
+  if ((c.x !== last.x || c.y !== last.y) && wp.length < 18) wp.push(c);
+  const s = rulerShape(d.a, wp, p); drawTmp(s); rulerSend(s, true);
+  return true;
+}
 // forma finita (o in corso) dai due punti trascinati, già agganciata alla griglia
 function drawShape(k, a, b, pts) {
   const { W, H } = mapSize(curMap());
@@ -72,7 +93,13 @@ function shapeSvg(s, tmp = false) {
   const c = safeColor(s.c || tt.color), P = v => v * CELL, attrs = `${tmp ? "" : `data-shape="${esc(s.id)}"`} stroke="${c}"`;
   const fill = s.nf ? "none" : c;
   const title = s.label ? `<title>${esc(s.label)}</title>` : "";
+  if (s.k === "text") {
+    const fs = P(clamp(num(s.fs) || .55, .2, 3)), lines = String(s.t || "").split("\n");
+    return `<text ${tmp ? "" : `data-shape="${esc(s.id)}"`} class="d-text" x="${P(s.x1)}" y="${P(s.y1)}" font-size="${fs}" fill="${c}" style="stroke-width:${Math.max(2, fs * .14)}px">${lines.map((l, i) => `<tspan x="${P(s.x1)}" dy="${i ? fs * 1.15 : fs * .85}">${esc(l) || " "}</tspan>`).join("")}</text>`;
+  }
   if (s.k === "free") return `<polyline ${attrs} class="d-free" points="${s.pts.map(([x, y]) => `${P(x)},${P(y)}`).join(" ")}">${title}</polyline>`;
+  if (s.k === "ruler" && s.pts && s.pts.length > 2) return `<g ${attrs} class="d-line d-ruler"><polyline points="${s.pts.map(([x, y]) => `${P(x)},${P(y)}`).join(" ")}"/>
+    ${s.pts.map(([x, y]) => `<circle fill="${c}" cx="${P(x)}" cy="${P(y)}" r="6"/>`).join("")}${title}</g>`;
   if (s.k === "line" || s.k === "ruler") return `<g ${attrs} class="d-line ${s.k === "ruler" ? "d-ruler" : ""}"><line x1="${P(s.x1)}" y1="${P(s.y1)}" x2="${P(s.x2)}" y2="${P(s.y2)}"/>
     <circle fill="${c}" cx="${P(s.x1)}" cy="${P(s.y1)}" r="6"/><circle fill="${c}" cx="${P(s.x2)}" cy="${P(s.y2)}" r="6"/>${title}</g>`;
   if (s.k === "circle") return `<circle ${attrs} class="d-area" fill="${fill}" cx="${P(s.x1)}" cy="${P(s.y1)}" r="${P(Math.abs(s.x2 - s.x1))}">${title}</circle>`;
@@ -152,6 +179,7 @@ function drawBarFull() {
     <label class="tt-chk" title="Acceso: l'immagine si sposta e si ridimensiona di casella in casella. Spento: libera"><input type="checkbox" data-bg-snap ${ls.get("nc-bg-snap", true) ? "checked" : ""}> griglia</label>
     <label class="tt-chk" title="Ridimensionando, l'immagine tiene le sue proporzioni"><input type="checkbox" data-bg-keep ${ls.get("nc-bg-keep", true) ? "checked" : ""}> proporzioni</label>` : "";
   return `${layers}${DRAW_TOOLS.filter(([k]) => draw || k === "move" || k === "ruler" || k === "ping" || k === "boom").map(([k, ic, tip]) => `<button type="button" class="tt-tool ${tt.tool === k ? "on" : ""}" data-action="tt-tool" data-tool="${k}" title="${esc(tip)}" aria-label="${esc(tip)}">${ic}</button>`).join("")}
+    ${draw && (tt.tool === "text" || (sel && sel.k === "text")) ? `<span class="tt-sep"></span><span class="tt-tsize" role="group" aria-label="Dimensione della scritta">${TEXT_SIZES.map(([k, l, , tip]) => `<button type="button" class="tt-tool ${(sel && sel.k === "text" ? textSizeOf(sel) : tt.tsize) === k ? "on" : ""}" data-action="tt-tsize" data-s="${k}" title="Scritta ${tip.toLowerCase()}" aria-label="Scritta ${tip.toLowerCase()}">${l}</button>`).join("")}</span>` : ""}
     ${draw ? `<span class="tt-sep"></span>${DRAW_COLORS.map(c => `<button type="button" class="tt-color ${c === tt.color ? "on" : ""}" data-action="tt-color" data-c="${c}" style="--c:${c}" aria-label="Colore ${c}"></button>`).join("")}${fillBtn}
       ${sel ? `<span class="tt-sep"></span><span class="tt-zbar" title="Piano della forma selezionata nel suo layer">${[["back", "⤓", "Porta in fondo"], ["down", "↓", "Scendi di un piano"], ["up", "↑", "Sali di un piano"], ["front", "⤒", "Porta in primo piano"]]
         .map(([z, ic, tip]) => `<button type="button" class="tt-tool" data-action="tt-shape-z" data-z="${z}" title="${tip}" aria-label="${tip}">${ic}</button>`).join("")}</span>` : ""}
@@ -197,13 +225,63 @@ async function drawClear() {
   saveDraw(l => gm ? [] : l.filter(s => !drawMine(s)));
 }
 
+// ---------- SCRITTE ----------
+// m.draw: { k: "text", x1, y1 (angolo in alto a sinistra, in caselle), x2 = x1, y2 = y1, t (testo, anche su più righe), fs (altezza in caselle), c }
+function textAsk(title, t0 = "", size0 = tt.tsize) {
+  return new Promise(resolve => {
+    const d = document.createElement("dialog");
+    d.className = "modal narrow confirm tt-textdlg";
+    d.innerHTML = `<form method="dialog">
+      <div class="modal-head"><h2>// ${esc(title)}</h2></div>
+      <div class="modal-body">
+        <textarea name="t" rows="3" maxlength="200" placeholder="Scrivi qui (Invio per confermare, Maiusc + Invio per andare a capo)">${esc(t0)}</textarea>
+        <div class="tt-textopt"><span class="sh-k">Dimensione</span>${TEXT_SIZES.map(([k, l, , tip]) => `<label class="chip-opt"><input type="radio" name="s" value="${k}" ${k === size0 ? "checked" : ""}> ${l} <small>${tip}</small></label>`).join("")}</div>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn ghost small cyan left" data-c="no">Annulla</button><button type="submit" class="btn">Scrivi</button></div></form>`;
+    // chiudo e rispondo subito (non aspetto l'evento «close», che alcuni browser mandano in ritardo)
+    let done = false;
+    const end = answer => { if (done) return; done = true; if (d.open) d.close(); d.remove(); resolve(answer); };
+    const ta = $("textarea", d), f = $("form", d);
+    ta.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); f.requestSubmit(); } });
+    f.addEventListener("submit", ev => { ev.preventDefault(); const t = ta.value.replace(/\s+$/, "").slice(0, 200); end(t.trim() ? { t, s: f.elements.s.value } : null); });
+    d.addEventListener("click", ev => { if (ev.target.closest("[data-c=no]") || ev.target === d) end(null); });
+    d.addEventListener("cancel", ev => { ev.preventDefault(); end(null); });
+    d.addEventListener("close", () => end(null));
+    document.body.appendChild(d); d.showModal(); ta.focus(); ta.select();
+  });
+}
+async function textNew(p) {
+  const L = curLayer(), a = await textAsk("NUOVA SCRITTA"); if (!a) return;
+  tt.tsize = a.s; ls.set("nc-text-size", a.s);
+  const x = r2(Math.round(p.x * 2) / 2), y = r2(Math.round(p.y * 2) / 2);
+  saveDraw(l => [...l, { k: "text", x1: x, y1: y, x2: x, y2: y, t: a.t, fs: textFs(a.s), id: NET.uid(), c: tt.color, by: drawMe(), ...(L === "map" ? { layer: "map" } : {}) }], L);
+}
+async function textEdit(id) {
+  const s = layerShapes(curMap()).find(x => x.id === id); if (!s || s.k !== "text" || !drawMine(s)) return;
+  const a = await textAsk("MODIFICA SCRITTA", s.t || "", textSizeOf(s)); if (!a) return;
+  saveDraw(l => l.map(x => x.id === id ? { ...x, t: a.t, fs: textFs(a.s) } : x));
+}
+// dimensione: per le prossime scritte e, con ✥, per quella selezionata
+function setTextSize(k) {
+  if (!TEXT_SIZES.some(x => x[0] === k)) return;
+  tt.tsize = k; ls.set("nc-text-size", k);
+  const s = selShape();
+  if (s && s.k === "text") saveDraw(l => l.map(x => x.id === s.id ? { ...x, fs: textFs(k) } : x)); else renderDrawBar();
+}
+
 // distanza (in caselle) dal punto p a un segmento, e forma più vicina al punto per la gomma
 function segDist(p, ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
   const t = l2 ? clamp(((p.x - ax) * dx + (p.y - ay) * dy) / l2, 0, 1) : 0;
   return Math.hypot(p.x - (ax + t * dx), p.y - (ay + t * dy));
 }
+// riquadro (in caselle) di una scritta, stimato dal numero di caratteri
+function textBox(s) {
+  const fs = clamp(num(s.fs) || .55, .2, 3), lines = String(s.t || "").split("\n");
+  return { x1: s.x1, y1: s.y1, x2: s.x1 + Math.max(...lines.map(l => l.length), 1) * fs * .62, y2: s.y1 + lines.length * fs * 1.15 };
+}
 function shapeDist(s, p) {
+  if (s.k === "text") { const b = textBox(s); return Math.hypot(Math.max(b.x1 - p.x, 0, p.x - b.x2), Math.max(b.y1 - p.y, 0, p.y - b.y2)); }
   if (s.k === "free") return Math.min(...s.pts.slice(1).map((q, i) => segDist(p, s.pts[i][0], s.pts[i][1], q[0], q[1])));
   if (s.k === "line") return segDist(p, s.x1, s.y1, s.x2, s.y2);
   if (s.k === "circle") return Math.max(0, Math.hypot(p.x - s.x1, p.y - s.y1) - Math.abs(s.x2 - s.x1));
@@ -239,6 +317,13 @@ function drawDown(ev, cellAt) {
     try { $("#tt-wrap").setPointerCapture(ev.pointerId); } catch {}
     return true;
   }
+  if (tt.tool === "text") {
+    if (!canDraw()) return true;
+    const p = cellAt(ev), el = ev.target.closest && ev.target.closest(".act [data-shape]"), list = layerShapes(curMap());
+    const s = el ? list.find(x => x.id === el.dataset.shape) : null, mine = s && s.k === "text" && drawMine(s) ? s : list.filter(x => x.k === "text" && drawMine(x)).find(x => shapeDist(x, p) === 0);
+    if (mine) textEdit(mine.id); else textNew(p);
+    return true;
+  }
   if (tt.tool === "ping") { const p = cellAt(ev); drawCur = { k: "ping", a: p, b: p, id: ev.pointerId }; try { $("#tt-wrap").setPointerCapture(ev.pointerId); } catch {} return true; }
   if (tt.tool === "boom") { const p = cellAt(ev); drawCur = { k: "boom", a: p, b: p, id: ev.pointerId }; try { $("#tt-wrap").setPointerCapture(ev.pointerId); } catch {} boomAim(p, ev); return true; }
   if (tt.tool !== "ruler" && !canDraw()) return true;
@@ -253,7 +338,7 @@ function drawMove(ev, cellAt) {
   const p = cellAt(ev), d = drawCur; d.b = p;
   if (d.k === "shift") {
     // a caselle intere (così rettangoli e linee restano sulla griglia), a mezze caselle per cerchi e matita
-    const step = d.s.k === "circle" || d.s.k === "free" ? 0.5 : 1, snap = v => Math.round(v / step) * step;
+    const step = d.s.k === "circle" || d.s.k === "free" || d.s.k === "text" ? 0.5 : 1, snap = v => Math.round(v / step) * step;
     d.dx = snap(p.x - d.a.x); d.dy = snap(p.y - d.a.y);
     if (d.g) d.g.setAttribute("transform", `translate(${d.dx * CELL} ${d.dy * CELL})`);
     drawLabel(ev, d.dx || d.dy ? sqLabel(Math.max(Math.abs(Math.round(d.dx)), Math.abs(Math.round(d.dy)))) : "");
@@ -266,7 +351,7 @@ function drawMove(ev, cellAt) {
     return true;
   }
   if (d.k === "free") { const [lx, ly] = d.pts[d.pts.length - 1]; if (Math.hypot(p.x - lx, p.y - ly) > 0.12) d.pts.push([p.x, p.y]); }
-  const s = drawShape(d.k, d.a, p, d.pts);
+  const s = d.k === "ruler" ? rulerShape(d.a, d.wp, p) : drawShape(d.k, d.a, p, d.pts);
   drawTmp(s); drawLabel(ev, s.label || "");
   if (d.k === "ruler") rulerSend(s);
   return true;
@@ -283,8 +368,8 @@ function drawUp(ev, cancel) {
   }
   if (d.k === "ping") { drawTmp(null); drawLabel(ev, ""); if (!cancel) pingAt(d.a, pingR(d.a, d.b)); return true; }
   if (d.k === "boom") { drawLabel(ev, ""); if (cancel) boomShow(); else boomSet(d.b); return true; }
-  // il righello resta disegnato finché non ne tracci un altro (o cambi strumento)
-  if (d.k === "ruler") { drawLabel(ev, ""); rulerSend(cancel ? null : drawShape("ruler", d.a, d.b), true); return true; }
+  // il righello sparisce quando lasci il tasto, per te e per gli altri
+  if (d.k === "ruler") { drawTmp(null); drawLabel(ev, ""); rulerSend(null); return true; }
   drawTmp(null); drawLabel(ev, "");
   if (cancel) return true;
   const s = drawShape(d.k, d.a, d.b, d.pts);
@@ -543,7 +628,7 @@ function boomFx(cx, cy) {
 let rulerLast = 0, rulerTimer = null;
 function rulerSend(s, final = false) {
   const m = curMap(); if (!fxShared(m)) return;
-  const msg = s ? { t: "ruler", map: m.id, by: drawMe(), who: fxWho(), s: { x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, label: s.label } } : { t: "ruler", map: m.id, by: drawMe(), clear: true };
+  const msg = s ? { t: "ruler", map: m.id, by: drawMe(), who: fxWho(), s: { x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, label: s.label, ...(s.pts && s.pts.length > 2 ? { pts: s.pts } : {}) } } : { t: "ruler", map: m.id, by: drawMe(), clear: true };
   clearTimeout(rulerTimer);
   const go = () => { rulerLast = Date.now(); Store.send(msg); };
   if (final || !s || Date.now() - rulerLast > 80) go(); else rulerTimer = setTimeout(go, 80);
@@ -552,7 +637,8 @@ function rulerLive(msg) {
   const by = String(msg.by || ""); if (!by || by === drawMe()) return;
   if (msg.clear) delete tt.rulers[by];
   else { const q = msg.s || {}; tt.rulers[by] = { map: String(msg.map || ""), who: String(msg.who || "").slice(0, 40), at: Date.now(),
-    s: { x1: num(q.x1), y1: num(q.y1), x2: num(q.x2), y2: num(q.y2), label: String(q.label || "").slice(0, 60) } }; }
+    s: { x1: num(q.x1), y1: num(q.y1), x2: num(q.x2), y2: num(q.y2), label: String(q.label || "").slice(0, 60),
+      ...(Array.isArray(q.pts) ? { pts: q.pts.slice(0, 20).map(v => [num((v || [])[0]), num((v || [])[1])]) } : {}) } }; }
   if (onTable()) renderFx();
 }
 function renderFx() {
@@ -589,7 +675,8 @@ function openCtx(ev, p) {
   } else if (shape && drawMine(shape)) {
     const id = `data-id="${esc(shape.id)}"`;
     items.push(`<div class="ctx-h">${esc(shape.label || "Disegno")}</div>`);
-    if (isArea(shape)) items.push(B("tt-shape", "➕ Ingrandisci", `${id} data-op="grow"`) + B("tt-shape", "➖ Riduci", `${id} data-op="shrink"`));
+    if (shape.k === "text") items.push(B("tt-shape", "✎ Modifica testo", `${id} data-op="edit"`));
+    if (isArea(shape) || shape.k === "text") items.push(B("tt-shape", "➕ Ingrandisci", `${id} data-op="grow"`) + B("tt-shape", "➖ Riduci", `${id} data-op="shrink"`));
     items.push(B("tt-shape", "🎨 Colore attuale", `${id} data-op="color"`) + B("tt-shape", "⤒ In primo piano", `${id} data-op="front"`) + B("tt-shape", "⤓ In fondo", `${id} data-op="back"`) + B("tt-shape", "🗑 Elimina", `${id} data-op="del"`, "danger"));
   }
   items.push(B("tt-ping-here", "📍 Ping qui", `data-x="${r2(p.x)}" data-y="${r2(p.y)}"`));
@@ -614,7 +701,12 @@ function shapeOp(id, op) {
   if (op === "del") return saveDraw(l => l.filter(x => x.id !== id));
   if (op === "color") return saveDraw(l => l.map(x => x.id === id ? { ...x, c: tt.color } : x));
   if (op === "front" || op === "back") return saveDraw(l => { const x = l.find(y => y.id === id), o = l.filter(y => y.id !== id); return op === "front" ? [...o, x] : [x, ...o]; });
+  if (op === "edit" && s.k === "text") return textEdit(id);
   const d = op === "grow" ? 1 : -1;
+  if (s.k === "text") {
+    const i = clamp(TEXT_SIZES.findIndex(x => x[0] === textSizeOf(s)) + d, 0, TEXT_SIZES.length - 1);
+    return saveDraw(l => l.map(x => x.id === id ? { ...x, fs: TEXT_SIZES[i][2] } : x));
+  }
   if (s.k === "circle") {
     const r = Math.max(0.5, Math.abs(s.x2 - s.x1) + d * 0.5), n = drawShape("circle", { x: s.x1, y: s.y1 }, { x: s.x1 + r, y: s.y1 });
     return saveDraw(l => l.map(x => x.id === id ? { ...x, x2: n.x2, y2: n.y2, n: n.n, label: n.label } : x));
