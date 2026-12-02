@@ -48,7 +48,8 @@ body::after {
   pointer-events: none;
   background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
   z-index: 100;
-  mix-blend-mode: multiply;
+  /* livello a parte: non si ridisegna (prima, con mix-blend-mode, ogni hover ridipingeva tutto lo schermo) */
+  will-change: transform; transform: translateZ(0);
 }
 ::selection { background: var(--red); color: #000; }
 a { color: var(--cyan); }
@@ -61,8 +62,7 @@ h1, h2, h3 { font-family: var(--font-head); letter-spacing: .04em; margin: 0; }
   position: sticky; top: 0; z-index: 50;
   display: flex; align-items: center; gap: 20px;
   padding: 12px 24px;
-  background: rgba(7,7,11,.88);
-  backdrop-filter: blur(8px);
+  background: rgba(7,7,11,.96);
   border-bottom: 1px solid var(--line);
   box-shadow: 0 1px 0 rgba(255,42,61,.35);
 }
@@ -302,7 +302,7 @@ details.lyrics pre { padding: 12px; background: var(--bg-2); border-left: 2px so
   box-shadow: 0 0 0 1px rgba(255,42,61,.3), 0 30px 80px rgba(0,0,0,.8), 0 0 40px rgba(255,42,61,.2);
 }
 .modal.narrow { width: min(560px, calc(100vw - 24px)); }
-.modal::backdrop { background: rgba(3,3,6,.78); backdrop-filter: blur(3px); }
+.modal::backdrop { background: rgba(3,3,6,.82); }
 .modal-head {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--panel-2);
@@ -2266,6 +2266,7 @@ body.popout > :not(dialog):not(#toasts):not(.dice-drawer) { display: none !impor
 /* ping e righelli degli altri (sopra i token) */
 .tt-fx { z-index: 5; }
 .tt-fx .d-line line { fill: none; stroke-width: 4; stroke-linecap: round; }
+.tt-fx .d-line polyline { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .fx-ping { --pc: #00f0ff; }
 .fx-ping circle { fill: none; stroke: var(--pc); stroke-width: 4; transform-box: fill-box; transform-origin: center; }
 .fx-ping .dot { fill: var(--pc); stroke: none; }
@@ -2304,8 +2305,17 @@ body.popout > :not(dialog):not(#toasts):not(.dice-drawer) { display: none !impor
 .tt-draw .d-free, .tt-draw .d-line line { fill: none; }
 .tt-draw .d-area { fill-opacity: .14; }
 .tt-draw .d-line circle { stroke-width: 0; }
-.tt-draw .d-ruler line { stroke-dasharray: 10 8; }
+.tt-draw .d-ruler line, .tt-draw .d-ruler polyline { stroke-dasharray: 10 8; }
+.tt-draw .d-ruler polyline { fill: none; }
 .tt-draw .d-txt { font: 600 18px var(--font-mono); fill: #fff; paint-order: stroke; stroke: #000; stroke-width: 4px; }
+.tt-draw .d-text { font-family: var(--font-head); font-weight: 700; letter-spacing: .02em; paint-order: stroke; stroke: rgba(0,0,0,.85); stroke-linejoin: round; white-space: pre; }
+.tt-draw .sel .d-text { stroke-dasharray: none; }
+.tt-tsize { display: inline-flex; gap: 2px; }
+.tt-tsize .tt-tool { font-family: var(--font-mono); font-size: 12px; min-width: 30px; }
+.tt-textdlg textarea { width: 100%; font-size: 16px; resize: vertical; }
+.tt-textopt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; }
+.tt-textopt .chip-opt { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; cursor: pointer; }
+.tt-textopt small { color: var(--muted); }
 .tt-draw.erasing [data-shape] { pointer-events: visiblePainted; cursor: not-allowed; }
 .tt-draw.erasing [data-shape]:hover { stroke-dasharray: 6 6; filter: drop-shadow(0 0 6px #fff); }
 .tt-wrap.drawing { cursor: crosshair; touch-action: none; }
