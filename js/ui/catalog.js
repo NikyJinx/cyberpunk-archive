@@ -56,6 +56,12 @@ function frameBonus(e, id, base) {
 const skillBonusAll = (e, k) => [...(k.custom ? [] : [...roleSkillBonus(e, k.id), ...CW.skillBonus(cyberFx(e), k.id, k.lvl)]), ...(k.key ? [...extraBonus(e, k.key), ...agentBonus(e, k.key)] : [])];
 const cwOf = it => CW.byId(it.ref) || CW.byName(it.name);
 // lista degli effetti del cyberware (tab Cyberware e Combattimento)
+// arma integrata del cyberware → riga della tab Combattimento (caricatore, niente danni, cariche: es. le reti del Popup Net Launcher)
+function cyWeaponRow(w) {
+  const T = CPR.weaponType(w.cat) || {};
+  return { name: w.name, cat: w.cat, skill: w.skill || T.skill || "melee", dmg: w.dmg, rof: w.rof || T.rof || 1, mag: w.mag ? String(w.mag) : "", ...(w.quality ? { quality: w.quality } : {}),
+    ...(w.nodmg ? { nodmg: true } : {}), ...(w.noAmmo ? { noAmmo: true } : {}), ...(num(w.charges) ? { charges: num(w.charges), batteryCost: num(w.batteryCost) } : {}), note: [w.note, "cyberware"].filter(Boolean).join(" · ") };
+}
 function cyberFxHtml(e, compact = false) {
   const fx = cyberFx(e), edit = Store.canEdit(), id = esc(e.id), s = sheetOf(e);
   const items = Object.entries((e.cyber && e.cyber.slots) || {}).flatMap(([slot, list]) => (list || []).map((it, i) => ({ it, slot, i, c: cwOf(it) }))).filter(x => x.c && x.it.installed !== false);

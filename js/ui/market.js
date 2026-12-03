@@ -329,6 +329,9 @@ async function mkCommit(e0, it, paid, qty, o) {
       if (isExtSlot(o.slot)) o.hl = 0;   // occhiali, guanti, orecchie esterne: non è un impianto, niente umanità
       cy.slots[o.slot] = [...(cy.slots[o.slot] || []), { name: it.name, ref: it.id, cost: paid || num(it.cost), hl: o.hl, ...(o.slot === "idle" ? { installed: false, fresh: true } : { installed: true }), ...(o.param ? { param: o.param, lvl: +o.lvl === 4 ? 4 : 3 } : {}) }];
       undo = { k: "cyber", slot: o.slot };
+      // arma integrata (Scorticatori, Zanne Vampiriche, Popup…): va subito nelle armi, se non c'è già
+      if (o.slot !== "idle") (it.fx || []).filter(f => f.t === "weapon" && !(s.weapons || []).some(w => norm(w.name) === norm(f.name)))
+        .forEach(f => { s.weapons = [...(s.weapons || []), cyWeaponRow(f)]; undo.weapon = f.name; });
     }
   }
   if (paid) gear.money = num(gear.money) - paid;
@@ -377,7 +380,8 @@ async function mkUndo(id) {
   if (u.k === "deck") { migrateDecks(s); const i = lastIdx(s.decks, d => norm2(d.name) === norm2(last.name)); if (i >= 0) { s.decks.splice(i, 1); s.deckActive = clamp(num(s.deckActive), 0, Math.max(0, s.decks.length - 1)); } }
   if (u.k === "deckitem") { migrateDecks(s); const d = s.decks[u.deck]; if (d) { const i = lastIdx(d.items || [], x => x.ref === u.ref && (!u.name || x.name === u.name)); if (i >= 0) d.items.splice(i, 1); } }
   if (u.k === "base") { const b = (e.cyber || {}).bases || {}; if (u.prev) b[u.slot] = u.prev; else delete b[u.slot]; }
-  if (u.k === "cyber") { const l = ((e.cyber || {}).slots || {})[u.slot] || [], i = lastIdx(l, x => x.ref === last.id.replace(/^cw:/, "") || norm2(x.name) === norm2(last.name)); if (i >= 0) l.splice(i, 1); }
+  if (u.k === "cyber") { const l = ((e.cyber || {}).slots || {})[u.slot] || [], i = lastIdx(l, x => x.ref === last.id.replace(/^cw:/, "") || norm2(x.name) === norm2(last.name)); if (i >= 0) l.splice(i, 1);
+    if (u.weapon) { const W = (e.sheet || {}).weapons || [], j = lastIdx(W, w => norm(w.name) === norm(u.weapon)); if (j >= 0) W.splice(j, 1); } }
   if (last.cost) gear.money = num(gear.money) + last.cost;
   gear.log = gear.log.slice(0, -1);
   try {
