@@ -2260,6 +2260,10 @@ body.popout > :not(dialog):not(#toasts):not(.dice-drawer) { display: none !impor
 .nd-inv ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
 .nd-inv li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
 .nd-inv small { color: var(--muted); }
+.nd-suit { margin-bottom: 12px; padding: 8px 14px; border: 1px solid rgba(0,240,255,.35); background: var(--bg-2); }
+.nd-suit ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.nd-suit small { color: var(--muted); }
+.nd-suit-ed > summary { cursor: pointer; }
 
 .tt-death { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; padding: 6px 8px; border: 1px solid rgba(255,42,61,.5); background: rgba(255,42,61,.08); }
 .tt-death span b { color: var(--yellow); }

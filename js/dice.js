@@ -94,8 +94,10 @@ window.CPR = (() => {
   // Prova di Cyberpunk RED: base + 1d10.
   // 10 naturale = successo critico, tiri un altro d10 e lo aggiungi.
   // 1 naturale = fallimento critico, tiri un altro d10 e lo sottrai.
-  function check(mods) {
-    const first = die(10), dice = [{ v: first, s: 10 }];
+  // o.adv: tira 2d10 e tiene il più alto (l'altro resta nel log, barrato)
+  function check(mods, o = {}) {
+    const a = die(10), b = o.adv ? die(10) : 0, first = Math.max(a, b), dice = [{ v: first, s: 10 }];
+    if (o.adv) dice.push({ v: Math.min(a, b), s: 10, t: "drop" });
     let total = first, crit = "";
     if (first === 10) { const x = die(10); dice[0].t = "crit"; dice.push({ v: x, s: 10, t: "plus" }); total += x; crit = "success"; }
     else if (first === 1) { const x = die(10); dice[0].t = "fumble"; dice.push({ v: x, s: 10, t: "minus" }); total -= x; crit = "fail"; }

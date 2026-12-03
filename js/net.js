@@ -15,6 +15,7 @@ window.NET = (() => {
     defender:      { label: "Difensivo",                 short: "Difensivo" },
     antiprogram:   { label: "Offensivo · Anti-Programma", short: "Anti-Programma" },
     antipersonnel: { label: "Offensivo · Anti-Operatore", short: "Anti-Operatore" },
+    cyber:         { label: "Hacking Cyberware",         short: "Cyberware" },
   };
   const offensive = cls => cls === "antiprogram" || cls === "antipersonnel";
 
@@ -23,6 +24,12 @@ window.NET = (() => {
   // boost = bonus alle prove d'Interfaccia finché è Rezzato · once = una volta per Netrun
   const P = (id, name, cls, atk, def, rez, cost, eff, x = {}) => ({ id, name, cls, atk, def, rez, cost, eff, slots: 1, ...x });
   const PROGRAMS = [
+    // hacking del cyberware: colpiscono un impianto di chi è nel raggio
+    P("cyshutdown", "Shutdown", "cyber", 0, 0, 0, 100, "Disattiva un impianto di cyberware per 1 minuto."),
+    P("cydisrupt", "Disrupt", "cyber", 0, 0, 0, 200, "L'impianto colpito ostacola chi lo usa: −2 a tutti i tiri per 1 minuto.", { slots: 2 }),
+    P("cyignite", "Ignite", "cyber", 0, 0, 0, 200, "Dà fuoco a chi usa l'impianto finché non spende un'Azione per spegnersi: 1d6 ai PF all'inizio di ogni suo turno.", { slots: 2, dmg: [{ l: "fuoco, a turno", x: "1d6" }] }),
+    P("cyzap", "Zap", "cyber", 0, 0, 0, 300, "L'impianto danneggia i nervi di chi lo usa: 3d6 ai PF.", { slots: 2, alias: "Zap (cyberware)", dmg: [{ l: "ai PF", x: "3d6" }] }),
+    P("cyelectrocute", "Electrocute", "cyber", 0, 0, 0, 1000, "Uno Zap più forte: l'impianto fulmina chi lo usa, 6d6 ai PF.", { slots: 4, dmg: [{ l: "ai PF", x: "6d6" }] }),
     P("eraser", "Eraser", "boost", 0, 0, 7, 20, "+2 alle prove di Cloak finché è Rezzato.", { boost: { cloak: 2 } }),
     P("seeya", "See Ya", "boost", 0, 0, 7, 20, "+2 alle prove di Mapper finché è Rezzato.", { boost: { mapper: 2 } }),
     P("speedy", "Speedy Gonzalvez", "boost", 0, 0, 7, 100, "+2 alla Velocità finché è Rezzato.", { boost: { speed: 2 } }),
@@ -108,6 +115,8 @@ window.NET = (() => {
     { id: "snaketrap", name: "Snaketrap", slots: 1, cost: 500, eff: "Blocca il primo effetto di Black ICE o programma della Netrun che distruggerebbe un programma a caso del deck. Più copie non servono.", src: "Midnight with the Upload" },
     { id: "swampmist", name: "Swamp Mist", slots: 2, cost: 500, eff: "Rimappa i Black ICE Wisp in una versione più potente, a scapito dell'efficienza. (Il testo è incompleto: l'effetto preciso lo decide il GM.)", src: "Midnight with the Upload" },
     // Hacking Agents
+    // unici: non si vendono nel Night Market
+    { id: "ghosthandshake", name: "Ghost Handshake", slots: 2, cost: 0, once: true, unique: true, eff: "La prima prova di Cloak della Netrun tira 2d10 e tiene il più alto (automatico; si segna usato da solo).", src: "Unico · Rose" },
     { id: "crunchwhistle", name: "Crunch Whistle", slots: 1, cost: 100, eff: "Collega il Cyberdeck a un Breacher: aggiungi l'Interface alle prove di Electronics/Security Tech per hackerare un Agent (riquadro «Hacking Agent» nella tab Cyberdeck).", src: "Hacking Agents" },
     { id: "swiftyclean", name: "Swifty Clean", slots: 2, cost: 500, eff: "Effetto non descritto nel testo: lo decide il GM.", src: "Midnight with the Upload" },
   ];
@@ -149,16 +158,24 @@ window.NET = (() => {
     return { id: "custom", k: "custom", name: it.name || "Programma", label: it.name || "Programma", cls: hw ? "" : ice ? (it.iceCls || "antipersonnel") : cls, hw, ice,
       atk: n(it.atk), def: n(it.def), rez: n(it.rez), per: n(it.per), spd: n(it.spd), slots: Math.max(0, n(it.slots) || (ice ? 2 : 1)), eff: it.eff || "", dmg, custom: true };
   }
+  // l'oggetto dentro il suo deck: Swamp Mist potenzia i Wisp (2d6 al cervello, −1 Azione NET)
+  function itemIn(deck, it) {
+    const I = itemInfo(it);
+    if (I.id === "wisp" && ((deck && deck.items) || []).some(x => x.ref === "hw:swampmist" && !x.dead))
+      return { ...I, dmg: [{ l: "al cervello", x: "2d6", u: "brain" }], eff: "Con Swamp Mist: 2d6 al cervello e −1 Azione NET nel prossimo turno del bersaglio (minimo 2)." };
+    return I;
+  }
   const hasRez = info => !info.hw && (info.ice || info.rez > 0);
   const curRez = (it, info) => it.cur == null || it.cur === "" || isNaN(+it.cur) ? info.rez : Math.max(0, Math.min(info.rez, +it.cur));
   function deckSlots(deck) {
     const d = deck || {}, items = d.items || [];
-    const base = Math.max(0, +d.slots || 7) + (d.cyberarm ? 1 : 0), hwExtra = (d.bodyweight ? 1 : 0) + (+d.hwShared || 0);
+    // hwOnly: slot solo per l'hardware · progOnly: gli slot normali non prendono hardware (es. Specter Mk.2: 5 + 2)
+    const base = Math.max(0, +d.slots || 7) + (d.cyberarm ? 1 : 0), hwExtra = (d.bodyweight ? 1 : 0) + (+d.hwShared || 0) + Math.max(0, +d.hwOnly || 0);
     const used = items.reduce((t, it) => t + itemInfo(it).slots, 0);
     const hwUsed = items.filter(it => itemInfo(it).hw).reduce((t, it) => t + itemInfo(it).slots, 0);
     const nonHw = used - hwUsed;
     // lo Slot della tuta vale solo per l'hardware
-    const over = nonHw > base || used > base + Math.min(hwExtra, hwUsed);
+    const over = nonHw > base || (d.progOnly ? hwUsed > hwExtra : used > base + Math.min(hwExtra, hwUsed));
     return { used, total: base + hwExtra, base, hwExtra, over };
   }
   // bonus delle Capacità dai Boost Rezzati (e non Derezzati)
@@ -313,7 +330,7 @@ window.NET = (() => {
 
   return {
     CLASSES, offensive, PROGRAMS, ICE, iceOf, iceLabel, allIce, allDemons, setHomebrew, homebrew, HARDWARE, ABILITIES, netActions, DECK_QUALITY,
-    catalogOf, itemInfo, hasRez, curRez, deckSlots, boosts, autoDeck,
+    catalogOf, itemInfo, itemIn, hasRez, curRez, deckSlots, boosts, autoDeck,
     DEMONS, demonOf, DIFFS, diffOf, FLOOR_TYPES, floorType, CONTROLS, FILES,
     generate, rerollFloor, emptyFloor, blank, depthOf, archFloors, uid,
   };

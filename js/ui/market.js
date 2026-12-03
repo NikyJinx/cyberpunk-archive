@@ -139,7 +139,7 @@ function cbAmmoBuy(X, to, map) {
 const netShop = () => [
   ...NET.PROGRAMS.map(p => ({ key: "net:prog:" + p.id, grp: "Programmi", name: p.name, info: `${(NET.CLASSES[p.cls] || {}).label || ""} · ATK ${p.atk} · DEF ${p.def} · REZ ${p.rez}`, desc: p.eff, cost: p.cost, src: p.src })),
   ...NET.allIce().map(c => ({ key: "net:ice:" + c.id, grp: "Black ICE", name: NET.iceLabel(c), info: `${(NET.CLASSES[c.cls] || {}).short || ""} · PER ${c.per} · VEL ${c.spd} · ATK ${c.atk} · DEF ${c.def} · REZ ${c.rez} · 2 slot`, desc: c.eff, cost: num(c.cost), src: c.homebrew ? "★ homebrew" : c.src })),
-  ...NET.HARDWARE.map(h => ({ key: "net:hw:" + h.id, grp: "Hardware", name: h.name, info: `${h.slots} slot`, desc: h.eff, cost: h.cost, src: h.src })),
+  ...NET.HARDWARE.filter(h => !h.unique).map(h => ({ key: "net:hw:" + h.id, grp: "Hardware", name: h.name, info: `${h.slots} slot`, desc: h.eff, cost: h.cost, src: h.src })),
 ];
 function deckShopBody(q, name, desc, buyTh) {
   const buy = mkCanBuy(), ok = it => (isGm() || !mkHidden(it.id || it.key)) && (!glossP || MK.priceCat(num(it.cost)) === glossP) && (!q || norm2(`${it.name} ${it.desc || ""} ${it.special || ""} ${it.info || ""} ${it.src || ""}`).includes(q));

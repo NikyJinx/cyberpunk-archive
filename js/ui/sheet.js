@@ -83,7 +83,8 @@ let sheetMod = 0;   // modificatore situazionale (campo MOD della scheda), vale 
 
 // prova con le regole di Cyberpunk RED: base + 1d10, malus ferite e MOD
 function sheetCheck(e, label, parts, extra = {}) {
-  return postRoll({ kind: "check", who: e.name, entryId: e.id, label, ...CPR.check([...parts, ...sheetExtra(e)]), ...extra });
+  const { adv, ...rest } = extra;
+  return postRoll({ kind: "check", who: e.name, entryId: e.id, label, ...CPR.check([...parts, ...sheetExtra(e)], { adv }), ...rest });
 }
 
 function sheetRoll(e, what) {
