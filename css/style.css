@@ -318,6 +318,9 @@ details.lyrics pre { padding: 12px; background: var(--bg-2); border-left: 2px so
   position: sticky; bottom: 0;
 }
 .modal-foot .left { margin-right: auto; }
+.welcome-body { padding: 18px 20px; font-size: 16px; line-height: 1.6; }
+.welcome-body p + p { margin-top: 10px; color: var(--muted); }
+.welcome-body b { color: var(--cyan); letter-spacing: .04em; }
 
 /* dossier */
 .dossier { display: grid; grid-template-columns: 300px 1fr; gap: 24px; }
