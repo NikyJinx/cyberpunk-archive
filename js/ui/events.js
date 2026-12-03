@@ -274,10 +274,7 @@ document.addEventListener("click", async ev => {
     case "cy-on": cyberPatch(id, c => { const it = ((c.slots || {})[el.dataset.slot] || [])[num(el.dataset.i)]; if (it) { delete it.on; if (it.off) delete it.off; else it.off = true; } return c; }); break;
     case "cy-weapon": {
       const e = state.entries.find(x => x.id === id), w = e && cyberFx(e).weapons.find(x => x.name === el.dataset.name); if (!w || !Store.canEdit()) break;
-      const T = CPR.weaponType(w.cat) || {};
-      // armi integrate: caricatore, niente danni, cariche (es. le reti del Popup Net Launcher)
-      sheetPatch(id, s => { s.weapons = [...(s.weapons || []), { name: w.name, cat: w.cat, skill: w.skill || T.skill || "melee", dmg: w.dmg, rof: w.rof || T.rof || 1, mag: w.mag ? String(w.mag) : "", ...(w.quality ? { quality: w.quality } : {}),
-        ...(w.nodmg ? { nodmg: true } : {}), ...(w.noAmmo ? { noAmmo: true } : {}), ...(num(w.charges) ? { charges: num(w.charges), batteryCost: num(w.batteryCost) } : {}), note: [w.note, "cyberware"].filter(Boolean).join(" · ") }]; return s; });
+      sheetPatch(id, s => { s.weapons = [...(s.weapons || []), cyWeaponRow(w)]; return s; });
       toast(`${w.name} aggiunta alle armi`, "ok"); break;
     }
     case "cyhb-edit": editCyberHb(id); break;
