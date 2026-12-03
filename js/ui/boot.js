@@ -3,17 +3,23 @@
 //  (js/ui/: i file si caricano in ordine da index.html e condividono le costanti)
 // ============================================================
 
-// ---------- benvenuto del giocatore ----------
-// a ogni apertura (e dopo l'accesso) chi ha un PG collegato vede il nome del suo PG, preso dalla scheda: niente email nel codice
+// ---------- benvenuto ----------
+// a ogni apertura (e dopo l'accesso) chi ha un PG collegato vede il nome del suo PG, preso dalla scheda: niente email nel codice.
+// Il GM senza PG (lo riconosce il database, tabella gm_users) vede il messaggio del GM.
 const isJohn = e => [e.handle, e.name].some(n => /^\s*j(oh|ho)n\b/i.test(n || ""));
+const GM_PS = ["(Ammazza John pls)", "Reminder: uccidere John Peffo"];
 function welcome() {
-  const e = !POP ? myPg() : null; if (!e) return;   // anche il GM, se ha un PG suo
-  const nome = esc((e.handle || "").trim() || e.name || "choom");
-  const txt = isJohn(e)
+  if (POP) return;
+  const e = myPg(), gm = !e && isGm() && Store.mode === "cloud" && Store.user;
+  if (!e && !gm) return;
+  const nome = e ? esc((e.handle || "").trim() || e.name || "choom") : "Pako";
+  const txt = gm
+    ? `<p>Bentornato, <b>${nome}</b>. Night City è tua: i dadi sono pronti, i PNG hanno fame e i giocatori non sanno cosa li aspetta.</p><p>Divertiti a rovinargli la serata.</p><p class="welcome-ps">${GM_PS[Math.floor(Math.random() * GM_PS.length)]}</p>`
+    : isJohn(e)
     ? `<p>Benvenuto, <b>${nome}</b>.</p><p>Se per qualche miracolo esci vivo anche da questa sessione, ricordati di scaricare i video da Twitch, coglione.</p>`
     : `<p>Ciao, <b>${nome}</b>. Night City ti stava aspettando.</p><p>La città non dorme e non dimentica: i contatti sono in linea, l'archivio è aggiornato. Controlla il chrome, carica l'arma e tieni gli occhi aperti, choom.</p>`;
   openModal(`<div class="welcome">
-    <div class="modal-head"><h2>// CONNESSIONE STABILITA</h2><button type="button" class="x" data-action="close" aria-label="Chiudi">×</button></div>
+    <div class="modal-head"><h2>// ${gm ? "ACCESSO GM" : "CONNESSIONE STABILITA"}</h2><button type="button" class="x" data-action="close" aria-label="Chiudi">×</button></div>
     <div class="welcome-body">${txt}</div>
     <div class="modal-foot"><button type="button" class="btn" data-action="close">Entra</button></div></div>`, true);
 }
