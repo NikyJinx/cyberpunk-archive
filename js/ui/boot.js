@@ -4,10 +4,10 @@
 // ============================================================
 
 // ---------- benvenuto del giocatore ----------
-// a ogni apertura (e dopo l'accesso) il giocatore vede il nome del suo PG, preso dalla scheda: niente email nel codice
+// a ogni apertura (e dopo l'accesso) chi ha un PG collegato vede il nome del suo PG, preso dalla scheda: niente email nel codice
 const isJohn = e => [e.handle, e.name].some(n => /^\s*j(oh|ho)n\b/i.test(n || ""));
 function welcome() {
-  const e = !isGm() && !POP ? myPg() : null; if (!e) return;
+  const e = !POP ? myPg() : null; if (!e) return;   // anche il GM, se ha un PG suo
   const nome = esc((e.handle || "").trim() || e.name || "choom");
   const txt = isJohn(e)
     ? `<p>Benvenuto, <b>${nome}</b>.</p><p>Se per qualche miracolo esci vivo anche da questa sessione, ricordati di scaricare i video da Twitch, coglione.</p>`
