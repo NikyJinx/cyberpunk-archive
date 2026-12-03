@@ -32,18 +32,20 @@ function deckHtml(deck, o) {
   const abil = NET.ABILITIES.map(a => btn("ab:" + a.id, `${esc(a.name)} <b>${o.iface + bsum(a.id)}</b>`, a.attack ? "chip r" : "chip",
     `${a.name}: Interface${bsum(a.id) ? " + boost" : ""} + 1d10 · ${a.eff}`) + (a.dmg ? btn(`ab:${a.id}:dmg`, esc(a.dmg[0].x), "chip y", `Danno dello ${a.name}`) : "")).join("");
   const rows = items.map((it, i) => {
-    const I = NET.itemInfo(it), cur = NET.curRez(it, I), rezzable = NET.hasRez(I), off = !I.ice && NET.offensive(I.cls);
-    const stats = I.hw ? `${I.slots} slot` : I.ice ? `PER ${I.per} · SPD ${I.spd} · ATK ${I.atk} · DEF ${I.def} · REZ ${cur}/${I.rez} · ${I.slots} slot`
+    const I = NET.itemIn(deck, it), cur = NET.curRez(it, I), rezzable = NET.hasRez(I), off = !I.ice && NET.offensive(I.cls);
+    const stats = I.hw || I.cls === "cyber" ? `${I.slots} slot` : I.ice ? `PER ${I.per} · SPD ${I.spd} · ATK ${I.atk} · DEF ${I.def} · REZ ${cur}/${I.rez} · ${I.slots} slot`
       : `ATK ${I.atk} · DEF ${I.def} · REZ ${rezzable ? `${cur}/` : ""}${I.rez}`;
     let acts = "";
     if (!I.hw && !it.dead) {
       if (I.ice || off) acts += btn(`it:${i}:atk`, `Attack <b>${I.ice ? I.atk : o.iface + I.atk}</b>`, "btn small", I.ice ? `ATK ${I.atk} + 1d10 · ${vsOf(I)}` : `Interface ${o.iface} + ATK ${I.atk} + 1d10 · ${vsOf(I)}`);
       (I.dmg || []).forEach((d, j) => { acts += btn(`it:${i}:dmg:${j}`, `${esc(d.x)}${d.u === "REZ" ? " REZ" : ""} <small>${esc(d.l)}</small>`, "btn small yellow", `${I.name}: ${d.x} ${d.l}`); });
       if ((I.fx || []).length) acts += btn(`it:${i}:fx`, `Effect <small>${esc(I.fx.map(f => f.x).join(" / "))}</small>`, "btn small yellow", I.eff);
-      else if (!(I.dmg || []).length && (off || I.ice)) acts += btn(`it:${i}:fx`, "Effect", "btn small yellow", I.eff);
+      else if (!(I.dmg || []).length && (off || I.ice || I.cls === "cyber")) acts += btn(`it:${i}:fx`, "Effect", "btn small yellow", I.eff);
       if (rezzable && (I.ice || I.def > 0)) acts += btn(`it:${i}:def`, `DEF <b>${I.def}</b>`, "btn small ghost cyan", "Difesa: DEF + 1d10 contro un attacco");
     }
     let ctl = "";
+    // hardware «una volta per Netrun» (Ghost Handshake)
+    if (o.adj && I.hw && I.once && !it.dead) ctl += ad(i, "used", it.used ? "✓ usato" : "1×", it.used ? "Già usato in questa Netrun: clicca per annullare" : "Una volta per Netrun: segna come usato", `btn small ghost ${it.used ? "yellow" : ""}`);
     if (o.adj && !I.hw) {
       if (rezzable && !it.dead) ctl += ad(i, "on", it.on ? "◉ Rezzed" : "○ Rez", it.on ? "Disattiva (Azione NET)" : "Attiva (Azione NET)", `btn small ghost cyan nd-tog ${it.on ? "on" : ""}`);
       if (rezzable && !it.dead) ctl += `<span class="sh-adj">${ad(i, "rez:-1", "−1", "−1 REZ")}${ad(i, "rez:1", "+1", "+1 REZ")}</span>${rezIn(sg => o.adj(i, "rez:in" + sg))}`;
@@ -61,7 +63,7 @@ function deckHtml(deck, o) {
   return `<div class="nd">
     <div class="sh-sec-head"><h4>Cyberdeck</h4>
       <span class="hint">${esc(deck.name || "Cyberdeck")} · Slot <b class="${S.over ? "pen" : ""}">${S.used}</b> / ${S.total} · Interface <b>${o.iface}</b> · <b>${CPR.netActions(o.iface)}</b> NET Actions${boostTxt ? ` · Rezzed: ${esc(boostTxt)}` : ""}${deck.note ? `<em class="nd-note">${esc(deck.note)}</em>` : ""}</span>
-      ${o.reset ? `<button type="button" class="btn ghost small" ${o.reset} title="Nuova Netrun: REZ piena, tutto disattivato, «una volta per Netrun» di nuovo disponibili">↺ Nuova Netrun</button>` : ""}</div>
+      ${o.reset ? `<button type="button" class="btn ghost small" ${o.reset} title="Nuova Netrun: REZ piena, tutto disattivato, «una volta per Netrun» di nuovo disponibili${num(deck.jackEraser) ? ` · Jack In: fino a ${num(deck.jackEraser)} Eraser Rezzati gratis` : ""}">↺ Nuova Netrun${num(deck.jackEraser) ? " · Jack In" : ""}</button>` : ""}</div>
     <div class="pc-rolls nd-abil">${btn("def", `Defense <b>${o.iface}</b>`, "chip y", "Interface + 1d10 contro un attacco NET")}${btn("speed", `Speed <b>${o.iface + bsum("speed")}</b>`, "chip y", "Agguato: Interface + bonus + 1d10 vs VEL + 1d10 del Black ICE")}${abil}</div>
     ${items.length ? `<div class="sh-weapons nd-list">${rows}</div>` : `<p class="hint">Deck vuoto: aggiungi programmi, Black ICE e hardware da «Modifica scheda».</p>`}
   </div>`;
@@ -133,6 +135,14 @@ function hackRoll(e, el) {
     hit: { ok, text: `vs VD ${dv} → ${ok ? `riuscito, supera di ${x.total - dv}` : "fallito"}` }, note });
 }
 
+// ---------- tuta da netrunner: hardware condiviso da tutti i deck ----------
+const netSuitOf = e => { const t = sheetOf(e).netSuit; return t && ((t.items || []).length || t.name) ? t : null; };
+function suitHtml(e) {
+  const t = netSuitOf(e); if (!t) return "";
+  const used = (t.items || []).reduce((n, it) => n + NET.itemInfo(it).slots, 0);
+  return `<div class="nd-suit"><span class="sh-k">${esc(t.name || "Tuta da netrunner")} · hardware per tutti i deck · slot ${used}/${num(t.slots)}</span>
+    <ul>${(t.items || []).map(it => { const I = NET.itemInfo(it); return `<li><b>${esc(I.label)}</b> <small>${I.slots} slot${I.eff ? " · " + esc(I.eff) : ""}</small></li>`; }).join("")}</ul></div>`;
+}
 function deckTabHtml(e) {
   const id = esc(e.id), edit = Store.canEdit(), decks = decksOf(e), cur = deckIdx(e);
   return `<div class="nd-tab" data-deck-tab="${id}">
@@ -140,6 +150,7 @@ function deckTabHtml(e) {
       <span class="hint">Interface = Rank della Role Ability (${ifaceOf(e)}) · clicca un programma per tirare.</span>
       <button type="button" class="btn ghost small cyan" data-action="dice-open">⬢ Dice log</button></div>
     ${decks.length > 1 ? `<div class="chips nd-decks"><span class="lbl">Deck in uso</span>${decks.map((d, i) => `<button type="button" class="chip ${i === cur ? "active" : ""}" ${edit ? `data-action="deck-adj" data-id="${id}" data-i="${i}" data-op="active"` : "disabled"}>${esc(d.name || `Cyberdeck ${i + 1}`)}</button>`).join("")}</div>` : ""}
+    ${suitHtml(e)}
     ${decks.length ? deckHtml(activeDeck(e), { iface: ifaceOf(e), roll: w => `data-action="sheet-roll" data-id="${id}" data-roll="deck:${w}"`,
       adj: edit ? (i, op) => `data-action="deck-adj" data-id="${id}" data-i="${i}" data-op="${op}"` : null, reset: edit ? `data-action="deck-adj" data-id="${id}" data-op="reset"` : "" })
       : `<div class="empty"><div class="big">// NESSUN CYBERDECK</div>${edit ? `<button class="btn" data-action="edit-decks" data-id="${id}">+ Aggiungi un Cyberdeck</button>` : ""}</div>`}
@@ -158,6 +169,7 @@ function editDecks(id) {
       <div class="modal-head"><h2>// CYBERDECK · ${esc(e.name)}</h2><button type="button" class="x" data-action="open-entry-tab" data-id="${esc(e.id)}" data-tab="deck" aria-label="Chiudi">×</button></div>
       <div class="modal-body">
         <p class="hint">Programmi 1 slot, Black ICE 2, hardware come indicato. Puoi tenere più deck (es. uno di scorta o nel cyberbraccio): quello «in uso» è quello che tiri.</p>
+        <details class="nd-sec nd-suit-ed" ${netSuitOf(e) ? "open" : ""}><summary class="sh-h">Tuta da netrunner · hardware condiviso da tutti i deck</summary>${deckEditorHtml(sheetOf(e).netSuit || { name: "", slots: 2, items: [] }, true)}</details>
         <div id="nd-secs">${decks.map((d, i) => sec(d, i, i === deckIdx(e))).join("")}</div>
         <button type="button" class="btn ghost small yellow" data-nd-newdeck>+ Cyberdeck</button>
       </div>
@@ -176,9 +188,10 @@ function editDecks(id) {
   });
   form.addEventListener("submit", async ev => {
     ev.preventDefault();
-    const list = $$("[data-nd-sec] .nd-edit", form).map(b => readDeck(b));
+    const list = $$("[data-nd-sec] .nd-edit", form).map(b => readDeck(b)), suit = readDeck($("[data-nd-suit]", form));
     const act = $("input[name=deck-active]:checked", form);
     const s = migrateDecks(JSON.parse(JSON.stringify(sheetOf(e))));
+    if (suit && (suit.name || suit.items.length)) s.netSuit = suit; else delete s.netSuit;
     s.decks = list; s.deckActive = act ? clamp(num(act.value), 0, Math.max(0, list.length - 1)) : 0;
     try {
       const saved = await Store.save("entries", { ...e, sheet: s });
@@ -199,11 +212,14 @@ function deckRoll(c, what) {
   if (t === "ab") {
     const A = NET.ABILITIES.find(x => x.id === a); if (!A) return;
     if (b === "dmg") return c.dmg(`${A.name} · damage`, A.dmg[0].x, "1d6 REZ a un programma o al cervello di un Netrunner");
+    // Ghost Handshake: la prima Cloak della Netrun tira 2d10 e tiene il più alto
+    const gi = a === "cloak" ? ((c.deck || {}).items || []).findIndex(x => x.ref === "hw:ghosthandshake" && !x.dead && !x.used) : -1;
+    if (gi >= 0) { c.check("Cloak · Ghost Handshake", [I0, ...bon("cloak")], { note: `${A.eff} · Ghost Handshake: 2d10, tiene il più alto (una volta per Netrun)`, adv: true }); if (c.used) c.used(gi); return; }
     return c.check(A.attack ? `${A.name} · attack` : A.name, [I0, ...bon(A.id)], { note: A.attack ? NET_VS : A.eff });
   }
   if (t !== "it") return;
   const it = ((c.deck || {}).items || [])[+a]; if (!it) return;
-  const I = NET.itemInfo(it);
+  const I = NET.itemIn(c.deck, it);
   if (b === "atk") return c.check(`${I.label} · attack`, I.ice ? [{ l: "ATK", v: I.atk }] : [I0, { l: `${I.name} ATK`, v: I.atk }],
     { note: `${vsOf(I)}${I.ice ? "" : " · si disattiva dopo l'uso"}${I.eff ? ` · ${I.eff}` : ""}` });
   if (b === "def") return c.check(`${I.label} · defense`, [{ l: "DEF", v: I.def }], { note: "Difesa del programma contro l'attacco" });
@@ -218,6 +234,7 @@ const sheetDeckCtx = e => ({
   check: (label, parts, extra) => sheetCheck(e, label, parts, extra),
   dmg: (label, x, note) => { const r = CPR.rollExpr(x); if (r) postRoll({ kind: "damage", who: e.name, entryId: e.id, label, ...r, note: note || "" }); },
   msg: text => postRoll({ kind: "msg", who: e.name, entryId: e.id, text }),
+  used: i => deckAdj(e, i, "used"),
 });
 // tiri veloci (Party, pannello del token): Zap e i programmi offensivi
 function netQuick(deck, iface, mk) {
@@ -232,7 +249,12 @@ function deckAdj(e, i, op) {
     if (op === "active") { s.deckActive = clamp(i, 0, Math.max(0, s.decks.length - 1)); return s; }
     if (!s.decks.length) s.decks.push({ name: "Cyberdeck", slots: 7, items: [] });
     const d = s.decks[s.deckActive], items = d.items = d.items || [];
-    if (op === "reset") { items.forEach(it => { it.on = false; it.used = false; it.cur = null; }); return s; }
+    if (op === "reset") {
+      items.forEach(it => { it.on = false; it.used = false; it.cur = null; });
+      // Jack In (Specter Mk.2): fino a N Eraser Rezzati senza Azione NET
+      items.filter(it => it.ref === "prog:eraser" && !it.dead).slice(0, num(d.jackEraser)).forEach(it => { it.on = true; });
+      return s;
+    }
     const it = items[i]; if (!it) return s;
     const I = NET.itemInfo(it);
     if (op === "on") {
@@ -268,19 +290,22 @@ function deckRow(it = { ref: "prog:sword" }) {
     <input type="hidden" data-f="st" value="${esc(JSON.stringify({ ref: it.ref, name: it.name || "", cur: it.cur ?? null, on: !!it.on, used: !!it.used, dead: !!it.dead }))}">
     <button type="button" class="gp-btn del" data-row-del aria-label="Rimuovi">✕</button></div>`;
 }
-function deckEditorHtml(deck) {
+function deckEditorHtml(deck, suit = false) {
   const d = deck || { name: "Cyberdeck", slots: 7, items: [] };
-  return `<div class="nd-edit">
+  return `<div class="nd-edit" ${suit ? "data-nd-suit" : ""}>
     <div class="fields">
       <div class="field"><label>Nome del deck</label><input data-nd="name" value="${esc(d.name || "")}" placeholder="es. Zetatech Paraline"></div>
       <div class="field"><label>Slot</label><input data-nd="slots" type="number" min="1" max="20" value="${esc(d.slots ?? 7)}"><span class="hint">${NET.DECK_QUALITY.map(q => `${q.label} ${q.slots}`).join(" · ")}</span></div>
+      ${suit ? "" : `<div class="field"><label>Slot solo hardware</label><input data-nd="hwOnly" type="number" min="0" max="10" value="${esc(d.hwOnly || 0)}"></div>
+      <div class="field"><label>Eraser Rezzati al Jack In</label><input data-nd="jackEraser" type="number" min="0" max="5" value="${esc(d.jackEraser || 0)}"><span class="hint">gratis, con «↺ Nuova Netrun»</span></div>
       <div class="field full"><label class="check"><input type="checkbox" data-nd="bodyweight" ${d.bodyweight ? "checked" : ""}> Tuta Bodyweight: +1 slot solo per l'hardware</label>
-        <label class="check"><input type="checkbox" data-nd="cyberarm" ${d.cyberarm ? "checked" : ""}> Cyberdeck nel cyberbraccio: +1 slot</label></div>
-      <div class="field full"><label>Regole del deck</label><input data-nd="note" value="${esc(d.note || "")}" placeholder="es. solo programmi · un Jack Out non sicuro conta come sicuro"></div>
+        <label class="check"><input type="checkbox" data-nd="cyberarm" ${d.cyberarm ? "checked" : ""}> Cyberdeck nel cyberbraccio: +1 slot</label>
+        <label class="check"><input type="checkbox" data-nd="progOnly" ${d.progOnly ? "checked" : ""}> Gli slot normali solo per i programmi</label></div>`}
+      ${suit ? "" : `<div class="field full"><label>Regole del deck</label><input data-nd="note" value="${esc(d.note || "")}" placeholder="es. solo programmi · un Jack Out non sicuro conta come sicuro"></div>`}
     </div>
     <div class="en-budget" data-nd-count></div>
     <div class="sh-rows nd-rows">${(d.items || []).map(deckRow).join("")}</div>
-    <button type="button" class="btn ghost small cyan" data-nd-add>+ Programma / Hardware</button>
+    <button type="button" class="btn ghost small cyan" data-nd-add>+ ${suit ? "Hardware" : "Programma / Hardware"}</button>
   </div>`;
 }
 function readDeck(root, old = null) {
@@ -295,12 +320,17 @@ function readDeck(root, old = null) {
     const same = st.ref === r.ref && (r.ref !== "custom" || st.name === r.name);
     return same ? { ...base, cur: st.cur ?? null, on: !!st.on, used: !!st.used, dead: !!st.dead } : base;
   }).filter(it => it.ref !== "custom" || it.name);
-  return { name: val("name").value.trim(), slots: clamp(num(val("slots").value) || 7, 1, 20), bodyweight: val("bodyweight").checked, cyberarm: val("cyberarm").checked, ...(val("note") && val("note").value.trim() ? { note: val("note").value.trim() } : {}), items };
+  if (box.hasAttribute("data-nd-suit")) return { name: val("name").value.trim(), slots: clamp(num(val("slots").value) || 1, 0, 20), items };
+  const n = k => val(k) ? Math.max(0, Math.trunc(num(val(k).value))) : 0;
+  return { name: val("name").value.trim(), slots: clamp(num(val("slots").value) || 7, 1, 20), bodyweight: val("bodyweight").checked, cyberarm: val("cyberarm").checked,
+    ...(val("progOnly") && val("progOnly").checked ? { progOnly: true } : {}), ...(n("hwOnly") ? { hwOnly: n("hwOnly") } : {}), ...(n("jackEraser") ? { jackEraser: n("jackEraser") } : {}),
+    ...(val("note") && val("note").value.trim() ? { note: val("note").value.trim() } : {}), items };
 }
 // contatore degli slot e campi del personalizzato
 function bindDeckEditor(root) {
   const count = () => $$(".nd-edit", root).forEach(box => {
-    const S = NET.deckSlots(readDeck(box));
+    const D = readDeck(box), suit = box.hasAttribute("data-nd-suit"), su = suit ? D.items.reduce((t, it) => t + NET.itemInfo(it).slots, 0) : 0;
+    const S = suit ? { used: su, total: D.slots, hwExtra: 0, over: su > D.slots || D.items.some(it => !NET.itemInfo(it).hw) } : NET.deckSlots(D);
     const el = $("[data-nd-count]", box);
     el.className = "en-budget" + (S.over ? " over" : "");
     el.innerHTML = `Slot usati <b>${S.used}</b> / ${S.total}${S.hwExtra ? ` (di cui ${S.hwExtra} solo hardware)` : ""}${S.over ? " · troppi oggetti per questo deck" : ""} · programmi 1 slot, Black ICE 2`;
