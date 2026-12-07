@@ -471,6 +471,18 @@ async function initFor(m, t) {
   return init;
 }
 
+// tiro d'iniziativa dalla scheda o dal pannello del token, a combattimento iniziato: chi ha un token sulla mappa
+// e non è ancora nell'ordine ci entra con quel risultato; il turno di chi sta agendo non cambia
+async function initJoin(e, r) {
+  if (!e || !r || !Store.canEdit()) return;
+  for (const m of state.maps.filter(x => (x.init || []).length)) {
+    const t = state.tokens.find(x => x.mapId === m.id && tokLayer(x) !== "map" && x.entryId === e.id && !m.init.some(it => it.tokenId === x.id));
+    if (!t) continue;
+    await saveMap({ ...m, turnId: turnToken(m), init: [...m.init, { tokenId: t.id, v: num(r.total) }] });
+    toast(`${tokName(t)} entra in iniziativa con ${num(r.total)}`, "ok");
+  }
+}
+
 function editMap(id) {
   // le mappe nuove del GM nascono nascoste: si preparano in pace e si rivelano con "Mostra a tutti"
   const m = state.maps.find(x => x.id === id) || { name: "", cols: 24, rows: 16, grid: true, hidden: isGm() && Store.gmReady };
