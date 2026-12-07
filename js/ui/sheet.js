@@ -108,7 +108,7 @@ function sheetRoll(e, what) {
     const w = (sheetOf(e).weapons || [])[+a]; if (!w) return;
     return b === "dmg" ? cbDamage(pcSrc(e, +a)) : cbRoll(pcSrc(e, +a), "single");
   }
-  if (type === "init") return rollInitiative(e);
+  if (type === "init") return rollInitiative(e).then(r => { initJoin(e, r); return r; });
   if (type === "death") {
     const d = CPR.die(10), pen = num(sheetOf(e).dsp), body = statBase(e, "BODY");
     const r = deathRoll(d, pen, body);
