@@ -461,6 +461,9 @@ function editSheet(id) {
       <div class="modal-head"><h2>// SCHEDA · ${esc(e.name)}</h2><button type="button" class="x" data-action="open-entry-tab" data-id="${esc(e.id)}" data-tab="sheet" aria-label="Chiudi">×</button></div>
       <div class="modal-body">
         ${e.kind === "pg" ? crBoxHtml(s, fresh) : ""}
+        ${rolesOf(e).length ? `<h3 class="sh-h">Ruoli <small>il grado si alza solo con gli IP · qui puoi togliere un Ruolo (con tutte le sue scelte)</small></h3>
+        <div class="sh-rl-del">${rolesOf(e).map((r, i) => { const R = RL.roleById(r.id) || { it: r.id, abilityIt: "" }; return `<label class="check"><input type="checkbox" name="rl-del" value="${i}"> Togli <b>${esc(R.it)}</b> <small>${esc(R.abilityIt)} ${clamp(num(r.rank), 0, 10)}</small></label>`; }).join("")}</div>
+        <p class="hint">Un Ruolo comprato con gli IP si toglie meglio annullando la sua voce nello Storico IP: così tornano anche gli IP spesi.</p>` : ""}
         <h3 class="sh-h">STATs</h3>
         <div class="sh-stat-in">${CPR.STATS.map(st => `<div class="st-ed"><label><span>${st.id}</span><input name="st-${st.id}" type="number" min="0" max="20" step="1" value="${esc(stats[st.id] ?? "")}" title="${st.label}"></label>${bnCellHtml("STAT:" + st.id)}</div>`).join("")}</div>
         <p class="hint">HP max calcolati: <b id="sh-auto-hp">${autoHp}</b> (10 + 5 × (BODY + WILL) / 2, arrotondato per eccesso). L'EMP si abbassa da sola con l'umanità del cyberware.</p>
@@ -572,7 +575,15 @@ function editSheet(id) {
     // un'armatura sola nell'inventario non copre due zone (salvo le tute intere)
     const twice = armor.head && armor.body && norm2(armor.head.name) === norm2(armor.body.name) && armor.head !== ((s.armor || {}).head) ? armorItems(e).find(x => norm2(x.it.name) === norm2(armor.head.name) && !armorInfo(x.it).fixed) : null;
     if (twice && !armorInfo(twice.it).both && Math.max(1, num(twice.it.qty)) < 2) return toast(`Hai una sola ${twice.it.name}: non copre testa e corpo insieme`, "err");
-    const sheet = { ...migrateRoles(JSON.parse(JSON.stringify(s)), e), owner: v("owner"), stats, skills, custom, weapons, armor, armorNoPen: form.elements["armorNoPen"].checked,
+    // Ruoli da togliere (spuntati nel modulo): chiedo conferma
+    const rlDel = [...form.querySelectorAll("[name=rl-del]:checked")].map(x => num(x.value));
+    if (rlDel.length) {
+      const names = rlDel.map(i => (RL.roleById((rolesOf(e)[i] || {}).id) || {}).it || "?").join(", ");
+      if (!(await askConfirm(`Togliere ${rlDel.length > 1 ? "i Ruoli" : "il Ruolo"} ${names} con tutte le sue scelte? Gli IP spesi non tornano (per riaverli annulla l'acquisto nello Storico IP).`, "Togli"))) return;
+    }
+    const base = migrateRoles(JSON.parse(JSON.stringify(s)), e);
+    if (rlDel.length) base.roles = (base.roles || []).filter((_, i) => !rlDel.includes(i));
+    const sheet = { ...base, owner: v("owner"), stats, skills, custom, weapons, armor, armorNoPen: form.elements["armorNoPen"].checked,
       hpMax: nv("hpMax"), hp: nv("hp"), rep: nv("rep"), ip: nv("ip"), crit: v("crit"), notes: v("notes"), mods, bonuses: bnFormBonuses(),
       ...(form.elements["createPts"] ? { createPts: num(form.elements["createPts"].value) || 62 } : {}) };
     try {

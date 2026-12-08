@@ -2024,6 +2024,8 @@ button.en-tr:hover, button.en-tr:focus-visible { background: rgba(243,230,0,.08)
 .rl-ab { font-size: 15px; color: var(--text); }
 .rl-rank { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
 .rl-rank b { font-family: var(--font-head); font-size: 22px; color: var(--cyan); min-width: 26px; text-align: center; }
+.sh-rl-del { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.sh-rl-del small { color: var(--muted); }
 .role-body { display: grid; gap: 8px; font-size: 15px; }
 .role-body p { margin: 0; }
 .rl-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
