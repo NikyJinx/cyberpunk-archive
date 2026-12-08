@@ -1994,6 +1994,8 @@ button.en-tr:hover, button.en-tr:focus-visible { background: rgba(243,230,0,.08)
 .cb-loc, .cb-ammo select, .cb-tsel { width: auto; padding: 3px 6px; font-size: 13px; }
 .cb-loc[disabled] { opacity: .4; }
 .cb-ammo { display: inline-flex; align-items: center; gap: 6px; }
+.cb-drugfix { font-size: 13px; color: var(--magenta); }
+.cb-drugfix small { color: var(--muted); }
 .cb-dmg { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
 .cb-dvwrap { overflow-x: auto; }
 .cb-dv { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; min-width: 520px; }

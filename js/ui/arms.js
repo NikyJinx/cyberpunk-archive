@@ -50,6 +50,15 @@ function ammoOfE(e, cat, id, fam) {
 }
 // tipi che un'arma della scheda può caricare: quelli del calibro più le munizioni modificate nelle scorte
 const ammoListE = (e, cat, fam) => [...ammoList(cat, fam), ...Object.entries(ammoModsOf(e)).filter(([id]) => ammoStockN(e, fam || ammoFam(cat), id) || (sheetOf(e).weapons || []).some(w => w.ammo === id && sheetWeaponCat(w) === cat)).map(([id]) => ammoOfE(e, cat, id, fam))];
+// munizioni comprate già piene di droga (Arrowhypo, Airburst): un tipo a parte nelle scorte, uno per droga,
+// e.gear.ammoMods["<tipo>~d-<droga>"] = { base, name, filled: <id della droga> }
+const ammoFilledId = (base, drugId) => `${base}~d-${drugId}`;
+function ammoFill(x, fam, base, drugId) {
+  const g = x.gear = x.gear || {}, id = ammoFilledId(base, drugId), A = ammoTypesFor(fam).find(t => t.id === base) || {}, D = MK.byId(drugId) || { name: drugId };
+  g.ammoMods = g.ammoMods || {};
+  if (!g.ammoMods[id]) g.ammoMods[id] = { base, name: `${A.name || base} · ${D.name}`, filled: drugId };
+  return id;
+}
 // ✎ su una voce delle scorte: si modificano alcuni colpi (o tutti) e diventano un tipo a parte
 function ammoModEdit(id, gi) {
   const e = state.entries.find(x => x.id === id), g = e && gearItems(e)[gi]; if (!g || g.cat !== "munizioni" || !Store.canEdit()) return;

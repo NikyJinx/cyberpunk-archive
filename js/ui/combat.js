@@ -17,7 +17,8 @@ function finishSrc(X) {
   X.ammo = X.ent ? ammoOfE(X.ent, X.cat, w.ammo || "", famOfW(w, X.cat)) : ammoOf(X.cat, w.ammo || "", famOfW(w, X.cat));
   X.ammoEff = ammoEff(X.ammo);
   // munizioni con dentro una droga (Arrowhypo, Airburst): la droga scelta nell'arma
-  X.drug = X.ammo.drug && w.drug ? (MK.byId(w.drug) || null) : null;
+  // piene dal negozio: la droga è quella delle munizioni; vuote: quella scelta nell'arma
+  X.drug = X.ammo.drug ? (MK.byId(X.ammo.filled || w.drug || "") || null) : null;
   if (X.ammo.drug) X.ammoEff += X.drug ? ` · Droga: ${X.drug.name}${X.drug.dur ? ` (dura ${X.drug.dur}` : " ("}${X.drug.dv ? `, Resist Torture/Drugs VD ${X.drug.dv}` : ""}): ${X.drug.primary || ""}` : " · Nessuna droga scelta.";
   // caricatore: solo le armi della scheda con un caricatore (i nemici del GM non contano i colpi)
   X.fam = famOfW(w, X.cat); X.noBase = noBaseW(w);
@@ -249,6 +250,7 @@ function cbFoldAll(el) {
 // con le dosi che il personaggio ha nell'inventario (servono N dosi per colpo: Arrowhypo 1, Airburst 3)
 function cbDrugSel(X, mini = false) {
   if (!X.ammo.drug) return "";
+  if (X.ammo.filled) { const t = `💉 ${esc(X.drug ? X.drug.name : X.ammo.filled)} <small>già dentro</small>`; return mini ? `<span class="cb-drugfix">${t}</span>` : `<span class="cb-ammo cb-drug cb-drugfix">${t}</span>`; }
   const own = {}; (X.ent ? gearItems(X.ent) : []).filter(g => g.cat === "droghe").forEach(g => { const d = drugOf(g); if (d) own[d.id] = (own[d.id] || 0) + (num(g.qty) || 1); });
   const list = mkVisible(MK.all().filter(it => it.type === "drug")).sort((a, b) => (own[b.id] ? 1 : 0) - (own[a.id] ? 1 : 0) || a.name.localeCompare(b.name, "it"));
   const cur = X.w.drug || "", title = `Droga caricata in ${X.ammo.name}: ${X.ammo.drug} dose${X.ammo.drug > 1 ? "i" : ""} per colpo · tra parentesi le dosi nell'inventario`;

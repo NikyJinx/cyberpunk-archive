@@ -50,7 +50,7 @@ async function cbReload(id, i, type) {
   if (!change && !need) return toast("Il caricatore è già pieno", "ok");
   if (!change && !take) return toast(`Niente ${fam} · ${A.name} nelle scorte: comprale al Night Market (Munizioni)`, "err");
   // munizioni con dentro una droga: chiedo se togliere le dosi dall'inventario (Arrowhypo 1 per colpo, Airburst 3)
-  const D = A.drug && take && w.drug ? MK.byId(w.drug) : null;
+  const D = A.drug && !A.filled && take && w.drug ? MK.byId(w.drug) : null;   // piene dal negozio: niente dosi da togliere
   let doses = 0;
   if (D) {
     const need2 = take * A.drug, own = gearItems(e).filter(g => g.cat === "droghe" && (drugOf(g) || {}).id === D.id).reduce((t, g) => t + (num(g.qty) || 1), 0);
