@@ -1567,6 +1567,18 @@ a.quest-tag:hover { background: color-mix(in srgb, var(--c) 20%, transparent); }
 .tt-quick { margin-top: 10px; }
 .tt-luck { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; }
 .tt-luck b { color: var(--green); }
+.tt-luck { flex-wrap: wrap; }
+.tt-bm2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+.tt-bmbox { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 8px; padding: 5px 9px; border: 1px solid rgba(0,240,255,.35); background: rgba(0,240,255,.05); }
+.tt-bmbox .l { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; color: var(--muted); }
+.tt-bmbox b { font-family: var(--font-head); font-size: 24px; line-height: 1.1; color: var(--cyan); }
+.tt-bmbox small { grid-column: 1 / -1; font-size: 11px; color: var(--muted); }
+.tt-qbtn { color: var(--muted); }
+.tt-qpick { margin-top: 8px; border: 1px solid var(--line); padding: 6px 8px; background: var(--bg-2); }
+.tt-qhead { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.tt-qhead .sh-k { margin-right: auto; }
+.tt-qlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 10px; max-height: 220px; overflow-y: auto; font-size: 13px; }
+.tt-qlist b { color: var(--green); font-weight: normal; }
 #tt-sel .cy-fx { margin-top: 8px; }
 .tt-wpns { margin-top: 10px; border-top: 1px solid var(--line, rgba(255,255,255,.12)); padding-top: 6px; }
 .tt-wh { background: none; border: 0; color: var(--cyan); font: inherit; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; padding: 4px 0; }

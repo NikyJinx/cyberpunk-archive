@@ -260,7 +260,7 @@ function renderSel() {
   if (!t) {
     const pg = myPg();
     box.innerHTML = pg && hasSheet(pg) ? `<h4>${esc(pg.name)} <small class="hint">il tuo PG · non è su questa mappa</small></h4>
-      ${Store.canEdit() ? tokCombatHtml(pg) : ""}
+      ${Store.canEdit() ? tokBodyMove(pg) + tokCombatHtml(pg) : ""}
       <div class="row-btns" style="margin-top:8px"><button type="button" class="btn ghost small cyan" data-action="open-entry-tab" data-id="${esc(pg.id)}" data-tab="sheet">Scheda</button></div>
       <p class="hint">Clicca un token per vedere il suo pannello.</p>`
       : `<h4>Token</h4><p class="hint">Clicca un token per selezionarlo. Trascinalo per muoverlo (o usa le frecce della tastiera). Il GM copia i nemici con Ctrl+C / Ctrl+V. Rotella = zoom, trascina lo sfondo per spostare la vista.</p>`;
@@ -280,6 +280,7 @@ function renderSel() {
       ${hp.hp <= 0 ? tokDeathHtml(t, e, enemy, editHp) : ""}
     </div>` : ""}
     ${sp("head")}${sp("body")}
+    ${sh && hasSheet(sh) && edit && (isPartyMember(sh) || isGm()) ? tokBodyMove(sh) : ""}
     <div class="tt-st"><span class="sh-k">Stati</span>${statusChips(tokStatusIds(t), edit ? (op, st) => `${op === "add" ? "" : `data-action="tok-status" `}data-st-tok="${esc(t.id)}" data-st-op="${op}" data-st="${esc(st)}"` : null)}</div>
     ${enemy && isGm() ? enemyQuickRolls(e, t) : ""}
     ${sh && hasSheet(sh) && edit && (isPartyMember(sh) || isGm()) ? tokCombatHtml(sh) : ""}
@@ -297,28 +298,54 @@ function renderSel() {
 }
 // PG e NPC con scheda: i tiri più usati, la fortuna, il cyberware a comando e le armi della tab Combattimento
 let ttWpnOpen = true;   // armi aperte (schede complete) o chiuse (solo tiri rapidi)
-function tokCombatHtml(e) {
-  const id = esc(e.id), s = sheetOf(e);
-  const roll = (what, label, cls = "chip", title = "") => `<button type="button" class="${cls}" data-action="sheet-roll" data-id="${id}" data-roll="${what}"${title ? ` title="${esc(title)}"` : ""}>${label}</button>`;
-  const ev = skillByKey(e, "skill:evasion"), pe = skillByKey(e, "skill:perception");
-  const ws = (s.weapons || []).map((w, i) => ({ w, i })).filter(x => !x.w.away);
-  const wsk = new Set(ws.map(x => weaponSkillKey(x.w.skill)));
-  const top = skillsOf(e).filter(k => k.lvl > 0 && k.key !== "skill:evasion" && k.key !== "skill:perception" && !wsk.has(k.key))
+let ttQuickEdit = null; // id del PG di cui si stanno scegliendo le abilità da tirare
+// abilità da tirare nel pannello: quelle scelte nella scheda (sheet.quick, chiavi "skill:…") o, se non ne hai scelte,
+// Perception e le tre più alte che non sono abilità d'arma
+function quickSkills(e) {
+  const all = skillsOf(e), pick = sheetOf(e).quick;
+  const wsk = new Set((sheetOf(e).weapons || []).filter(w => !w.away).map(w => weaponSkillKey(w.skill)));
+  if (Array.isArray(pick)) return pick.map(k => all.find(x => x.key === k)).filter(Boolean).map(k => ({ ...k, base: statEff(e, k.stat) + k.lvl }));
+  const pe = all.find(k => k.key === "skill:perception");
+  const top = all.filter(k => k.lvl > 0 && k.key !== "skill:evasion" && k.key !== "skill:perception" && !wsk.has(k.key))
     .map(k => ({ ...k, base: statEff(e, k.stat) + k.lvl })).sort((a, b) => b.base - a.base).slice(0, 3);
+  return [...(pe ? [{ ...pe, base: statEff(e, pe.stat) + pe.lvl }] : []), ...top];
+}
+function quickPicker(e) {
+  const cur = new Set(quickSkills(e).map(k => k.key)), list = skillsOf(e).filter(k => k.key !== "skill:evasion")
+    .map(k => ({ ...k, base: statEff(e, k.stat) + k.lvl })).sort((a, b) => (b.lvl > 0) - (a.lvl > 0) || a.label.localeCompare(b.label, "it"));
+  return `<div class="tt-qpick">
+    <div class="tt-qhead"><span class="sh-k">Abilità da tirare</span>
+      <button type="button" class="btn ghost small" data-action="tt-quick-auto" data-id="${esc(e.id)}" title="Torna a Perception e alle tre abilità più alte">↺ Automatiche</button>
+      <button type="button" class="btn small" data-action="tt-quick-edit" data-id="${esc(e.id)}">✓ Fatto</button></div>
+    <div class="tt-qlist">${list.map(k => `<label class="check"><input type="checkbox" data-tt-quick="${esc(k.key)}" data-id="${esc(e.id)}" ${cur.has(k.key) ? "checked" : ""}> ${esc(k.label)} <b>${k.base}</b></label>`).join("")}</div>
+  </div>`;
+}
+// BODY e MOVE in due riquadri, sopra gli stati
+const tokBodyMove = e => `<div class="tt-bm2">
+    <span class="tt-bmbox" title="BODY: Death Save e danni in mischia"><span class="l">BODY</span><b>${statEff(e, "BODY")}</b></span>
+    <span class="tt-bmbox" title="MOVE: caselle per turno (2 m l'una) · correndo ${runOf(e)} m"><span class="l">MOVE</span><b>${statEff(e, "MOVE")}</b><small>${statEff(e, "MOVE") * 2} m · corsa ${runOf(e)} m</small></span>
+  </div>`;
+function tokCombatHtml(e) {
+  const id = esc(e.id), s = sheetOf(e), edit = Store.canEdit();
+  const roll = (what, label, cls = "chip", title = "") => `<button type="button" class="${cls}" data-action="sheet-roll" data-id="${id}" data-roll="${what}"${title ? ` title="${esc(title)}"` : ""}>${label}</button>`;
+  const ev = skillByKey(e, "skill:evasion");
+  const ws = (s.weapons || []).map((w, i) => ({ w, i })).filter(x => !x.w.away);
+  const picking = edit && ttQuickEdit === e.id, cyOpen = ls.get("nc-tt-cy", false), cy = cyberItems(e).length ? cyberFxHtml(e, true) : "";
   return `<div class="pc-rolls tt-quick">
       ${roll("init", `Initiative <b>${statEff(e, "REF")}</b>`, "chip y", "REF + 1d10")}
       ${roll("skill:evasion", `Evasion <b>${statEff(e, "DEX") + (ev ? ev.lvl : 0)}</b>`, "chip", `DEX + Evasion + 1d10${dodgeTxt(e)}`)}
-      ${pe ? roll("skill:perception", `Perception <b>${statEff(e, pe.stat) + pe.lvl}</b>`) : ""}
-      ${top.map(k => roll(k.key, `${esc(k.label)} <b>${k.base}</b>`)).join("")}
+      ${quickSkills(e).map(k => roll(k.key, `${esc(k.label)} <b>${k.base}</b>`)).join("")}
+      ${edit && !picking ? `<button type="button" class="chip tt-qbtn" data-action="tt-quick-edit" data-id="${id}" title="Scegli le abilità che compaiono qui">⚙</button>` : ""}
       ${isNetrunner(e) ? netQuick(activeDeck(e), ifaceOf(e), (w, l, c) => roll("deck:" + w, l, c)) : ""}
     </div>
+    ${picking ? quickPicker(e) : ""}
     <div class="tt-luck"><span class="sh-k">LUCK</span> <b>${luckOf(e)}</b>/${statBase(e, "LUCK")}
       <button type="button" class="gp-btn" data-action="sheet-adj" data-id="${id}" data-f="luck" data-d="-1" title="Spendi 1 punto Fortuna">−</button><button type="button" class="gp-btn" data-action="sheet-adj" data-id="${id}" data-f="luck" data-d="1" title="Recupera 1 punto Fortuna">+</button></div>
-    ${cyberFxHtml(e, true)}
     ${ws.length ? `<div class="tt-wpns">
       <button type="button" class="tt-wh" data-action="tt-wpns" aria-expanded="${ttWpnOpen}">${ttWpnOpen ? "▾" : "▸"} Armi <small>${ws.length}</small></button>
       ${ttWpnOpen ? `<div class="sh-weapons">${ws.map(x => cbCard(pcSrc(e, x.i), true)).join("")}</div>` : `<div class="pc-rolls tt-quick">${ws.map(x => cbQuick(pcSrc(e, x.i))).join("")}</div>`}
-    </div>` : ""}`;
+    </div>` : ""}
+    ${cy ? `<div class="tt-wpns tt-cy"><button type="button" class="tt-wh" data-action="tt-cy" aria-expanded="${cyOpen}">${cyOpen ? "▾" : "▸"} Cyberware</button>${cyOpen ? cy : ""}</div>` : ""}`;
 }
 // Death Save dal token quando è Mortally Wounded: ogni tiro alza di 1 la penalità del successivo
 // (nemici: penalità sul token; PG e NPC con scheda: quella della scheda)

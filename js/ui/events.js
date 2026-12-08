@@ -367,6 +367,9 @@ document.addEventListener("click", async ev => {
     case "att-slots": attSlots(id, num(el.dataset.i), num(el.dataset.d)); break;
     case "ammo-mod": ammoModEdit(id, num(el.dataset.i)); break;
     case "tt-wpns": ttWpnOpen = !ttWpnOpen; renderSel(); break;
+    case "tt-cy": ls.set("nc-tt-cy", !ls.get("nc-tt-cy", false)); renderSel(); break;
+    case "tt-quick-edit": ttQuickEdit = ttQuickEdit === id ? null : id; renderSel(); break;
+    case "tt-quick-auto": if (Store.canEdit()) sheetPatch(id, s => { delete s.quick; return s; }); break;
     case "cb-ammo-shop": mkAmmoFor(id, el.dataset.i, !el.closest("#modal")); break;
     case "cb-buy-ammo": { const e = state.entries.find(x => x.id === id); mkBack = el.dataset.map ? { id } : { id, tab: "combat" }; mkBuy(el.dataset.key, e); break; }
     case "cb-reload": cbReload(id, el.dataset.i); break;
@@ -441,6 +444,13 @@ document.addEventListener("change", ev => {
     const f = t.matches("[data-cb-ammo]") ? "ammo" : t.matches("[data-cb-table]") ? "range" : "autoRange";
     if (f !== "ammo" && cbMem[X.key]) delete cbMem[X.key].last;
     X.save(f, t.value);
+    return;
+  }
+  // abilità da tirare nel pannello della mappa (si salvano nella scheda, nell'ordine in cui le spunti)
+  if (t.matches("[data-tt-quick]")) {
+    const e = state.entries.find(x => x.id === t.dataset.id); if (!e || !Store.canEdit()) return;
+    const cur = quickSkills(e).map(k => k.key), k = t.dataset.ttQuick;
+    sheetPatch(e.id, s => { s.quick = t.checked ? [...cur.filter(x => x !== k), k] : cur.filter(x => x !== k); return s; });
     return;
   }
   if (t.matches("[data-cb-drug]")) { const X = wSrc(t.dataset.src, t.dataset.id, t.dataset.i, t.dataset.tok); if (X && X.edit) X.save("drug", t.value); return; }
