@@ -133,7 +133,7 @@ function roleCard(e, r, i, edit) {
   return `<section class="rl-card">
     <header class="rl-h"><span class="rl-name">${esc(R.it)} <small>${esc(R.name)}</small></span>
       <span class="rl-ab">${esc(R.abilityIt)} <small>${esc(R.ability)}</small></span>
-      <span class="rl-rank">${op("rank:-1", "−", "gp-btn", "Grado −1")}<b>${rank}</b>${op("rank:1", "+", "gp-btn", "Grado +1")}</span>
+      <span class="rl-rank" title="Grado del Ruolo: si alza solo spendendo IP (★ Migliora)"><small class="sh-k">Grado</small><b>${rank}</b>${edit && rank < 10 ? `<button type="button" class="btn ghost small yellow" data-action="ip-open" data-id="${id}" title="Alza il grado spendendo IP">★ IP</button>` : ""}</span>
       ${roll("ability", `⚄ ${esc(R.abilityIt)} <b>${rank}</b>`, "btn small", "Grado + 1d10")}
       ${op("del", "✕", "gp-btn del", "Togli il Ruolo")}</header>
     <div class="role-body">${body}</div>
@@ -178,7 +178,6 @@ async function roleOp(el) {
     migrateRoles(s, e); const r = s.roles[i]; if (!r) return s;
     const [o, a, b] = op.split(":");
     if (o === "del") s.roles.splice(i, 1);
-    if (o === "rank") r.rank = clamp(num(r.rank) + num(a), 0, 10);
     if (o === "ca-auto") r.ca = CPR.autoCA(clamp(num(r.rank), 0, 10));
     if (o === "tech-auto") { const n = clamp(num(r.rank), 0, 10); r.tech = { field: n, upgrade: n, fabricate: 0, invent: 0 }; }
     if (o === "team-add") { r.team = r.team || []; r.team.push({ name: "", job: RL.EXEC_JOBS[0], loyalty: 1 + CPR.die(6) }); }
