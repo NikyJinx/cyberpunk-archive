@@ -251,11 +251,19 @@ const tokStatusApply = t => {
     roll: (st, r) => postRoll({ kind: "damage", who: tokName(t), label: `${st.name} · danno del round`, ...r, note: st.eff || "", gmOnly: tokHidden(t) }) };
 };
 
+// senza un token selezionato il pannello mostra il PG legato al tuo account (il suo token, se è su questa mappa)
+const myTok = () => { const pg = myPg(), m = curMap(); return pg && m ? mapTokens(m).find(t => t.entryId === pg.id) || null : null; };
+const selTok = () => state.tokens.find(x => x.id === tt.sel) || (tt.sel ? null : myTok());
 function renderSel() {
   const box = $("#tt-sel"); if (!box) return;
-  const t = state.tokens.find(x => x.id === tt.sel);
+  const t = selTok(), mine = !tt.sel && !!t;
   if (!t) {
-    box.innerHTML = `<h4>Token</h4><p class="hint">Clicca un token per selezionarlo. Trascinalo per muoverlo (o usa le frecce della tastiera). Il GM copia i nemici con Ctrl+C / Ctrl+V. Rotella = zoom, trascina lo sfondo per spostare la vista.</p>`;
+    const pg = myPg();
+    box.innerHTML = pg && hasSheet(pg) ? `<h4>${esc(pg.name)} <small class="hint">il tuo PG · non è su questa mappa</small></h4>
+      ${Store.canEdit() ? tokCombatHtml(pg) : ""}
+      <div class="row-btns" style="margin-top:8px"><button type="button" class="btn ghost small cyan" data-action="open-entry-tab" data-id="${esc(pg.id)}" data-tab="sheet">Scheda</button></div>
+      <p class="hint">Clicca un token per vedere il suo pannello.</p>`
+      : `<h4>Token</h4><p class="hint">Clicca un token per selezionarlo. Trascinalo per muoverlo (o usa le frecce della tastiera). Il GM copia i nemici con Ctrl+C / Ctrl+V. Rotella = zoom, trascina lo sfondo per spostare la vista.</p>`;
     return;
   }
   const e = tokEntry(t), hp = tokHp(t), edit = Store.canEdit(), gmt = gmTools(), editHp = edit && (!!tokSheet(t) || gmt);
@@ -263,7 +271,7 @@ function renderSel() {
   const w = hp && (sh ? woundOf(sh) : ED && ED.painImmune ? (w0 => w0.pen ? { ...w0, pen: 0, label: w0.label + " · ignora le ferite" } : w0)(CPR.wound(hp.hp, hp.max)) : CPR.painFix(CPR.wound(hp.hp, hp.max), !!(ED && ED.painEditor)));
   const sp = loc => { const a = tokArmor(t, loc); return a ? spBar(loc === "head" ? "Head SP" : "Body SP", a, editHp && (d => `data-action="tt-sp" data-loc="${loc}" data-d="${d}"`)) : ""; };
   box.innerHTML = `
-    <h4 style="color:${safeColor(t.color)}">${t.hidden ? "🔒 " : ""}${esc(tokName(t))}</h4>
+    <h4 style="color:${safeColor(t.color)}">${t.hidden ? "🔒 " : ""}${esc(tokName(t))}${mine ? ` <small class="hint">il tuo PG</small>` : ""}</h4>
     ${isGm() && tokHidden(t) ? `<p class="hint gm-hint">Nascosto ai giocatori${!t.hidden ? " (perché la mappa è nascosta)" : ""}.</p>` : ""}
     ${hp ? `<div class="tt-hpblock w-${w.id}">
       <div class="tt-hpline"><span>HP <b>${hp.hp}</b> / ${hp.max}</span><span class="hint">${esc(w.label)}${w.pen ? ` · ${w.pen}` : ""}</span></div>
@@ -648,7 +656,7 @@ function editToken(id) {
 
 async function tableAction(a, el) {
   const m = curMap();
-  const t = state.tokens.find(x => x.id === tt.sel);
+  const t = selTok();
   switch (a) {
     case "tt-new-map": return editMap(null);
     case "tt-edit-map": return m && editMap(m.id);
