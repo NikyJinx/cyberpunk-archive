@@ -199,7 +199,11 @@ function mkBuy(key, who) {
     extra = `<div class="field full"><label>Mettilo in</label><select name="deck">${ds.map((d, i) => { const S = NET.deckSlots(d); return `<option value="${i}" ${i === deckIdx(e) ? "selected" : ""}>${esc(d.name || `Cyberdeck ${i + 1}`)} · slot ${S.used}/${S.total}</option>`; }).join("")}<option value="">nell'inventario, da installare dopo</option></select>
       ${ds.length ? "" : `<span class="hint">${esc(e.name)} non ha un cyberdeck: va nell'inventario.</span>`}</div><p class="mk-warn field full" data-mk-cap></p>`;
   }
-  if (it.type === "ammo") extra = `<div class="field"><label>${it.lot > 1 ? `Scatole da ${it.lot} colpi` : "Quantità"}</label><input name="qty" type="number" min="1" max="99" value="1"></div><p class="hint field full">In scorta: ${ammoStockN(e, it.fam, it.ammo)}. Vanno nell'Equipaggiamento; si caricano con «⟳ Ricarica» nella tab Combattimento.</p>`;
+  const AD = it.type === "ammo" ? (ammoTypesFor(it.fam).find(t => t.id === it.ammo) || {}).drug : 0;
+  const drugs = AD ? mkVisible(MK.all().filter(x => x.type === "drug")).sort((a, b) => a.name.localeCompare(b.name, "it")) : [];
+  if (it.type === "ammo") extra = `<div class="field"><label>${it.lot > 1 ? `Scatole da ${it.lot} colpi` : "Quantità"}</label><input name="qty" type="number" min="1" max="99" value="1"></div>
+    ${AD ? `<div class="field"><label>Droga dentro <small>${AD} dos${AD > 1 ? "i" : "e"} per colpo</small></label><select name="drug"><option value="">— vuote (la droga la metti dopo) —</option>${drugs.map(d => `<option value="${esc(d.id)}">${esc(d.name)} · ${fmtEb(mkPrice(d.cost) * AD)} a colpo</option>`).join("")}</select></div>` : ""}
+    <p class="hint field full">In scorta: ${ammoStockN(e, it.fam, it.ammo)}. Vanno nell'Equipaggiamento; si caricano con «⟳ Ricarica» nella tab Combattimento.${AD ? " Piene: il prezzo somma munizione e dosi, e si caricano già pronte." : ""}</p>`;
   if (it.type === "gear") extra = `<div class="field"><label>Quantità</label><input name="qty" type="number" min="1" max="99" value="1"></div>`;
   if (it.type === "cyber") {
     const { fit, other } = mkCySlots(e, it), base = !!it.base || CW.isSocket(it);
@@ -230,7 +234,9 @@ function mkBuy(key, who) {
     </form>`, true);
   const form = $("#mk-form"), F = n => form.elements[n];
   // Chip Abilità: 1.000 eb per le abilità ×2, 500 per le altre
-  const unit = () => it.id === "skillchip" && F("param") && (CPR.skill(F("param").value) || {}).x2 ? mkPrice(1000) : price;
+  // munizioni piene: al prezzo della scatola si sommano le dosi (dosi per colpo × colpi della scatola)
+  const drugAdd = () => { const d = F("drug") && F("drug").value ? MK.byId(F("drug").value) : null; return d ? mkPrice(d.cost) * AD * (it.lot || 1) : 0; };
+  const unit = () => it.id === "skillchip" && F("param") && (CPR.skill(F("param").value) || {}).x2 ? mkPrice(1000) : price + drugAdd();
   const total = () => F("free") && F("free").checked ? 0 : unit() * (F("qty") ? Math.max(1, Math.trunc(num(F("qty").value)) || 1) : 1);
   const upd = () => {
     const t = total(), left = money - t;
@@ -261,7 +267,8 @@ function mkBuy(key, who) {
     ev.preventDefault();
     const paid = total(), qty = F("qty") ? Math.max(1, Math.trunc(num(F("qty").value)) || 1) : 1;
     if (money - paid < 0 && !gm) return;
-    mkCommit(e, it, paid, qty, { loc: F("loc") ? F("loc").value : "", wear: F("wear") ? F("wear").checked : false, slot: F("slot") ? F("slot").value : "", hl: F("hl") ? num(F("hl").value) : 0, param: F("param") ? F("param").value : "", lvl: F("lvl") ? F("lvl").value : "", deck: F("deck") ? F("deck").value : "" });
+    const dz = F("drug") && F("drug").value ? MK.byId(F("drug").value) : null;
+    mkCommit(e, dz ? { ...it, name: `${it.name} · ${dz.name}` } : it, paid, qty, { drug: dz ? dz.id : "", loc: F("loc") ? F("loc").value : "", wear: F("wear") ? F("wear").checked : false, slot: F("slot") ? F("slot").value : "", hl: F("hl") ? num(F("hl").value) : 0, param: F("param") ? F("param").value : "", lvl: F("lvl") ? F("lvl").value : "", deck: F("deck") ? F("deck").value : "" });
   });
 }
 
@@ -274,7 +281,7 @@ async function mkCommit(e0, it, paid, qty, o) {
     if (old) old.qty = Math.max(1, num(old.qty) || 1) + n; else gear.items.push({ cat, name, qty: n, ...(detail ? { detail } : {}), ...(cost ? { cost } : {}) });
   };
   if (it.type === "weapon") { s.weapons = [...(s.weapons || []), MK.toSheetWeapon(it)]; undo = { k: "weapon" }; }
-  if (it.type === "ammo") { ammoAdd(e, it.fam, it.ammo, qty * it.lot); undo = { k: "ammo", fam: it.fam, ammo: it.ammo, n: qty * it.lot }; }
+  if (it.type === "ammo") { const aid = o.drug ? ammoFill(e, it.fam, it.ammo, o.drug) : it.ammo; ammoAdd(e, it.fam, aid, qty * it.lot); undo = { k: "ammo", fam: it.fam, ammo: aid, n: qty * it.lot }; }
   if (it.type === "gear") {
     addGear(it.gcat || "equip", it.name, "", qty, mkPrice(it.cost)); undo = { k: "gear", cat: it.gcat || "equip", qty };
     if (it.gcat === "vestiti") { const g = gear.items.find(x => x.cat === "vestiti" && norm2(x.name) === norm2(it.name)); if (g) Object.assign(g, { ...(it.wtype ? { type: it.wtype } : {}), ...(it.style ? { style: it.style } : {}) }); }
