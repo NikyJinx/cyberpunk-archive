@@ -329,7 +329,8 @@ function tokCombatHtml(e) {
   const id = esc(e.id), s = sheetOf(e), edit = Store.canEdit();
   const roll = (what, label, cls = "chip", title = "") => `<button type="button" class="${cls}" data-action="sheet-roll" data-id="${id}" data-roll="${what}"${title ? ` title="${esc(title)}"` : ""}>${label}</button>`;
   const ev = skillByKey(e, "skill:evasion");
-  const ws = (s.weapons || []).map((w, i) => ({ w, i })).filter(x => !x.w.away);
+  // la granata a mano sta in fondo alle armi
+  const ws = [...(s.weapons || []).map((w, i) => ({ w, i })).filter(x => !x.w.away), ...(grenShow(e) ? [{ i: GREN_I }] : [])];
   const picking = edit && ttQuickEdit === e.id, cyOpen = ls.get("nc-tt-cy", false), cy = cyberItems(e).length ? cyberFxHtml(e, true) : "";
   return `<div class="pc-rolls tt-quick">
       ${roll("init", `Initiative <b>${statEff(e, "REF")}</b>`, "chip y", "REF + 1d10")}
