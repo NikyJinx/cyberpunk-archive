@@ -233,8 +233,6 @@ function sheetHtml(e) {
       ${(s.status || []).length ? `<div class="sh-status"><span class="sh-k">Stati</span>${statusChips(s.status, null)}</div>` : ""}
 
       <div class="sh-stats">${CPR.STATS.map(st => roll("stat:" + st.id, `<span class="k">${st.id}</span><span class="v">${statEff(e, st.id)}</span>${statEff(e, st.id) !== statBase(e, st.id) ? `<small>base ${statBase(e, st.id)}</small>` : ""}`, "sh-stat", `${st.label}: ${st.id} + 1d10`)).join("")}</div>
-      ${bonusBoxHtml(e, edit)}
-
       <div class="sh-sec-head"><h4>Combat</h4><span class="hint">${weapons.filter(w => !w.away).length} arm${weapons.filter(w => !w.away).length === 1 ? "a" : "i"}${weapons.some(w => w.away) ? ` (+${weapons.filter(w => w.away).length} a casa)` : ""} · HP, armatura, iniziativa, stati e Critical Injury</span>
         <button type="button" class="btn ghost small cyan" data-action="open-entry-tab" data-id="${id}" data-tab="combat">Apri Combattimento →</button></div>
       ${isNetrunner(e) ? `<div class="sh-sec-head"><h4>Cyberdeck</h4><span class="hint">${esc(activeDeck(e).name || "Cyberdeck")} · Interface ${ifaceOf(e)} · ${CPR.netActions(ifaceOf(e))} NET Actions</span>
@@ -250,5 +248,6 @@ function sheetHtml(e) {
         ${s.owner ? `<div><span class="sh-k">Player</span> <b>${esc(s.owner)}</b></div>` : ""}
       </div>
       ${s.notes ? `<div class="block"><h4>Notes</h4><div class="prewrap">${esc(s.notes)}</div></div>` : ""}
+      ${bonusBoxHtml(e, edit)}
     </div>`;
 }

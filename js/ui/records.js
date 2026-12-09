@@ -4,17 +4,32 @@
 // ============================================================
 
 // ---------- dettaglio record ----------
+// voci del menu delle sezioni: [id, nome, icona, spiegazione, contatore]
+function entryTabs(e) {
+  const wpn = (sheetOf(e).weapons || []).filter(w => !w.away).length;
+  return [["dossier", "Dossier", "◉", "Profilo, immagini e note"], ["sheet", "Scheda", "▦", "STAT, abilità e HP", hasSheet(e) ? `${hpOf(e)}/${hpMaxOf(e)}` : ""],
+    ["cyber", "Cyberware", "⚙", "Impianti e umanità", cyberCount(e) || ""], ["combat", "Combattimento", "⌖", "Armi, armatura e iniziativa", wpn || ""],
+    ...(isNetrunner(e) || hasBreacher(e) ? [["deck", "Cyberdeck", "⌬", "Deck, programmi e hardware", decksOf(e).length > 1 ? decksOf(e).length : ""]] : []),
+    ["roles", "Ruoli", "✦", "Ruoli e capacità", rolesOf(e).length > 1 ? rolesOf(e).length : ""], ["gear", "Equipaggiamento", "▤", "Inventario ed eddies", gearItems(e).length || ""],
+    ["spese", "Spese mensili", "¤", "Stile di vita e costi fissi", expTotal(e) ? Math.round(expTotal(e)).toLocaleString("it-IT") : ""], ["veicoli", "Veicoli", "⇶", "Garage e upgrade", vehiclesOf(e).length || ""],
+    ["agent", "Agent", "✆", "App e abbonamenti", agentApps(e).length || ""], ["wardrobe", "Wardrobe", "♢", "Vestiti e stili", clothesOf(e).length || ""],
+    ...(e.kind === "pg" ? [["pins", "Spillette", "✪", "Achievement concessi dal GM", pinsOf(e).length || ""]] : [])];
+}
+function tabMenuHtml(e, tab) {
+  const list = entryTabs(e), cur = list.find(x => x[0] === tab) || list[0];
+  const inner = ([, l, ic, sub, n]) => `<span class="side-ic" aria-hidden="true">${ic}</span><span class="side-l">${esc(l)}<small>${esc(sub)}</small></span><b class="tm-n">${n === "" || n == null ? "" : esc(String(n))}</b>`;
+  return `<details class="tab-menu"><summary aria-label="Sezione della scheda: ${esc(cur[1])}"><span class="tm-item tm-cur">${inner(cur)}</span><span class="tm-caret" aria-hidden="true"></span></summary>
+    <nav class="tm-list">${list.map(x => `<button type="button" class="tm-item ${x[0] === tab ? "active" : ""}" data-action="open-entry-tab" data-id="${esc(e.id)}" data-tab="${x[0]}" ${x[0] === tab ? `aria-current="page"` : ""}>${inner(x)}</button>`).join("")}</nav></details>`;
+}
+
 function openEntry(id, tab = "dossier") {
   const e = state.entries.find(x => x.id === id);
   if (!e) return;
   if (e.kind === "nemico" && e.enemy) return openEnemy(id);
   if (!isPerson(e)) tab = "dossier";
   const edit = Store.canEdit();
-  const tabs = isPerson(e) ? `
-    <div class="dossier-tabs" role="tablist">
-      ${[["dossier", "Dossier"], ["sheet", `Scheda${hasSheet(e) ? ` <span>${hpOf(e)}/${hpMaxOf(e)}</span>` : ""}`], ["roles", `Ruoli${rolesOf(e).length > 1 ? ` <span>${rolesOf(e).length}</span>` : ""}`], ["combat", `Combattimento${(sheetOf(e).weapons || []).filter(w => !w.away).length ? ` <span>${sheetOf(e).weapons.filter(w => !w.away).length}</span>` : ""}`], ["cyber", `Cyberware${cyberCount(e) ? ` <span>${cyberCount(e)}</span>` : ""}`], ["gear", `Equipaggiamento${gearItems(e).length ? ` <span>${gearItems(e).length}</span>` : ""}`], ["wardrobe", `Wardrobe${clothesOf(e).length ? ` <span>${clothesOf(e).length}</span>` : ""}`], ["veicoli", `Veicoli${vehiclesOf(e).length ? ` <span>${vehiclesOf(e).length}</span>` : ""}`], ...(isNetrunner(e) || hasBreacher(e) ? [["deck", `Cyberdeck${decksOf(e).length > 1 ? ` <span>${decksOf(e).length}</span>` : ""}`]] : []), ["agent", `Agent${agentApps(e).length ? ` <span>${agentApps(e).length}</span>` : ""}`], ["spese", `Spese mensili${expTotal(e) ? ` <span>${Math.round(expTotal(e)).toLocaleString("it-IT")}</span>` : ""}`], ...(e.kind === "pg" ? [["pins", `Spillette${pinsOf(e).length ? ` <span>${pinsOf(e).length}</span>` : ""}`]] : [])]
-        .map(([t, l]) => `<button type="button" role="tab" class="${t === tab ? "active" : ""}" aria-selected="${t === tab}" data-action="open-entry-tab" data-id="${esc(e.id)}" data-tab="${t}">${l}</button>`).join("")}
-    </div>` : "";
+  // sezioni della scheda: menu a tendina nello stile del menu del sito (icona, nome, riga di spiegazione, contatore)
+  const tabs = isPerson(e) ? tabMenuHtml(e, tab) : "";
   if (tab !== "dossier") {
     const k = kindOf(e.kind);
     const T = { sheet: ["SCHEDA", sheetHtml, "edit-sheet", "scheda"], combat: ["COMBATTIMENTO", combatHtml, "edit-sheet", "scheda"], roles: ["RUOLI", rolesTabHtml, "edit-sheet", "scheda"], cyber: ["CYBERWARE", cyberHtml, "edit-cyber", "cyberware"], gear: ["EQUIPAGGIAMENTO", gearHtml, "edit-gear", "equipaggiamento"], deck: ["CYBERDECK", deckTabHtml, "edit-decks", "cyberdeck"], wardrobe: ["WARDROBE", wardrobeHtml, "edit-wardrobe", "wardrobe"], veicoli: ["VEICOLI", vehiclesHtml, "edit-gear", "equipaggiamento"], agent: ["AGENT", agentHtml, "edit-agent", "agent"], spese: ["SPESE MENSILI", expensesHtml, "edit-expenses", "spese"], pins: ["SPILLETTE", pinsHtml, "", ""] }[tab] || [];

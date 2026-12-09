@@ -684,6 +684,24 @@ a.cal-cell:hover { background: rgba(0,240,255,.06); box-shadow: inset 0 0 0 1px 
 .dossier-tabs button.active { color: var(--cyan); }
 .dossier-tabs button.active::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
 .dossier-tabs button span { font-family: var(--font-mono); font-size: 11px; padding: 1px 5px; margin-left: 4px; border: 1px solid currentColor; }
+/* sezioni della scheda: menu a tendina nello stile del menu laterale del sito */
+.tab-menu { position: relative; margin-bottom: 18px; max-width: 420px; }
+.tab-menu summary { list-style: none; display: flex; align-items: center; cursor: pointer; border: 1px solid var(--cyan); background: var(--bg-2); box-shadow: 0 0 12px rgba(0,240,255,.12); }
+.tab-menu summary::-webkit-details-marker { display: none; }
+.tab-menu summary:hover, .tab-menu summary:focus-visible { box-shadow: 0 0 16px rgba(0,240,255,.3); outline: none; }
+.tm-caret { width: 10px; height: 10px; margin: 0 18px 4px 6px; border-right: 2px solid var(--cyan); border-bottom: 2px solid var(--cyan); transform: rotate(45deg); transition: transform .15s; flex: none; }
+.tab-menu[open] .tm-caret { transform: rotate(225deg); margin-bottom: -4px; }
+.tm-item { flex: 1; display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; background: none; border: 0; border-left: 2px solid transparent; color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.tm-cur .side-l { color: var(--cyan); }
+.tm-list { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); display: grid; gap: 2px; padding: 8px; max-height: min(60vh, 520px); overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--red); box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+.tm-list .tm-item:hover, .tm-list .tm-item:focus-visible { background: rgba(0,240,255,.07); border-left-color: var(--cyan); outline: none; }
+.tm-list .tm-item.active { background: rgba(243,230,0,.08); border-left-color: var(--yellow); }
+.tm-list .tm-item.active .side-l, .tm-list .tm-item.active .side-ic { color: var(--yellow); }
+.tm-list .tm-item.active .side-ic { border-color: rgba(243,230,0,.5); }
+.tm-n { font-family: var(--font-mono); font-size: 11px; font-weight: normal; color: var(--muted); padding: 1px 6px; border: 1px solid var(--line); }
+.tm-n:empty { display: none; }
+@media (max-width: 560px) { .tab-menu { max-width: none; } }
 .tab-title { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .tab-title h1 { font-size: clamp(20px, 3vw, 28px); font-weight: 900; text-transform: uppercase; }
 .badge.cyber { color: var(--magenta); border-color: rgba(255,43,214,.4); }
@@ -1179,6 +1197,8 @@ a.quest-tag:hover { background: color-mix(in srgb, var(--c) 20%, transparent); }
 .sh-top { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
 .sh-box { display: grid; gap: 4px; align-content: start; padding: 10px 12px; background: var(--bg-2); min-width: 0; }
 .sh-box .l, .sh-k { font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+/* tab Scheda e Combattimento: i titoli dei riquadri (Hit Points, Role, Humanity, Luck, Armor, Initiative, Death Save, Move, Evasion) più grandi e chiari */
+.cb .sh-box > .l, .sh .sh-box > .l { font-family: var(--font-head); font-size: 14px; letter-spacing: .14em; color: var(--cyan); padding-bottom: 4px; margin-bottom: 2px; border-bottom: 1px solid var(--line); }
 .sh-box .n { font-family: var(--font-head); font-size: 22px; font-weight: 700; color: var(--yellow); line-height: 1.1; }
 .sh-box .n small { font-size: 13px; color: var(--muted); font-weight: 500; }
 .sh-box .n.sm { font-size: 15px; color: var(--cyan); }
