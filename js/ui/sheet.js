@@ -178,8 +178,20 @@ function spBar(label, a, btn) {
   </div>`;
 }
 
-function adjBtns(id, f, steps) {
-  return `<span class="sh-adj">${steps.map(d => `<button type="button" class="gp-btn" data-action="sheet-adj" data-id="${esc(id)}" data-f="${f}" data-d="${d}" aria-label="${d > 0 ? "+" : ""}${d}">${d > 0 ? "+" : "−"}${Math.abs(d) === 1 ? "" : Math.abs(d)}</button>`).join("")}</span>`;
+function adjBtns(id, f, steps, extra = "") {
+  return `<span class="sh-adj">${steps.map(d => `<button type="button" class="gp-btn" data-action="sheet-adj" data-id="${esc(id)}" data-f="${f}" data-d="${d}" aria-label="${d > 0 ? "+" : ""}${d}">${d > 0 ? "+" : "−"}${Math.abs(d) === 1 ? "" : Math.abs(d)}</button>`).join("")}${extra}</span>`;
+}
+// ---------- GIORNO DI RIPOSO ----------
+// guarigione naturale: ogni giorno di riposo completo si recuperano PF pari al BODY; con gli Anticorpi Potenziati 2 × BODY
+const hasAntibodies = e => cyberItems(e).some(it => it.slot !== "idle" && it.installed !== false && !it.off && (it.ref === "antibodies" || /anticorpi potenziati|enhanced antibodies/i.test(it.name || "")));
+const restHeal = e => statBase(e, "BODY") * (hasAntibodies(e) ? 2 : 1);
+const restBtn = e => `<button type="button" class="gp-btn hp-rest" data-action="hp-rest" data-id="${esc(e.id)}" title="Giorno di riposo completo: +${restHeal(e)} PF (BODY${hasAntibodies(e) ? " × 2, Anticorpi Potenziati" : ""}). Chi è Mortally Wounded deve prima essere stabilizzato." aria-label="Giorno di riposo: più ${restHeal(e)} PF" ${hpOf(e) >= hpMaxOf(e) ? "disabled" : ""}>🌙 +${restHeal(e)}</button>`;
+function restDay(id) {
+  const e = state.entries.find(x => x.id === id); if (!e || !Store.canEdit()) return;
+  const max = hpMaxOf(e), hp = hpOf(e), to = Math.min(max, hp + restHeal(e));
+  if (hp >= max) return toast(`${e.name} ha già tutti i PF`, "ok");
+  sheetPatch(id, s => { s.hp = to; return s; });
+  toast(`${e.name}: giorno di riposo, +${to - hp} PF (${to}/${max})${hasAntibodies(e) ? " · Anticorpi Potenziati" : ""}`, "ok");
 }
 
 function sheetHtml(e) {
@@ -213,7 +225,7 @@ function sheetHtml(e) {
           <span class="n">${hp}<small> / ${max}</small></span>
           <span class="sh-hpbar"><i style="width:${pct(hp)}%"></i><b style="left:${pct(CPR.seriousAt(max))}%" title="Seriously Wounded"></b></span>
           <span class="sh-sub">${w.label}${w.pen ? ` · ${w.pen} to all Actions` : ""}</span>
-          ${edit ? adjBtns(e.id, "hp", [-5, -1, 1, 5]) : ""}
+          ${edit ? adjBtns(e.id, "hp", [-5, -1, 1, 5], restBtn(e)) : ""}
         </div>
         <div class="sh-box">
           <span class="l">Role · ${esc(rolesOf(e).map(r => (RL.roleById(r.id) || {}).it).filter(Boolean).join(" / ") || e.role || "—")}</span>
