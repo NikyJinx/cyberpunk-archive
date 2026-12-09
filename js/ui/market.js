@@ -110,29 +110,35 @@ function ammoShopBody() {
 // munizioni dalla tab Combattimento: i tipi del calibro dell'arma, con prezzo e scorte
 // map = aperta dal pannello del token: dopo l'acquisto si resta sulla mappa
 function mkAmmoFor(id, i, map) {
-  const e = state.entries.find(x => x.id === id), R = e && pcWeapon(e, i), w = R && R.w; if (!w) return;
+  const gren = String(i) === GREN_I, e = state.entries.find(x => x.id === id), R = e && !gren && pcWeapon(e, i), w = gren ? { name: "le granate a mano", cat: "gl" } : R && R.w; if (!e || !w) return;
   if (!mkCanBuyFor(e)) return toast(mkCfg().open || isGm() ? "Non puoi comprare per questo personaggio" : "Il Night Market è chiuso", "err");
   const fam = famOfW(w, sheetWeaponCat(w)); if (!fam) return;
-  const list = ammoTypesFor(fam).filter(a => !(noBaseW(w) && !a.id) && (isGm() || !mkHidden(`ammo:${fam}:${a.id}`)) && ammoCost(fam, a));
+  const list = ammoTypesFor(fam).filter(a => !(noBaseW(w) && !a.id) && (!gren || grenOk(a)) && (isGm() || !mkHidden(`ammo:${fam}:${a.id}`)) && ammoCost(fam, a));
   const lot = a => num(a.lot) || AMMO_LOT(fam), money = moneyOf(e);
   const back = map ? `data-action="close"` : `data-action="open-entry-tab" data-id="${esc(id)}" data-tab="combat"`;
   openModal(`<div class="form">
     <div class="modal-head"><h2>// MUNIZIONI · ${esc(fam)}</h2><button type="button" class="x" ${back} aria-label="Chiudi">×</button></div>
     <div class="modal-body">
-      <p class="hint">Per ${esc(w.name)} · ${esc(e.name)} ha ${fmtEb(money)}. Le munizioni vanno nelle scorte; poi si caricano con «⟳ Ricarica» o dal menu Munizioni.</p>
+      <p class="hint">Per ${esc(w.name)} · ${esc(e.name)} ha ${fmtEb(money)}. ${gren ? "Le granate vanno nelle scorte e si lanciano dalla riga «Lancia una granata a mano» della tab Combattimento (vanno anche nel lanciagranate). Le Airburst si comprano già piene di droga: 3 dosi per granata." : "Le munizioni vanno nelle scorte; poi si caricano con «⟳ Ricarica» o dal menu Munizioni."}</p>
       <div class="gl-wrap"><table class="gl-t mk-t"><thead><tr><th>Munizioni</th><th>Effetto</th><th>Lotto</th><th>In scorta</th><th>Costo</th><th></th></tr></thead><tbody>
       ${list.map(a => `<tr><td><b>${esc(a.name)}</b></td><td>${esc(ammoEff(a) || (a.id ? "" : "Munizioni base"))}</td><td class="gl-n">${lot(a) > 1 ? `${lot(a)} colpi` : "1"}</td>
-        <td class="gl-n">${ammoStockN(e, fam, a.id)}</td>${mkCostCell(ammoCost(fam, a))}<td class="mk-buy"><button type="button" class="btn small" data-action="cb-buy-ammo" data-id="${esc(id)}"${map ? ` data-map="1"` : ""} data-key="${esc(`ammo:${fam}:${a.id}`)}">Compra</button></td></tr>`).join("")}
+        <td class="gl-n">${ammoStockN(e, fam, a.id)}</td>${mkCostCell(ammoCost(fam, a))}<td class="mk-buy"><button type="button" class="btn small" data-action="cb-buy-ammo" data-id="${esc(id)}"${map ? ` data-map="1"` : ""} data-key="${esc(`ammo:${fam}:${a.id}`)}"${gren ? ` data-gren="${esc(a.id)}"` : ""}>Compra</button></td></tr>`).join("")}
       </tbody></table></div>
     </div>
     <div class="modal-foot"><button type="button" class="btn" ${back}>${map ? "Chiudi" : "Torna al Combattimento"}</button></div></div>`);
+}
+// granata a mano: dopo l'acquisto si sceglie quella comprata (piena di droga: il tipo con la droga dentro)
+function grenPick(id, to) {
+  const e = state.entries.find(x => x.id === id); if (!e) return;
+  const g = grenStock(e).find(x => (x.ammo || "") === to) || grenStock(e).filter(x => String(x.ammo || "").startsWith(to + "~")).pop();
+  if (g) sheetPatch(id, s => { s.grenade = { ...(s.grenade || {}), ammo: g.ammo || "" }; return s; });
 }
 // munizioni scelte nel menu dell'arma ma non in scorta: si comprano (per il calibro dell'arma) e si caricano
 function cbAmmoBuy(X, to, map) {
   const e = X.ent, key = `ammo:${X.fam}:${to}`, it = mkItemOf(key), name = it ? it.name : `${X.fam} · ${to}`;
   if (!it || !mkCanBuyFor(e) || (!isGm() && mkHidden(key)))
     return toast(`Niente ${name} nelle scorte${it && !mkCfg().open && !isGm() ? ": il Night Market è chiuso" : ""}`, "err");
-  mkBack = { id: X.id, ...(map ? {} : { tab: "combat" }), after: () => cbReload(X.id, X.i, to) };
+  mkBack = { id: X.id, ...(map ? {} : { tab: "combat" }), after: () => X.thrown ? grenPick(X.id, to) : cbReload(X.id, X.i, to) };
   mkBuy(key, e);
 }
 // tab Cyberdeck: deck, programmi, Black ICE e hardware (questi ultimi dal catalogo NET)

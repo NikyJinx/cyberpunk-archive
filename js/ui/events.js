@@ -371,7 +371,7 @@ document.addEventListener("click", async ev => {
     case "tt-quick-edit": ttQuickEdit = ttQuickEdit === id ? null : id; renderSel(); break;
     case "tt-quick-auto": if (Store.canEdit()) sheetPatch(id, s => { delete s.quick; return s; }); break;
     case "cb-ammo-shop": mkAmmoFor(id, el.dataset.i, !el.closest("#modal")); break;
-    case "cb-buy-ammo": { const e = state.entries.find(x => x.id === id); mkBack = el.dataset.map ? { id } : { id, tab: "combat" }; mkBuy(el.dataset.key, e); break; }
+    case "cb-buy-ammo": { const e = state.entries.find(x => x.id === id); mkBack = { id, ...(el.dataset.map ? {} : { tab: "combat" }), ...(el.dataset.gren != null ? { after: () => grenPick(id, el.dataset.gren) } : {}) }; mkBuy(el.dataset.key, e); break; }
     case "cb-reload": cbReload(id, el.dataset.i); break;
     case "cb-fold": cbFold(el); break;
     case "fbc-fold": fbcFold(el); break;
@@ -441,6 +441,8 @@ document.addEventListener("change", ev => {
       if (to !== (X.w.ammo || "") && !to.includes("~") && !ammoStockN(X.ent, X.fam, to)) { t.value = X.w.ammo || ""; cbAmmoBuy(X, to, !t.closest("#modal")); return; }
       cbReload(X.id, X.i, to); return;
     }
+    // granata a mano: un tipo che non hai si compra
+    if (t.matches("[data-cb-ammo]") && X.thrown && !ammoStockN(X.ent, X.fam, t.value)) { const to = t.value; t.value = X.w.ammo || ""; cbAmmoBuy(X, to, !t.closest("#modal")); return; }
     const f = t.matches("[data-cb-ammo]") ? "ammo" : t.matches("[data-cb-table]") ? "range" : "autoRange";
     if (f !== "ammo" && cbMem[X.key]) delete cbMem[X.key].last;
     X.save(f, t.value);
