@@ -332,6 +332,13 @@ function awayBox(e, edit) {
       return `<li><span><b>${esc(w.name || T.label || "Arma")}</b> <small>${esc([T.label && T.label !== w.name ? T.label : "", w.dmg || T.dmg, w.mag ? `Car. ${w.mag}` : ""].filter(Boolean).join(" · "))}</small></span>
         ${edit ? `<button type="button" class="btn ghost small g-act" data-action="wpn-away" data-id="${esc(e.id)}" data-i="${i}">🎒 Porta con sé</button>` : ""}</li>`; }).join("")}</ul></div>`;
 }
+// riquadro del cyberware attivo: chiuso di base; aperto resta aperto finché non ricarichi la pagina
+let cbCyOpen = false;
+function cbCyberBox(e) {
+  const cy = cyberFxHtml(e, true); if (!cy) return "";
+  return `<details class="cy-box" data-cy-box ${cbCyOpen ? "open" : ""}><summary><h4>Cyberware attivo</h4><span class="hint">effetti sui tiri e impianti da accendere o spegnere</span></summary>${cy}</details>`;
+}
+document.addEventListener("toggle", ev => { if (ev.target.matches && ev.target.matches("[data-cy-box]")) cbCyOpen = ev.target.open; }, true);
 function combatHtml(e) {
   const s = sheetOf(e), edit = Store.canEdit(), id = esc(e.id);
   if (!hasSheet(e)) return `<div class="cb" data-combat="${id}"><div class="empty"><div class="big">// SCHEDA VUOTA</div>Compila prima la scheda.
@@ -377,7 +384,7 @@ function combatHtml(e) {
       ${pcPen(e) ? `<div class="en-pen">Armatura pesante: ${pcPenTxt(e)} (già calcolato nei valori e nei tiri)</div>` : ""}
       <div class="sh-status"><span class="sh-k">Stati</span>${statusChips(s.status, edit ? sheetStatusAttrs(e) : null)}</div>
       ${mods.length ? `<div class="sh-mods"><span class="sh-k">Modificatori speciali</span>${mods.map(m => `<span class="st-chip" title="${esc(m.note || "")}">${esc(m.name || "Modificatore")} <b>${num(m.value) > 0 ? "+" : ""}${num(m.value)}</b> <small>${esc((CPR.MOD_TARGETS.find(t => t[0] === m.target) || [, ""])[1])}</small></span>`).join("")}</div>` : ""}
-      ${cyberFxHtml(e, true)}
+      ${cbCyberBox(e)}
       <div class="sh-sec-head"><h4>Weapons</h4>${!grenShow(e) && edit && mkCanBuyFor(e) ? `<button type="button" class="btn ghost small" data-action="cb-ammo-shop" data-id="${id}" data-i="${GREN_I}" title="Granate da lanciare a mano (Athletics): poi compaiono qui tra le armi">🛒 Granate</button>` : ""}${weapons.filter(w => !w.away).length > 1 ? `<button type="button" class="btn ghost small" data-action="cb-fold-all" title="Riduce tutte le armi; se sono già tutte ridotte, le espande">▸▾ Riduci / espandi tutte</button>` : ""}</div>
       ${weapons.some(w => !w.away) || grenShow(e) ? `<div class="sh-weapons">${weapons.map((w, i) => w.away ? "" : cbCard(pcSrc(e, i))).join("")}${grenShow(e) ? cbCard(grenSrc(e)) : ""}</div>`
         : `<p class="hint">${weapons.length ? "Tutte le armi sono a casa: portane una con te qui sotto o dall'Equipaggiamento." : "Nessuna arma: aggiungile da «Modifica scheda»."}</p>`}
