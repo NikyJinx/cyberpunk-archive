@@ -415,7 +415,7 @@ function combatHtml(e) {
           ${edit ? adjBtns(e.id, "hp", [-5, -1, 1, 5], restBtn(e)) : ""}
           ${edit && fbcOf(e) ? `<button type="button" class="btn ghost small cyan" data-action="fbc-repair" data-id="${id}" title="Cybertech VD 15, 4 ore: PF al massimo (se fallisce, almeno a metà)">🔧 Ripara FBC</button>` : ""}
         </div>
-        <div class="sh-box"><span class="l">Armor · SP</span>${arm("head")}${arm("body")}</div>
+        <div class="sh-box arm"><span class="l">Armor · SP</span>${arm("head")}${arm("body")}</div>
         <div class="sh-box">
           <span class="l">Initiative</span>
           ${roll("init", `<span class="n">REF ${statEff(e, "REF")}${im ? ` <small>${im > 0 ? "+" : ""}${im}</small>` : ""}</span><span class="sh-sub">tira REF + 1d10</span>`, "sh-rollbox")}
