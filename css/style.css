@@ -1204,6 +1204,9 @@ a.quest-tag:hover { background: color-mix(in srgb, var(--c) 20%, transparent); }
 .sh-box .n.sm { font-size: 15px; color: var(--cyan); }
 .sh-sub { font-size: 13px; color: var(--muted); }
 .sh-box.hp { grid-column: span 2; }
+/* Combattimento: l'armatura subito sotto gli HP, nella stessa colonna; gli altri riquadri riempiono a destra */
+.cb .sh-top { grid-auto-flow: row dense; }
+.cb .sh-box.hp, .cb .sh-box.arm { grid-column: 1 / span 2; }
 .sh-box.hp .n { color: var(--green); }
 .sh-box.hp.w-light .n { color: var(--yellow); }
 .sh-box.hp.w-serious .n { color: #ff8a3d; }
@@ -1456,6 +1459,7 @@ a.quest-tag:hover { background: color-mix(in srgb, var(--c) 20%, transparent); }
 @media (max-width: 860px) {
   .sh-stats, .sh-stat-in { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .sh-box.hp { grid-column: 1 / -1; }
+  .cb .sh-box.hp, .cb .sh-box.arm { grid-column: 1 / -1; }
   .sh-row.cus { grid-template-columns: 1fr 1fr 70px 60px 28px; }
   .sh-row.wpn-row { grid-template-columns: 1fr 1fr 28px; }
 }
