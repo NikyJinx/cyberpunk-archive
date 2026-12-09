@@ -232,7 +232,7 @@ function cbCard(X, mini = false) {
   if (!dmg && !X.autoOnly) dmg = btn(`data-action="cb-dmg" ${A}`, `Damage ${esc(X.dmg)}`, "btn small yellow", L && L.aim ? (CPR.AIMED.find(a => a.id === L.aim) || {}).eff : "");
   const sub = X.sub || `${X.T.label ? esc(X.T.label) + " · " : ""}${esc(X.skillLabel)} · base ${X.base}${X.w.rof ? ` · ROF ${esc(X.w.rof)}` : ""}${X.w.mag && !X.mag ? ` · Mag ${esc(X.w.mag)}` : ""}`;
   if (mini) return cbMini(X, M, L, A, btn, ammoOpts, dmg);
-  const fold = !X.isSub && cbFolded().includes(X.key);
+  const fold = !X.isSub && !cbOpen.has(X.key);
   return `<div class="wpn cb-wpn ${X.isSub ? "cb-sub" : ""} ${fold ? "cb-fold" : ""}" data-cb-key="${esc(X.key)}">
     <div class="cb-wh">${X.isSub ? "" : `<button type="button" class="cb-tog" data-action="cb-fold" title="Riduci o espandi l'arma" aria-expanded="${!fold}">${fold ? "▸" : "▾"}</button>`}<span class="wpn-n"><span class="nd-name">${esc(X.w.name)}</span>
       <small>${sub}${X.autoMax ? ` · Autofire ${esc(X.afDmg)} ×${X.autoMax}` : ""} ${X.autoOnly ? "" : ` · ${X.ammo.nodmg ? `${esc(X.ammo.name)}: niente danni` : `danno ${esc(X.dmg)}`}`}</small>${X.w.note ? `<em>${esc(X.w.note)}</em>` : ""}${X.isSub && X.two ? `<em>Solo impugnando l'arma a due mani.</em>` : ""}</span>
@@ -262,13 +262,13 @@ function cbCard(X, mini = false) {
     </div>
   </div>`;
 }
-// armi ridotte nella tab Combattimento: è una scelta di chi guarda, salvata solo in questo browser
-const cbFolded = () => ls.get("nc-cb-fold", []);
+// armi ridotte nella tab Combattimento: è una scelta di chi guarda, solo in questo browser
+// di base le armi sono ridotte (restano attacco e danno); quelle espanse restano aperte finché non ricarichi la pagina
+const cbOpen = new Set();
 function cbFoldSet(card, fold) {
   if (!card) return;
-  const k = card.dataset.cbKey, list = cbFolded().filter(x => x !== k);
-  if (fold) list.push(k);
-  ls.set("nc-cb-fold", list);
+  const k = card.dataset.cbKey;
+  if (fold) cbOpen.delete(k); else cbOpen.add(k);
   card.classList.toggle("cb-fold", fold);
   const t = card.querySelector(":scope > .cb-wh > .cb-tog");
   if (t) { t.textContent = fold ? "▸" : "▾"; t.setAttribute("aria-expanded", String(!fold)); }
