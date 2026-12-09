@@ -424,6 +424,8 @@ document.addEventListener("submit", ev => {
 });
 document.addEventListener("click", ev => {
   const q = ev.target.closest && ev.target.closest("[data-quick]"); if (q) quickRoll(q.dataset.quick);
+  // menu delle sezioni della scheda: si chiude cliccando fuori
+  $$("details.tab-menu[open]").forEach(d => { if (!d.contains(ev.target)) d.open = false; });
 });
 document.addEventListener("change", ev => {
   const t = ev.target;

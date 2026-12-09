@@ -61,8 +61,10 @@ function bonusRows(e) {
   return rows;
 }
 const sgn = v => (v > 0 ? "+" : "") + v;
+// di base il riquadro è chiuso; aperto resta aperto finché non ricarichi la pagina
+let bonusOpen = false;
 function bonusBoxHtml(e, edit) {
-  const rows = bonusRows(e), id = esc(e.id), open = ls.get("nc-bonus-open", true);
+  const rows = bonusRows(e), id = esc(e.id), open = bonusOpen;
   const autoChip = b => `<span class="bn-chip auto" title="Automatico: si cambia dove nasce (cyberware, Ruolo, armatura…)">⚡ ${esc(b.l)} <b>${sgn(b.v)}</b></span>`;
   const manChip = b => { const gone = !bonusItemOk(e, b);
     return `<span class="bn-chip man ${bonusActive(e, b) ? "" : "off"}" title="${b.on === false ? "Spento" : gone ? "L'oggetto non è nell'inventario" : "Bonus a mano"}">${esc(b.name || b.item || "Bonus")} <b>${sgn(num(b.v))}</b>${b.item ? ` <small>🎒 ${esc(b.item)}${gone ? " · non c'è" : ""}</small>` : ""}${b.on === false ? " <small>spento</small>" : ""}</span>`; };
@@ -167,4 +169,4 @@ function bnFormBind(form) {
   });
 }
 
-document.addEventListener("toggle", ev => { if (ev.target.matches && ev.target.matches("[data-bn-box]")) ls.set("nc-bonus-open", ev.target.open); }, true);
+document.addEventListener("toggle", ev => { if (ev.target.matches && ev.target.matches("[data-bn-box]")) bonusOpen = ev.target.open; }, true);
