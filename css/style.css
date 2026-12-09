@@ -2877,4 +2877,5 @@ fieldset.cy-edit.nested { margin-left: 28px; margin-top: -6px; border-left: 3px 
 .nd-item.on { box-shadow: inset 0 0 0 1px rgba(0,240,255,.35), inset 0 0 18px rgba(0,240,255,.1); }
 .nd-suit { --t: var(--cyan); }
 .nd-inv { --t: var(--yellow); border-style: dashed; }
-.hack-box { --t: var(--green); }
+.hack-box { --t: var(--green); padding: 10px 12px; }
+.hack-box > h4 { margin: 0 0 4px; font-family: var(--font-head); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); padding-bottom: 6px; border-bottom: 1px solid var(--line); }
