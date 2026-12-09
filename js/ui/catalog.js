@@ -93,13 +93,17 @@ function cyberFxHtml(e, compact = false) {
   const have = new Set((s.weapons || []).map(w => norm(w.name)));
   const wpn = fx.weapons.map(w => `${esc(w.name)} (${esc(w.dmg)})${have.has(norm(w.name)) ? " ✓ nelle armi" : edit ? ` <button type="button" class="btn ghost small" data-action="cy-weapon" data-id="${id}" data-name="${esc(w.name)}">+ alle armi</button>` : ""}`);
   if (!lines.length && !conds.length && !wpn.length) return compact ? "" : `<p class="hint">Gli impianti scelti dal catalogo con un effetto (bonus alle abilità, iniziativa, BODY…) lo applicano da soli ai tiri.</p>`;
-  return `<div class="cy-fx ${compact ? "compact" : ""}">
-    ${compact ? `<span class="sh-k">Cyberware</span>` : `<h4>Effetti del cyberware e degli oggetti</h4>`}
+  // nella tab Cyberware il riquadro si riduce (resta com'era finché non si ricarica la pagina)
+  const tag = compact ? "div" : "details";
+  return `<${tag} class="cy-fx ${compact ? "compact" : ""}" ${compact ? "" : `data-cy-fx ${cyFxOpen ? "open" : ""}`}>
+    ${compact ? `<span class="sh-k">Cyberware</span>` : `<summary><h4>Effetti del cyberware e degli oggetti</h4></summary>`}
     ${conds.length ? `<div class="st-chips">${conds.map(x => { const f = x.c.fx.find(z => z.cond); return `<button type="button" class="chip ${!x.it.off ? "active" : ""}" ${edit ? `data-action="cy-on" data-id="${id}" data-slot="${esc(x.slot)}" data-i="${x.i}"` : "disabled"} title="${esc(f.cond)}${!x.it.off ? " · attivo (clic per spegnerlo)" : " · spento (clic per riattivarlo)"}">${!x.it.off ? "◉" : "○"} ${esc(x.c.name)} <small>${esc(f.cond)}</small></button>`; }).join("")}</div>` : ""}
     ${!compact && lines.length ? `<ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul>` : compact && lines.length ? `<span class="hint">${lines.join(" · ")}</span>` : ""}
     ${wpn.length && !compact ? `<div class="cy-wpn"><span class="sh-k">Armi integrate</span> ${wpn.join(" · ")}</div>` : ""}
-  </div>`;
+  </${tag}>`;
 }
+let cyFxOpen = true;
+document.addEventListener("toggle", ev => { if (ev.target.matches && ev.target.matches("[data-cy-fx]")) cyFxOpen = ev.target.open; }, true);
 const norm2 = s => String(s || "").toLowerCase().trim();
 async function cyberPatch(id, fn) {
   const e = state.entries.find(x => x.id === id); if (!e) return;
