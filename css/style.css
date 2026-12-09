@@ -2003,6 +2003,23 @@ button.en-tr:hover, button.en-tr:focus-visible { background: rgba(243,230,0,.08)
 /* tab Combattimento */
 .cb-wpn { display: grid; gap: 8px; }
 .cb-wh { display: flex; align-items: flex-start; gap: 10px; }
+.cb-hbtns { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-left: auto; }
+.cb-gear { font-size: 15px; padding: 2px 8px; }
+.cb-gear.on { font-size: 12px; }
+/* modalità ⚙: le armi diventano righe da trascinare, ben distinte dalle schede normali */
+.cb-arr-head h4 { color: var(--cyan); }
+.cb-arr-hint { margin: 8px 0; }
+.cb-arr { display: grid; gap: 6px; padding: 8px; border: 1px dashed var(--cyan); background: repeating-linear-gradient(135deg, rgba(0,240,255,.03) 0 10px, transparent 10px 20px); }
+.cb-arr-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--bg-2); border: 1px solid var(--line); border-left: 3px solid var(--cyan); }
+.cb-arr-row.away { border-left-color: var(--muted); opacity: .7; }
+.cb-arr-row.drag { position: fixed; z-index: 1000; margin: 0; pointer-events: none; border-color: var(--cyan); box-shadow: 0 8px 24px rgba(0,0,0,.6), 0 0 12px rgba(0,240,255,.35); opacity: .95; }
+.cb-arr-ph { border: 1px dashed var(--yellow); background: rgba(252,238,10,.05); }
+.cb-grip { flex: none; width: 28px; height: 32px; display: grid; place-items: center; font-size: 20px; color: var(--cyan); cursor: grab; touch-action: none; user-select: none; border: 1px solid var(--line); }
+.cb-grip:active { cursor: grabbing; }
+.cb-arr-n { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cb-arr-n b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cb-arr-n small { color: var(--muted); font-size: 11px; }
+.cb-arr-row .g-act { flex: none; }
 .cb-tog { background: none; border: 1px solid var(--line); color: var(--cyan); width: 24px; height: 24px; padding: 0; flex: none; cursor: pointer; font-size: 12px; line-height: 1; }
 .cb-tog:hover { border-color: var(--cyan); }
 .cb-fold { gap: 6px; }

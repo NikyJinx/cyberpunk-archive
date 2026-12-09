@@ -265,6 +265,52 @@ function cbCard(X, mini = false) {
 // armi ridotte nella tab Combattimento: è una scelta di chi guarda, solo in questo browser
 // di base le armi sono ridotte (restano attacco e danno); quelle espanse restano aperte finché non ricarichi la pagina
 const cbOpen = new Set();
+// ---------- ORDINE DELLE ARMI (modalità ⚙) ----------
+// ⚙ sopra le armi apre la modifica: si trascinano tenendo premuta la maniglia ⠿ e si lasciano a casa o si portano con sé.
+// L'ordine è quello di sheet.weapons; le granate restano in fondo.
+let cbArrange = null;   // id del PG in modifica
+function cbArrangeList(e) {
+  const W = sheetOf(e).weapons || [], id = esc(e.id);
+  return `<p class="hint cb-arr-hint">Tieni premuta la maniglia ⠿ e trascina l'arma su o giù · a destra la lasci a casa o la porti con te</p>
+  <div class="cb-arr" data-arr="${id}">${W.map((w, i) => { const T = CPR.weaponType(sheetWeaponCat(w)) || {};
+    return `<div class="cb-arr-row ${w.away ? "away" : ""}" data-i="${i}">
+      <span class="cb-grip" title="Tieni premuto e trascina" aria-label="Trascina per spostare">⠿</span>
+      <span class="cb-arr-n"><b>${esc(w.name || T.label || "Arma")}</b><small>${esc([T.label && T.label !== w.name ? T.label : "", w.dmg || T.dmg].filter(Boolean).join(" · "))}${w.away ? " · 🏠 a casa" : ""}</small></span>
+      <button type="button" class="btn ghost small g-act" data-action="wpn-away" data-id="${id}" data-i="${i}">${w.away ? "🎒 Porta con sé" : "🏠 Lascia a casa"}</button></div>`; }).join("")}</div>`;
+}
+function cbArrangeToggle(id) { cbArrange = cbArrange === id ? null : id; refreshSheetView(id); }
+// salva il nuovo ordine (order = vecchi indici nella nuova posizione); aperture e ultimi tiri seguono l'arma
+function cbReorder(id, order) {
+  if (order.every((o, k) => o === k)) return;
+  const to = {}; order.forEach((o, k) => { to[o] = k; });
+  const re = new RegExp(`^pc:${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:(\\d+)(\\..*)?$`);
+  const mv = k => { const m = k.match(re); return m && to[m[1]] != null ? `pc:${id}:${to[m[1]]}${m[2] || ""}` : k; };
+  const open = [...cbOpen]; cbOpen.clear(); open.forEach(k => cbOpen.add(mv(k)));
+  const mem = Object.entries(cbMem); mem.forEach(([k]) => delete cbMem[k]); mem.forEach(([k, v]) => { cbMem[mv(k)] = v; });
+  sheetPatch(id, s => { const W = s.weapons || []; if (order.length === W.length) s.weapons = order.map(o => W[o]); return s; });
+}
+// trascinamento con il puntatore (mouse e dito): la riga segue il puntatore e le altre si spostano
+document.addEventListener("pointerdown", ev => {
+  const grip = ev.target.closest && ev.target.closest(".cb-grip"); if (!grip || ev.button > 0) return;
+  const row = grip.closest(".cb-arr-row"), box = row.parentElement; ev.preventDefault();
+  const r0 = row.getBoundingClientRect(), dy0 = ev.clientY - r0.top;
+  const ph = document.createElement("div"); ph.className = "cb-arr-ph"; ph.style.height = r0.height + "px";
+  row.classList.add("drag"); row.style.width = r0.width + "px"; row.style.left = r0.left + "px"; row.style.top = r0.top + "px";
+  box.insertBefore(ph, row); (box.closest("dialog") || document.body).appendChild(row);
+  const move = e => {
+    row.style.top = (e.clientY - dy0) + "px";
+    const rows = [...box.querySelectorAll(".cb-arr-row")];
+    const after = rows.find(x => { const b = x.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
+    if (after) box.insertBefore(ph, after); else box.appendChild(ph);
+    const m = box.closest(".modal-body, #modal") ; if (m) { const b = m.getBoundingClientRect(); if (e.clientY < b.top + 40) m.scrollTop -= 8; else if (e.clientY > b.bottom - 40) m.scrollTop += 8; }
+  };
+  const up = () => {
+    document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
+    row.classList.remove("drag"); row.removeAttribute("style"); box.insertBefore(row, ph); ph.remove();
+    cbReorder(box.dataset.arr, [...box.querySelectorAll(".cb-arr-row")].map(x => +x.dataset.i));
+  };
+  document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+});
 function cbFoldSet(card, fold) {
   if (!card) return;
   const k = card.dataset.cbKey;
@@ -341,6 +387,7 @@ function cbCyberBox(e) {
 document.addEventListener("toggle", ev => { if (ev.target.matches && ev.target.matches("[data-cy-box]")) cbCyOpen = ev.target.open; }, true);
 function combatHtml(e) {
   const s = sheetOf(e), edit = Store.canEdit(), id = esc(e.id);
+  const arrange = edit && cbArrange === e.id;
   if (!hasSheet(e)) return `<div class="cb" data-combat="${id}"><div class="empty"><div class="big">// SCHEDA VUOTA</div>Compila prima la scheda.
     ${edit ? `<br><button class="btn" data-action="edit-sheet" data-id="${id}">Compila la scheda</button>` : ""}</div></div>`;
   const max = hpMaxOf(e), hp = hpOf(e), w = woundOf(e);
@@ -385,10 +432,11 @@ function combatHtml(e) {
       <div class="sh-status"><span class="sh-k">Stati</span>${statusChips(s.status, edit ? sheetStatusAttrs(e) : null)}</div>
       ${mods.length ? `<div class="sh-mods"><span class="sh-k">Modificatori speciali</span>${mods.map(m => `<span class="st-chip" title="${esc(m.note || "")}">${esc(m.name || "Modificatore")} <b>${num(m.value) > 0 ? "+" : ""}${num(m.value)}</b> <small>${esc((CPR.MOD_TARGETS.find(t => t[0] === m.target) || [, ""])[1])}</small></span>`).join("")}</div>` : ""}
       ${cbCyberBox(e)}
-      <div class="sh-sec-head"><h4>Weapons</h4>${!grenShow(e) && edit && mkCanBuyFor(e) ? `<button type="button" class="btn ghost small" data-action="cb-ammo-shop" data-id="${id}" data-i="${GREN_I}" title="Granate da lanciare a mano (Athletics): poi compaiono qui tra le armi">🛒 Granate</button>` : ""}${weapons.filter(w => !w.away).length > 1 ? `<button type="button" class="btn ghost small" data-action="cb-fold-all" title="Riduce tutte le armi; se sono già tutte ridotte, le espande">▸▾ Riduci / espandi tutte</button>` : ""}</div>
+      ${arrange ? `<div class="sh-sec-head cb-arr-head"><h4>Weapons · ordina</h4><span class="cb-hbtns"><button type="button" class="btn small cyan cb-gear on" data-action="cb-arrange" data-id="${id}" title="Esci dalla modifica">✓ Fatto</button></span></div>${cbArrangeList(e)}`
+        : `<div class="sh-sec-head"><h4>Weapons</h4><span class="cb-hbtns">${!grenShow(e) && edit && mkCanBuyFor(e) ? `<button type="button" class="btn ghost small" data-action="cb-ammo-shop" data-id="${id}" data-i="${GREN_I}" title="Granate da lanciare a mano (Athletics): poi compaiono qui tra le armi">🛒 Granate</button>` : ""}${weapons.filter(w => !w.away).length > 1 ? `<button type="button" class="btn ghost small" data-action="cb-fold-all" title="Riduce tutte le armi; se sono già tutte ridotte, le espande">▸▾ Riduci / espandi tutte</button>` : ""}${edit && weapons.length ? `<button type="button" class="btn ghost small cb-gear" data-action="cb-arrange" data-id="${id}" title="Modifica: trascina le armi per cambiarne l'ordine, lasciale a casa o portale con te" aria-label="Ordina le armi">⚙</button>` : ""}</span></div>
       ${weapons.some(w => !w.away) || grenShow(e) ? `<div class="sh-weapons">${weapons.map((w, i) => w.away ? "" : cbCard(pcSrc(e, i))).join("")}${grenShow(e) ? cbCard(grenSrc(e)) : ""}</div>`
         : `<p class="hint">${weapons.length ? "Tutte le armi sono a casa: portane una con te qui sotto o dall'Equipaggiamento." : "Nessuna arma: aggiungile da «Modifica scheda»."}</p>`}
-      ${awayBox(e, edit)}
+      ${awayBox(e, edit)}`}
       ${critBlock(e, edit)}
     </div>`;
 }
