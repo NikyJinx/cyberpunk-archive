@@ -29,7 +29,7 @@ function partyCard(e) {
       <div class="pc-hp">
         <div class="pc-hp-top"><span class="sh-k">HP</span> <b>${hp}</b><small>/ ${max}</small><span class="pc-w">${esc(w.label)}${w.pen ? ` · ${w.pen}` : ""}</span></div>
         <span class="sh-hpbar"><i style="width:${pct}%"></i><b style="left:${clamp(CPR.seriousAt(max) / max * 100, 0, 100)}%"></b></span>
-        ${edit ? adjBtns(e.id, "hp", [-5, -1, 1, 5]) : ""}
+        ${edit ? adjBtns(e.id, "hp", [-5, -1, 1, 5], restBtn(e)) : ""}
       </div>
       <div class="pc-armor">${arm("head")}${arm("body")}</div>
       <div class="pc-row">

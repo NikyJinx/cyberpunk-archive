@@ -393,6 +393,7 @@ document.addEventListener("click", async ev => {
     case "gm-rules": editRules(); break;
     case "hb-edit": editHomebrew(el.dataset.kind, id); break;
     case "deck-adj": { const e = state.entries.find(x => x.id === id), op = rezOp(el, el.dataset.op); if (e && op && Store.canEdit()) deckAdj(e, num(el.dataset.i), op); break; }
+    case "hp-rest": restDay(id); break;
     case "sheet-adj": {
       const e = state.entries.find(x => x.id === id); if (!e || !Store.canEdit()) break;
       const f = el.dataset.f, d = el.dataset.d;
