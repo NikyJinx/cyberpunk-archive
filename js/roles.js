@@ -153,7 +153,7 @@ window.RL = (() => {
     U("hwmount", 5, "Supporto per Arma Pesante", NOSMALL + " · serve il Telaio Pesante", "Torretta per un'arma a distanza a due mani, usata da un passeggero. La prima arma la regala la Famiglia (Helix, Railgun EMG-86 o Lanciagranate «Cowboy» U-56)."),
     U("melee", 1, "Arma da Mischia", "Veicoli terrestri e marittimi", "Arma da Mischia Molto Pesante montata fuori; il pilota la usa come Azione.", true),
     U("hover", 5, "Hovercraft", "Veicoli terrestri", "Viaggia sull'acqua alla velocità di un Cabinato."),
-    U("av4", 7, "Motore AV-4", "Veicoli terrestri", "Vola come un AV-4 (si usa Pilot Air Vehicle)."),
+    U("av4", 7, "Motore AV-4", "Veicoli terrestri", "Turboventole in più: a terra si guida come sempre, e in volo funziona come un AV-4 (MOVE 40, 322 km/h, Pilot Air Vehicle)."),
     U("ram", 1, "Rostro", "Terrestri e marittimi, tranne moto, moto d'acqua e girocotteri", "Niente danni al veicolo né Colpo di Frusta speronando; con il NOS +2d6 al danno."),
     U("bikeiface", 5, "Interfaccia per Connettori Migliorata", "Moto", "Con REF 8+ e Connettore d'Interfaccia schivi con Evasion gli attacchi a te, alla moto o al passeggero."),
     U("spikes", 1, "Banda Chiodata", "Automobili", "Chi ti insegue da vicino tira Drive VD 17 o subisce 4d6 a un punto debole (oltre la SP raddoppiano).", true),

@@ -54,6 +54,12 @@ La tab **Wardrobe** è l'armadio: i vestiti (categoria «Vestiti» dell'inventar
 
 La tab **Veicoli** è il garage: i veicoli dell'inventario (categoria «Veicoli», anche quelli comprati al Night Market) con nome, tipo, «in uso» (uno alla volta, tutti insieme solo con Garage 10) e gli upgrade del Nomade. Se il personaggio ha il ruolo Nomade, ogni veicolo e ogni upgrade si segna **🏕 dal ruolo** (conta tra le scelte del Garage, con i veicoli sbloccati dal grado) o **💰 comprato** (non conta): un clic sull'etichetta lo cambia. Un upgrade «comprato ora» toglie il prezzo dagli eddies (grado 1 1.000 E$, gli altri 5.000 E$), «già comprato» no. La tab Ruoli del Nomade mostra solo il riepilogo della Scuderia.
 
+- **Modelli**: il catalogo ha i veicoli del manuale base (pag. 190: moto, auto, imbarcazioni, aeromobili), la Zonda Metrocar (DLC 12 Days of Gearmas) e la Bicicletta (DLC Spinning Your Wheels). Si aggiungono dal menu in fondo: «🏕 Dal ruolo», «💰 Compra» (scala gli eddies) o «+ Già mio».
+- **Statistiche**: Punti Struttura con barra e pulsanti per i danni (↺ = riparato), SP, VEL (MOVE), velocità narrativa, posti e abilità di guida, già calcolati con gli upgrade (Telaio Pesante +20 PS, Telaio Corazzato SP 13, Sedili Migliorati +2…). La bici va secondo il BODY di chi pedala.
+- **Tiri**: «⌖ Manovra» (REF + Drive / Pilot / Athletics + 1d10, con le VD delle manovre) e «💥 Speronamento» (6d6, 3d6 in bici; con Rostro e NOS +2d6). Il Motore AV-4 è in più: il veicolo si guida a terra come sempre e in volo funziona come un AV-4 (MOVE 40, 322 km/h), con il suo tiro «✈ Manovra in volo» (Pilot Air Vehicle).
+- **Armi del veicolo**: Mitragliatrice, Lanciafiamme, Lanciarazzi e Arma da Mischia entrano da sole tra le armi (anche nel Combattimento) e si tirano dalla scheda del veicolo; con il Supporto per Arma Pesante (o il Supporto per Arma della bici) si monta una delle proprie armi e la si smonta con «⇩ Smonta». Togliendo l'upgrade o il veicolo le sue armi spariscono.
+- **Upgrade**: schede con icona, effetto e provenienza; «＋ Aggiungi un upgrade» mostra solo quelli che si montano su quel veicolo, con i requisiti (es. Lanciarazzi → Telaio Pesante) e le incompatibilità. Per la bici ci sono gli upgrade del DLC Spinning Your Wheels (uno per tipo).
+
 La tab **Agent** è lo smartphone: modello, app e abbonamenti. Ogni voce può essere solo una descrizione o dare un **bonus** a una STAT o abilità, automatico finché è accesa (⏸ Spegni / ▶ Accendi); il bonus compare con ⚡ nel riquadro dei bonus e conta nei tiri. Gli abbonamenti con un costo vanno da soli nelle Spese mensili.
 
 La tab **Spese mensili** raccoglie Lifestyle, affitto, Trauma Team, siti web e servizi (con le voci del manuale già compilate), più gli abbonamenti dell'Agent. Ogni voce si può sospendere; «💸 Paga il mese» toglie il totale dagli eddies e finisce negli Acquisti del Night Market, da dove si annulla.
@@ -311,7 +317,7 @@ js/ui/                  interfaccia, un file per sezione (caricati in ordine da 
   bonus.js              riquadro dei bonus a STAT e abilità
   life.js               tab Wardrobe, Agent e Spese mensili
   pins.js               tab Spillette (Achievement concessi dal GM)
-  vehicles.js           tab Veicoli (garage e Scuderia di Famiglia del Nomade)
+  vehicles.js           tab Veicoli (catalogo, statistiche, tiri, armi e upgrade; Scuderia del Nomade)
   combat.js             tab Combattimento e schede delle armi (PG e nemici)
   rules.js              munizioni, stati, Critical Injury, modificatori, Regole della campagna
   deck.js               Cyberdeck

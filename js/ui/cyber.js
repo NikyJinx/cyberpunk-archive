@@ -487,7 +487,7 @@ function gearInner(e) {
       rows.munizioni.push({ ...fromGear(it, gi), qty: 1, detail: `${num(it.qty)} ${AMMO_LOT(it.fam) > 1 ? "colpi" : num(it.qty) === 1 ? "pezzo" : "pezzi"}${A.mod ? " · modificate" : ""}`, note: ammoEff(A),
         act: edit ? `<button type="button" class="btn ghost small g-act" data-action="ammo-mod" data-id="${id}" data-i="${gi}" title="Cambia VD, danni o effetto di alcune di queste munizioni">✎ Modifica</button>` : "" }); return; }
     if (cat === "vestiti") { rows.vestiti.push({ ...fromGear(it, gi), detail: [wdType(it.type), it.style, it.detail].filter(Boolean).join(" · "), tag: it.worn ? "👕 indossato" : "" }); return; }
-    if (cat === "veicoli") { const V = vhInfo(it); rows.veicoli.push({ ...fromGear(it, gi), detail: [V.kind, ...V.upgrades.map(u => (RL.upgradeById(u.id) || { name: u.id }).name), it.detail].filter(Boolean).join(" · "),
+    if (cat === "veicoli") { const V = vhInfo(it); rows.veicoli.push({ ...fromGear(it, gi), detail: [V.kind, ...V.upgrades.map(u => vhUpgName(u.id)), it.detail].filter(Boolean).join(" · "),
       tag: [V.active ? "in uso" : "", roleOfE(e, "nomad") ? (V.src === "role" ? "🏕 dal ruolo" : "💰 comprato") : ""].filter(Boolean).join(" · ") }); return; }
     if (cat !== "armature") { rows[cat] && rows[cat].push(fromGear(it, gi)); return; }
     const on = AW.on[gi] || [], A = armorInfo(it);

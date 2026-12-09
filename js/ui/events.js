@@ -333,6 +333,10 @@ document.addEventListener("click", async ev => {
     case "vh-del": vhDel(id, num(el.dataset.k)); break;
     case "vh-src": vhSrc(id, num(el.dataset.k), el.dataset.j == null ? null : num(el.dataset.j)); break;
     case "vh-upg-del": vhUpgDel(id, num(el.dataset.k), num(el.dataset.j)); break;
+    case "vh-upg-add": vhUpgAdd(el); break;
+    case "vh-sdp": vhSdp(id, num(el.dataset.k), el.dataset.d); break;
+    case "vh-unmount": vhUnmount(id, num(el.dataset.i)); break;
+    case "vh-roll": vhRoll(id, num(el.dataset.k), el.dataset.r); break;
     case "agent-toggle": agentToggle(id, el.dataset.app); break;
     case "edit-agent": editAgent(id); break;
     case "exp-toggle": expToggle(id, el.dataset.app); break;
@@ -468,7 +472,7 @@ document.addEventListener("change", ev => {
   if (t.matches("[data-rl][data-rf]")) { roleSet(t); return; }
   // tab Veicoli
   if (t.matches("[data-vh-f]")) { vhField(t); return; }
-  if (t.matches("select[data-vh-upg]")) { vhUpgAdd(t); return; }
+  if (t.matches("select[data-vh-mount]")) { vhMount(t); return; }
   if (t.matches("select[data-st-op=add]")) {
     if (t.dataset.stSheet) { const e = state.entries.find(x => x.id === t.dataset.stSheet); if (e && Store.canEdit()) statusOp(t, sheetStatusApply(e)); }
     if (t.dataset.stTok) { const k = state.tokens.find(x => x.id === t.dataset.stTok); if (k && Store.canEdit()) statusOp(t, tokStatusApply(k)); }
