@@ -3,7 +3,8 @@
 //  (js/ui/: i file si caricano in ordine da index.html e condividono le costanti)
 // ============================================================
 // I veicoli sono oggetti dell'inventario (gear.items, cat "veicoli"), come i vestiti per il Wardrobe:
-//   it.veh = { uid, src: "role" | "buy", kind, model, active, dmg (PS persi), upgrades: [{ id, src, cost, u }] }
+//   it.veh = { uid, src: "role" | "buy", kind, model, active, dmg (PS persi), spDmg (SP ablata), nosUsed (taniche di NOS usate oggi),
+//              strips (bande chiodate lanciate), image, gift (arma regalata dalla Famiglia), upgrades: [{ id, src, cost, u }] }
 //   src "role" = preso con il Garage del Nomade (conta tra le scelte del ruolo), "buy" = comprato (default).
 //   model = id del catalogo (VH_MODELS); senza modello le statistiche si cercano dal tipo (kind).
 // Le armi del veicolo sono righe di sheet.weapons con veh = uid del veicolo:
@@ -66,6 +67,8 @@ const VH_FITS = {
   quarters: m => ["aerozep", "av4", "cabinato", "yacht"].includes(m.id) || m.cls === "auto",
 };
 const VH_REQ = { rockets: ["heavy"], hwmount: ["heavy"] };
+// più Supporti per Arma Pesante solo su Cabinati, Yacht, Aerozep e auto con l'Alloggio
+const vhMultiOk = (D, M, has) => D.id !== "hwmount" || !M || ["cabinato", "yacht", "aerozep"].includes(M.id) || (M.cls === "auto" && has("quarters"));
 const BU = (id, name, price, eff, x = {}) => ({ id: "b-" + id, name, price, eff, bike: true, on: "Biciclette", ...x });
 const VH_BIKE_UPG = [
   BU("dynamo", "Dinamo da Borraccia", 20, "Con un'ora di pedalata ricarichi una batteria (Microwaver e simili).", { ico: "🔋" }),
@@ -88,7 +91,7 @@ const vhUpgDef = id => { const N = RL.upgradeById(id); return N ? { ...N, ...(VH
 const vhUpgName = id => (vhUpgDef(id) || { name: id }).name;
 
 const vhUpg = u => typeof u === "string" ? { id: u, src: "role" } : u;
-const vhInfo = it => { const v = it.veh || {}; return { uid: v.uid || "", src: v.src === "role" ? "role" : "buy", kind: v.kind || "", model: v.model || "", active: !!v.active, dmg: num(v.dmg), cabins: num(v.cabins), upgrades: (v.upgrades || []).map(vhUpg) }; };
+const vhInfo = it => { const v = it.veh || {}; return { uid: v.uid || "", src: v.src === "role" ? "role" : "buy", kind: v.kind || "", model: v.model || "", active: !!v.active, dmg: num(v.dmg), spDmg: num(v.spDmg), nosUsed: num(v.nosUsed), strips: num(v.strips), gift: v.gift || "", image: v.image || "", cabins: num(v.cabins), upgrades: (v.upgrades || []).map(vhUpg) }; };
 const legacyStable = e => ((roleOfE(e, "nomad") || {}).stable || []);
 const stableToGear = v => ({ cat: "veicoli", name: v.name || v.kind || "Veicolo", qty: 1,
   veh: { src: "role", kind: v.kind || "", active: !!v.active, upgrades: (v.upgrades || []).map(u => ({ id: u, src: "role" })) } });
@@ -111,14 +114,20 @@ function vhStats(e, it) {
   }
   if (M && M.cabin) { const c = Math.max(V.cabins || 0, M.id === "yacht" ? 4 : 2); S.cabins = c; S.seats = M.cabin * c; }
   defs.forEach(D => { S.sdp += num(D.sdp); S.seats += num(D.seats); if (D.sp) S.sp = Math.max(S.sp, D.sp); });
-  const glass = V.upgrades.filter(u => u.id === "glass").length;
-  if (glass) S.notes.push(`Vetri Antiproiettile ${glass > 1 ? "Spessi (30 PF)" : "Sottili (15 PF)"}`);
+  const cnt = id => V.upgrades.filter(u => u.id === id).length;
+  // Vetri Antiproiettile: una volta Sottili (15 PF), due volte Spessi (30 PF); in bici (con la Carenatura) Copertura Sottile da 7 PF
+  const glass = cnt("glass");
+  S.glass = glass ? { hp: glass > 1 ? 30 : 15, label: glass > 1 ? "Vetri Antiproiettile Spessi" : "Vetri Antiproiettile Sottili" } : has("b-glass") ? { hp: 7, label: "Vetri della carenatura" } : null;
+  // il Supporto per Arma Pesante prende il posto di un sedile
+  S.seats = Math.max(0, S.seats - cnt("hwmount"));
+  S.strips = cnt("spikes"); S.smug = cnt("smuggler");
   // Motore AV-4: in più, non al posto della guida normale; in volo il veicolo funziona come un AV-4 (la Metrocar resta lenta)
   if (has("av4")) S.fly = M && M.id === "metrocar" ? { move: S.move, kmh: S.kmh } : { move: 40, kmh: 322 };
-  if (has("hover")) S.notes.push("Sull'acqua alla velocità di un Cabinato");
+  // Hovercraft: sull'acqua alla velocità di un Cabinato
+  if (has("hover")) S.hover = { move: 10, kmh: 24 };
   S.nos = V.upgrades.filter(u => u.id === "nos").length;
   S.ram = has("ram"); S.man = defs.reduce((a, D) => a + num(D.man), 0);
-  S.sdpNow = Math.max(0, S.sdp - V.dmg);
+  S.sdpNow = Math.max(0, S.sdp - V.dmg); S.spNow = Math.max(0, S.sp - V.spDmg); S.nosLeft = Math.max(0, S.nos - V.nosUsed); S.stripsLeft = Math.max(0, S.strips - V.strips);
   return S;
 }
 const VH_SKILL_LABEL = { drive: "Drive Land Vehicle", pilotair: "Pilot Air Vehicle", pilotsea: "Pilot Sea Vehicle", athletics: "Athletics" };
@@ -150,8 +159,9 @@ function vhWeaponRow(D, vname, uid, u) {
 }
 
 // ---------- HTML ----------
-// fly = [valore, sotto] del secondo modo (in volo con il Motore AV-4), grande come il primo
-const vhNum = (l, v, sub = "", fly = null) => `<div class="vh-stat"><span class="l">${l}</span><b>${v}</b>${sub ? `<small>${sub}</small>` : ""}${fly ? `<b class="vh-fly">${fly[0]}</b><small>${fly[1]}</small>` : ""}</div>`;
+// more = altri modi ([valore, sotto]: in volo con il Motore AV-4, sull'acqua con l'Hovercraft), grandi come il primo
+const vhNum = (l, v, sub = "", more = [], cls = "") => { const modes = [[v, sub], ...more.filter(Boolean)];
+  return `<div class="vh-stat ${cls}"><span class="l">${l}</span><div class="vh-modes">${modes.map(x => `<div class="vh-mode"><b>${x[0]}</b>${x[1] ? `<small>${x[1]}</small>` : ""}</div>`).join("")}</div></div>`; };
 function vehiclesHtml(e) {
   const id = esc(e.id), edit = Store.canEdit(), list = vehiclesOf(e), rank = roleRankOf(e, "nomad"), nomad = !!roleOfE(e, "nomad");
   const used = garageUsed(e), kinds = RL.vehiclesFor(rank);
@@ -174,8 +184,10 @@ function vehiclesHtml(e) {
         ${edit ? `<label class="check" title="Il veicolo che stai usando"><input type="checkbox" data-vh-f="active" data-id="${id}" data-k="${k}" ${V.active ? "checked" : ""}> in uso</label>` : V.active ? `<span class="vh-on">in uso</span>` : ""}
         ${edit ? `<input class="vh-name" data-vh-f="name" data-id="${id}" data-k="${k}" value="${esc(it.name || "")}" placeholder="Nome o modello" aria-label="Nome del veicolo">` : `<h4>${esc(S.name)}</h4>`}
         ${srcBtn(k, V.src)}
+        ${edit ? `<button type="button" class="gp-btn" data-action="vh-img" data-id="${id}" data-k="${k}" title="${V.image ? "Cambia l'immagine" : "Aggiungi un'immagine"}" aria-label="Immagine del veicolo">🖼</button>` : ""}
         ${edit ? `<button type="button" class="gp-btn del" data-action="vh-del" data-id="${id}" data-k="${k}" title="Togli il veicolo" aria-label="Togli il veicolo">✕</button>` : ""}
       </header>
+      ${V.image ? `<div class="vh-img">${imgTag(V.image, S.name)}</div>` : ""}
       <div class="vh-meta">
         ${edit ? `<label>Modello <select data-vh-f="model" data-id="${id}" data-k="${k}" aria-label="Modello del veicolo">${vhModelOpts(M ? M.id : "", V.kind)}</select></label>`
           : M ? `<span>${esc(M.name)}</span>` : V.kind ? `<span>${esc(V.kind)}</span>` : ""}
@@ -190,11 +202,12 @@ function vehiclesHtml(e) {
           <span class="bar"><span style="width:${pct}%"></span></span>
           ${edit ? `<span class="sh-adj">${[-5, -1, 1, 5].map(d => `<button type="button" class="gp-btn" data-action="vh-sdp" data-id="${id}" data-k="${k}" data-d="${d}" aria-label="${d > 0 ? "+" : ""}${d} PS">${d > 0 ? "+" : "−"}${Math.abs(d) === 1 ? "" : Math.abs(d)}</button>`).join("")}<button type="button" class="gp-btn" data-action="vh-sdp" data-id="${id}" data-k="${k}" data-d="fix" title="Riparato: PS al massimo">↺</button></span>` : ""}
           ${S.sdp && !S.sdpNow ? `<small class="vh-warn">Distrutto: non si muove e non fa da copertura finché non lo ripari</small>` : ""}</div>
-        ${vhNum("SP", S.sp || "—", S.sp ? "armatura" : "nessuna")}
-        ${vhNum("VEL", S.move ? `MOVE ${S.move}` : "—", S.move ? `${S.move * 2} m/turno${S.fly ? " a terra" : ""}` : "", S.fly ? [`✈ MOVE ${S.fly.move}`, `${S.fly.move * 2} m/turno in volo`] : null)}
-        ${vhNum("Velocità", S.kmh ? `${S.kmh} km/h` : "—", M && M.cls === "bici" ? `BODY ${statBase(e, "BODY")}` : S.fly ? "a terra" : "narrativa", S.fly ? [`✈ ${S.fly.kmh} km/h`, "in volo"] : null)}
+        <div class="vh-stat vh-spb"><span class="l">SP</span><b>${S.sp ? `${S.spNow}<small> / ${S.sp}</small>` : "—"}</b>
+          ${S.sp ? `<small>${S.spNow < S.sp ? "ablata: " : ""}armatura del veicolo (non i vetri)</small>${edit ? `<span class="sh-adj"><button type="button" class="gp-btn" data-action="vh-sp" data-id="${id}" data-k="${k}" data-d="-1" title="Ablazione: −1 SP">−</button><button type="button" class="gp-btn" data-action="vh-sp" data-id="${id}" data-k="${k}" data-d="1" title="Riparazione: +1 SP">+</button><button type="button" class="gp-btn" data-action="vh-sp" data-id="${id}" data-k="${k}" data-d="fix" title="SP piena">↺</button></span>` : ""}` : `<small>nessuna armatura</small>`}</div>
         ${vhNum("Posti", S.seats || "—", S.cabins ? `${M.cabin} per cabina × ${S.cabins}` : "")}
-        ${vhNum("Abilità", esc(VH_SKILL_LABEL[sk] || sk), `base ${base}${S.fly ? ` · ✈ Pilot Air Vehicle base ${baseFly}` : ""}`)}
+        ${vhNum("VEL · MOVE", S.move ? `${S.move}` : "—", S.move ? `${S.move * 2} m/turno${S.fly || S.hover ? " a terra" : ""}` : "", [S.fly && [`✈ ${S.fly.move}`, `${S.fly.move * 2} m/turno in volo`], S.hover && [`🌊 ${S.hover.move}`, `${S.hover.move * 2} m/turno sull'acqua`]], "wide")}
+        ${vhNum("Velocità", S.kmh ? `${S.kmh}<small> km/h</small>` : "—", M && M.cls === "bici" ? `BODY ${statBase(e, "BODY")}` : S.fly || S.hover ? "a terra" : "narrativa", [S.fly && [`✈ ${S.fly.kmh}<small> km/h</small>`, "in volo"], S.hover && [`🌊 ${S.hover.kmh}<small> km/h</small>`, "sull'acqua"]], "wide")}
+        ${vhNum("Abilità", esc(VH_SKILL_LABEL[sk] || sk), `base ${base}`, [S.fly && ["✈ Pilot Air Vehicle", `base ${baseFly} · in volo`]], "full")}
       </div>` : ""}
       ${S.notes.length ? `<div class="vh-notes">${S.notes.map(n => `<span>${esc(n)}</span>`).join("")}</div>` : ""}
       ${M ? `<div class="vh-rolls">
@@ -203,7 +216,9 @@ function vehiclesHtml(e) {
         ${base <= 9 && M.cls !== "bici" ? `<span class="hint">Base ≤ 9: ogni turno un'Azione per guidare (VD 10)</span>` : ""}
         ${roll("ram", `💥 Speronamento ${ramDmg}`, M.cls === "bici" ? "3d6 alla bici e al bersaglio; chi pedala prende il Colpo di Frusta e cade a terra" : "6d6 al veicolo e al bersaglio; tutti prendono il Colpo di Frusta")}
         ${S.ram && S.nos ? roll("ramnos", "💥 Speronamento + NOS +2d6", "Rostro: niente danni al veicolo né Colpo di Frusta; con il NOS +2d6 al danno") : ""}
+        ${M.cls === "bici" ? roll("fatigue", "🚲 Fatica (Endurance)", "Dopo una lunga pedalata: 1 ora VD 13, 3 ore VD 15, 5 ore VD 17, 6+ ore VD 21; se fallisci sei affaticato per il resto del giorno") : ""}
       </div>` : ""}
+      ${M ? vhLiveHtml(e, k, V, S, M, edit) : ""}
       ${ws.length || mounts.length ? `<div class="vh-wpns"><span class="sh-k">Armi del veicolo</span>
         ${ws.length ? `<div class="sh-weapons">${ws.map(y => `<div class="vh-wrow">${cbCard(pcSrc(e, y.i), true)}${edit && !y.w.vup ? `<button type="button" class="btn ghost small" data-action="vh-unmount" data-id="${id}" data-i="${y.i}" title="Smonta l'arma: torna tra le tue armi">⇩ Smonta</button>` : ""}</div>`).join("")}</div>` : ""}
         ${edit && mounts.length ? `<select class="st-add" data-vh-mount data-id="${id}" data-k="${k}" aria-label="Monta un'arma sul veicolo"><option value="">⌖ Monta un'arma (${esc(mounts.map(D => D.mount.who).join(", "))})…</option>${free.map(y => `<option value="${y.i}">${esc(y.w.name)}</option>`).join("")}</select>${free.length ? "" : ` <span class="hint">Nessuna arma adatta tra le tue.</span>`}` : ""}
@@ -242,7 +257,7 @@ function vhShopHtml(e, k, V, M, nomad, rank) {
   const nomadList = bike ? [] : RL.NOMAD_UPGRADES.map(u => vhUpgDef(u.id)).filter(D => !M || ((VH_FITS[D.id] || (() => true))(M) && !(M.no || []).includes(D.id)));
   const bikeList = bike ? VH_BIKE_UPG : [];
   const tile = D => {
-    if (has(D.id) && !D.multi) return "";     // già montato: si vede tra gli upgrade del veicolo
+    if (has(D.id) && (!D.multi || !vhMultiOk(D, M, has))) return "";     // già montato: si vede tra gli upgrade del veicolo
     const taken = false, miss = (D.req || VH_REQ[D.id] || []).filter(r => !has(r)), clash = (D.no || []).filter(has);
     const why = taken ? "già montato" : miss.length ? `serve ${miss.map(vhUpgName).join(" e ")}` : clash.length ? `incompatibile con ${clash.map(vhUpgName).join(", ")}` : "";
     const b = (src, lab, cls, tip) => `<button type="button" class="btn ghost small ${cls}" data-action="vh-upg-add" data-id="${id}" data-k="${k}" data-u="${D.id}" data-src="${src}" title="${esc(tip)}" ${why ? "disabled" : ""}>${lab}</button>`;
@@ -341,10 +356,125 @@ function vhUnmount(id, i) { sheetPatch(id, s => { const w = (s.weapons || [])[i]
 function vhRoll(id, k, r) {
   const e = state.entries.find(x => x.id === id), x = e && vehiclesOf(e)[k]; if (!x) return;
   const V = vhInfo(x.it), S = vhStats(e, x.it), M = S.M; if (!M) return;
+  if (r === "dodge") { const k2 = skillByKey(e, "skill:evasion"); return sheetCheck(e, `Schivata in moto · ${S.name}`, [{ l: "DEX", v: statEff(e, "DEX") }, ...(k2 ? [{ l: k2.label, v: k2.lvl }, ...skillBonusAll(e, k2)] : [])], { note: "Interfaccia per Connettori Migliorata: contro il tiro per colpire, per te, la moto o il passeggero" }); }
+  if (r === "fatigue") { const k2 = skillByKey(e, "skill:endurance"); return sheetCheck(e, `Fatica in bici · ${S.name}`, [{ l: "WILL", v: statEff(e, "WILL") }, ...(k2 ? [{ l: k2.label, v: k2.lvl }, ...skillBonusAll(e, k2)] : []), ...(vhHas(V, "b-pedal") ? [{ l: "Pedalata Assistita", v: 4 }] : [])],
+    { note: "1 ora VD 13 · 3 ore VD 15 · 5 ore VD 17 · 6+ ore VD 21 · se fallisci sei affaticato per il resto del giorno" }); }
   if (r === "manfly") return sheetCheck(e, `Manovra in volo · ${S.name}`, vhDriveParts(e, S, "pilotair"), { note: "Motore AV-4 · Atterraggio VD 13 · Acrobazia aerea VD 17 · se fallisci perdi il controllo" });
   if (r === "man") return sheetCheck(e, `Manovra · ${S.name}`, vhDriveParts(e, S, S.skill),
     { note: "Sterzata, Curva Stretta, Frenata d'Emergenza, Atterraggio VD 13 · Sgommata, Salto, Acrobazia aerea VD 17 · se fallisci perdi il controllo" });
   const expr = M.cls === "bici" ? "3d6" : r === "ramnos" ? "8d6" : "6d6", R = CPR.rollExpr(expr, { damage: true });
   postRoll({ kind: "damage", who: e.name, entryId: e.id, label: `Speronamento · ${S.name}`, ...R,
-    note: M.cls === "bici" ? "Anche la bici prende 3d6; chi pedala prende il Colpo di Frusta e cade a terra" : S.ram ? "Rostro: il veicolo non si danneggia e nessuno prende il Colpo di Frusta" : "Anche il veicolo prende lo stesso danno; tutti prendono il Colpo di Frusta" });
+    note: M.cls === "bici" ? "Anche la bici prende 3d6; chi pedala prende il Colpo di Frusta e cade a terra" : S.ram ? "Rostro: il veicolo non si danneggia e nessuno prende il Colpo di Frusta" : "Anche il veicolo prende lo stesso danno (scritto in «Danno al veicolo»); tutti prendono il Colpo di Frusta" });
+  // senza Rostro il veicolo prende lo stesso danno: lo scrive nel riquadro dei danni, da applicare con un clic
+  if (!S.ram || M.cls === "bici") { const inp = $(`#modal [data-life] .vh-card:nth-of-type(${k + 1}) [data-vh-hit]`); if (inp) inp.value = R.total; }
+}
+
+// ---------- DOTAZIONI IN GIOCO ----------
+// danni con SP e punti deboli, NOS, banda chiodata, finestrini, schivata con l'interfaccia, regalo della Famiglia e note degli upgrade
+const vhHas = (V, id) => V.upgrades.some(u => u.id === id);
+const vhIface = e => cyberItems(e).some(it => it.slot !== "idle" && it.installed !== false && !it.off && (it.ref === "interfaceplugs" || /connettor[ei] d'interfaccia|interface plug/i.test(it.name || "")));
+const VH_GIFTS = ["e-helix", "e-railgun", "e-cowboy"];
+function vhLiveHtml(e, k, V, S, M, edit) {
+  const id = esc(e.id), a = (act, x, lab, cls = "", tip = "", off = false) => `<button type="button" class="btn ghost small ${cls}" data-action="${act}" data-id="${id}" data-k="${k}" ${x} title="${esc(tip)}" ${off ? "disabled" : ""}>${lab}</button>`;
+  // ogni riquadro ha il suo colore: danno rosso, NOS giallo, banda magenta, vetri e interfaccia azzurri, regalo verde
+  const TONE = { "💥": "red", "⚡": "yellow", "✴": "magenta", "🪟": "cyan", "🔌": "cyan", "🎁": "green" };
+  const box = (ico, title, body) => `<div class="vh-box t-${TONE[ico] || "cyan"}"><span class="vh-box-h"><i>${ico}</i>${title}</span>${body}</div>`;
+  const out = [];
+  // danni: oltre la SP vanno ai PS (raddoppiati sul punto debole) e la SP si abla di 1
+  if (edit && S.sdp) out.push(box("💥", "Danno al veicolo", `<div class="vh-hit"><input type="number" min="0" step="1" data-vh-hit placeholder="danno" aria-label="Danno subito dal veicolo">
+    <label class="check" title="Colpo Mirato a un punto debole (−8 a colpire): il danno oltre la SP raddoppia"><input type="checkbox" data-vh-weak> punto debole</label>
+    ${a("vh-hit", "", "Applica", "red", "Toglie la SP, il resto ai PS (×2 sul punto debole); se passa, la SP si abla di 1")}</div>
+    <small class="hint">${S.sp ? `SP ${S.spNow}: passa solo il danno oltre la SP, poi la SP scende di 1.` : "Nessuna armatura: tutto il danno va ai PS."} Gli occupanti si colpiscono dai finestrini${S.glass ? "" : " (senza vetri antiproiettile non fanno copertura)"}.</small>`));
+  if (S.nos) {
+    const t = Array.from({ length: S.nos }, (_, i) => `<span class="vh-tank ${i < S.nos - S.nosLeft ? "used" : ""}">🔥</span>`).join("");
+    out.push(box("⚡", `NOS · ${S.nosLeft}/${S.nos} taniche oggi`, `<div class="vh-row">${t}${edit ? a("vh-nos", `data-op="use"`, "Usa il NOS", "yellow", "Un'Azione diventa un Movimento in più mentre guidi; ogni tanica una volta al giorno", !S.nosLeft) + (S.nosLeft < S.nos ? a("vh-nos", `data-op="day"`, "↺ Nuovo giorno", "", "Le taniche si ricaricano da sole (estraggono il protossido dall'aria)") : "") : ""}</div>
+      <small class="hint">${S.ram ? "Con il Rostro, se usi il NOS nello stesso turno dello speronamento: +2d6 al danno." : "Si ricarica da solo: ogni tanica una volta al giorno."}</small>`));
+  }
+  if (S.strips) out.push(box("✴", `Banda Chiodata · ${S.stripsLeft}/${S.strips}`, `<div class="vh-row">${edit ? a("vh-strip", `data-op="use"`, "Lancia una banda", "yellow", "Un'Azione del pilota: chi ti insegue da vicino con le gomme tira Drive VD 17", !S.stripsLeft) + a("vh-strip", `data-op="dmg"`, "4d6 al punto debole", "red", "Danno a chi fallisce Drive VD 17: oltre la SP raddoppia") + (S.stripsLeft < S.strips ? a("vh-strip", `data-op="reload"`, `↺ Ricarica (${fmtEb((S.strips - S.stripsLeft) * 10)})`, "", "Bande di scorta a 10 E$ l'una; non si ricarica in movimento") : "") : ""}</div>
+    <small class="hint">Chi ti insegue fa Drive VD 17; se fallisce prende 4d6 a un punto debole del suo veicolo (oltre la SP raddoppia).</small>`));
+  if (S.glass) out.push(box("🪟", `${S.glass.label} · ${S.glass.hp} PF per finestrino`, `<small class="hint">I finestrini prendono danni uno per uno e fanno da copertura finché hanno PF; a 0 si rompono.${vhHas(V, "hwmount") ? " L'artigliere del Supporto per Arma Pesante è protetto da una calotta." : ""}</small>`));
+  // Interfaccia per Connettori Migliorata (moto): con REF 8+ e il Connettore d'Interfaccia schivi con Evasion per te, la moto e il passeggero
+  if (vhHas(V, "bikeiface")) {
+    const ref = statEff(e, "REF"), plug = vhIface(e), ok = ref >= 8 && plug, k2 = skillByKey(e, "skill:evasion");
+    const base = statEff(e, "DEX") + (k2 ? k2.lvl : 0);
+    out.push(box("🔌", "Interfaccia per Connettori Migliorata", `<div class="vh-row">${a("vh-roll", `data-r="dodge"`, `⤿ Schiva <b>${base}</b>`, ok ? "cyan" : "", "DEX + Evasion + 1d10 contro il tiro per colpire: difende te, la moto o il passeggero; contro gli esplosivi la moto scivola fuori dall'area", !ok)}</div>
+      <small class="${ok ? "hint" : "vh-warn"}">${ok ? "Guidi con il Connettore d'Interfaccia: puoi schivare anche i proiettili, come a piedi." : `Serve ${[ref < 8 ? `REF 8+ (ora ${ref})` : "", plug ? "" : "il Connettore d'Interfaccia"].filter(Boolean).join(" e ")} e guidare collegato.`}</small>`));
+  }
+  // Supporto per Arma Pesante dal ruolo: la prima volta la Famiglia regala un'arma
+  const anyGift = vehiclesOf(e).some(x => (x.it.veh || {}).gift);
+  if (vhHas(V, "hwmount") && V.upgrades.some(u => u.id === "hwmount" && u.src === "role") && !anyGift && edit)
+    out.push(box("🎁", "Regalo della Famiglia", `<div class="vh-row">${VH_GIFTS.map(g => { const W = MK.byId(g); return W ? a("vh-gift", `data-w="${g}"`, esc(W.name), "cyan", "Montata sul supporto, gratis") : ""; }).join("")}</div>
+      <small class="hint">La prima volta che prendi il Supporto per Arma Pesante dal ruolo la Famiglia ti regala una di queste armi; le altre si comprano.</small>`));
+  // note degli upgrade senza contatori
+  const info = [];
+  if (vhHas(V, "comms")) info.push("📡 Centro Comunicazioni: Agent, 6 Comunicatori Radio, 6 Codificatori/Decodificatori, Radio/Lettore Musicale, Localizzatore con 6 tracciatori, Registratore Audio");
+  if (vhHas(V, "security")) info.push("🔒 Serrature biometriche: Electronics/Security VD 17, chi sbaglia o non ha la chiave entro 2 m prende uno Storditore · mimetizzazione da fermo (1 minuto): Perception VD 17");
+  if (S.smug) info.push(`🗝 ${S.smug} vano nascost${S.smug > 1 ? "i" : "o"} e ${S.smug * 2} Fondine Nascoste: Conceal/Reveal Object VD 17`);
+  if (vhHas(V, "heavy")) info.push("🏗 Traina fino a 10 t, verricello");
+  if (vhHas(V, "seats")) info.push("💺 Sedili espulsori (10 m in alto, con paracadute)");
+  if (vhHas(V, "quarters")) info.push(["cabinato", "yacht", "aerozep"].includes(M.id) ? "🛏 Alloggio: una stanza in più" : "🛏 Alloggio: letto, bagno, doccia e cucinino (un Kombi)");
+  if (vhHas(V, "hwmount")) info.push(`🛠 Supporto per Arma Pesante: lo usa un passeggero come Azione e la ricarica anche in movimento; l'arma si monta o smonta con un'Azione${V.upgrades.filter(u => u.id === "hwmount").length > 1 ? "" : ""}`);
+  if (["flamer", "mg", "rockets"].some(x => vhHas(V, x))) info.push("⌖ Lanciafiamme, Mitragliatrice e Lanciarazzi: li usa il pilota come Azione, non si ricaricano in movimento, niente accessori");
+  if (vhHas(V, "b-pedal")) info.push("⚡ Pedalata Assistita: +4 a Endurance contro la fatica");
+  if (vhHas(V, "b-neon")) info.push("✨ Luci Neon: contano come un Light Tattoo per il +2 di Wardrobe & Style");
+  if (vhHas(V, "b-security")) info.push("🔒 Sistema di Sicurezza: chi la afferra fa Resist Torture/Drugs VD 13 o la molla");
+  if (vhHas(V, "b-smuggle")) info.push("🗝 Vano Segreto: Conceal/Reveal Object VD 17");
+  if (vhHas(V, "b-gunmount")) info.push("⌖ Supporto per Arma: spara solo avanti, niente mano libera, non si ricarica in viaggio; montarla o toglierla è un'Azione");
+  if (info.length) out.push(`<ul class="vh-info">${info.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`);
+  return out.length ? `<div class="vh-live">${out.join("")}</div>` : "";
+}
+// danno al veicolo: SP (ablata di 1 se passa), punto debole ×2
+function vhHit(el) {
+  const card = el.closest(".vh-card"), id = el.dataset.id, k = num(el.dataset.k), dmg = num($("[data-vh-hit]", card).value), weak = $("[data-vh-weak]", card).checked;
+  const e = state.entries.find(x => x.id === id), x = e && vehiclesOf(e)[k]; if (!x || dmg <= 0) return toast("Scrivi il danno", "err");
+  const S = vhStats(e, x.it), through = Math.max(0, dmg - S.spNow), loss = weak ? through * 2 : through;
+  if (!through) return toast(`${S.name}: la SP ${S.spNow} ferma tutti i ${dmg} danni`, "ok");
+  vhPatch(id, k, it => { it.veh.dmg = Math.min(S.sdp, num(it.veh.dmg) + loss); if (S.spNow > 0) it.veh.spDmg = num(it.veh.spDmg) + 1; },
+    `${S.name}: −${loss} PS${weak ? " (punto debole ×2)" : ""}${S.spNow > 0 ? ", SP −1" : ""}${S.sdpNow - loss <= 0 ? " · DISTRUTTO" : ""}`);
+}
+function vhSp(id, k, d) {
+  const e = state.entries.find(x => x.id === id), x = e && vehiclesOf(e)[k]; if (!x) return;
+  const S = vhStats(e, x.it);
+  vhPatch(id, k, it => { const v = d === "fix" ? 0 : clamp(num(it.veh.spDmg) - num(d), 0, S.sp); if (v) it.veh.spDmg = v; else delete it.veh.spDmg; });
+}
+function vhNos(id, k, op) {
+  const e = state.entries.find(x => x.id === id), x = e && vehiclesOf(e)[k]; if (!x) return;
+  const S = vhStats(e, x.it);
+  if (op === "use" && !S.nosLeft) return toast("Taniche di NOS finite per oggi", "err");
+  vhPatch(id, k, it => { if (op === "day") delete it.veh.nosUsed; else it.veh.nosUsed = num(it.veh.nosUsed) + 1; },
+    op === "day" ? "NOS di nuovo pieno" : `NOS: un'Azione diventa un Movimento in più (${S.nosLeft - 1}/${S.nos} oggi)`);
+}
+function vhStrip(id, k, op) {
+  const e = state.entries.find(x => x.id === id), x = e && vehiclesOf(e)[k]; if (!x) return;
+  const S = vhStats(e, x.it);
+  if (op === "dmg") { const R = CPR.rollExpr("4d6", { damage: true }); return postRoll({ kind: "damage", who: e.name, entryId: e.id, label: `Banda Chiodata · ${S.name}`, ...R, note: "Al punto debole del veicolo che ha fallito Drive VD 17: il danno oltre la SP raddoppia" }); }
+  if (op === "use" && !S.stripsLeft) return toast("Bande finite: ricarica il meccanismo da fermo", "err");
+  const cost = (S.strips - S.stripsLeft) * 10;
+  if (op === "reload" && cost > moneyOf(e)) return toast(`Servono ${fmtEb(cost)}`, "err");
+  vhPatch(id, k, (it, r) => { if (op === "reload") { delete it.veh.strips; r.gear.money = num(r.gear.money) - cost; } else it.veh.strips = num(it.veh.strips) + 1; },
+    op === "reload" ? `Bande ricaricate (−${fmtEb(cost)})` : "Banda chiodata lanciata: chi ti insegue da vicino fa Drive VD 17");
+}
+function vhGift(id, k, wid) {
+  const W = MK.byId(wid); if (!W) return;
+  vhPatch(id, k, (it, r) => { r.sheet = r.sheet || {}; r.sheet.weapons = [...(r.sheet.weapons || []), { ...MK.toSheetWeapon(W), veh: it.veh.uid }]; it.veh.gift = wid; }, `${W.name}: regalo della Famiglia, montata sul supporto`);
+}
+
+// immagine del veicolo (it.veh.image): stesso selettore delle spillette
+function vhImgEdit(id, k) {
+  const e = state.entries.find(x => x.id === id), x = e && vehiclesOf(e)[k]; if (!x || !Store.canEdit()) return;
+  const V = vhInfo(x.it), name = vhStats(e, x.it).name, back = `data-action="open-entry-tab" data-id="${esc(id)}" data-tab="veicoli"`;
+  openModal(`<form class="form" id="vh-img-form">
+    <div class="modal-head"><h2>// IMMAGINE · ${esc(name)}</h2><button type="button" class="x" ${back} aria-label="Chiudi">×</button></div>
+    <div class="modal-body"><div class="fields"><div class="field full"><span class="lbl">Immagine</span>${imagePicker("image", V.image || "")}</div></div></div>
+    <div class="modal-foot"><button type="button" class="btn ghost left" ${back}>Annulla</button><button class="btn cyan" type="submit">Salva</button></div></form>`);
+  const form = $("#vh-img-form");
+  bindPickers(form);
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    try {
+      const image = await commitPicker(form, "image", "vehicles");
+      const saved = await vhPatch(id, k, it => { if (image) it.veh.image = image; else delete it.veh.image; }, image ? "Immagine del veicolo salvata" : "Immagine tolta");
+      if (saved) openEntry(id, "veicoli");
+    } catch (err) { fail(err); }
+  });
 }

@@ -337,6 +337,12 @@ document.addEventListener("click", async ev => {
     case "vh-sdp": vhSdp(id, num(el.dataset.k), el.dataset.d); break;
     case "vh-unmount": vhUnmount(id, num(el.dataset.i)); break;
     case "vh-roll": vhRoll(id, num(el.dataset.k), el.dataset.r); break;
+    case "vh-hit": vhHit(el); break;
+    case "vh-sp": vhSp(id, num(el.dataset.k), el.dataset.d); break;
+    case "vh-nos": vhNos(id, num(el.dataset.k), el.dataset.op); break;
+    case "vh-strip": vhStrip(id, num(el.dataset.k), el.dataset.op); break;
+    case "vh-gift": vhGift(id, num(el.dataset.k), el.dataset.w); break;
+    case "vh-img": vhImgEdit(id, num(el.dataset.k)); break;
     case "agent-toggle": agentToggle(id, el.dataset.app); break;
     case "edit-agent": editAgent(id); break;
     case "exp-toggle": expToggle(id, el.dataset.app); break;

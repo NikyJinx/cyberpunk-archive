@@ -2108,12 +2108,15 @@ button.en-tr:hover, button.en-tr:focus-visible { background: rgba(243,230,0,.08)
 .rl-veh { display: grid; gap: 4px; padding: 6px 8px; border: 1px solid var(--line); }
 .rl-veh.on { border-color: rgba(61,255,154,.5); }
 /* ---------- TAB VEICOLI ---------- */
+.lf-tab.vh { grid-template-columns: minmax(0, 1fr); }
 .vh-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 10px 0; }
 .vh-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; border: 1px solid var(--line); background: var(--bg-2); }
 .vh-card .st-add { max-width: 100%; min-width: 0; }
 .vh-card.on { border-color: rgba(61,255,154,.55); box-shadow: inset 3px 0 0 var(--green); }
 .vh-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .vh-h h4 { margin: 0; flex: 1; }
+.vh-img { border: 1px solid var(--line); background: var(--bg); }
+.vh-img img { display: block; width: 100%; max-height: 260px; object-fit: cover; }
 .vh-name { flex: 1 1 160px; min-width: 0; font-weight: 700; }
 .vh-on { color: var(--green); font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; }
 .vh-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px; }
@@ -2132,18 +2135,31 @@ span.vh-src { cursor: default; }
 .vh-meta select { max-width: 100%; min-width: 0; }
 .vh-desc { margin: 0; }
 .vh-card.wreck { border-color: rgba(255,59,59,.6); }
-/* statistiche del veicolo */
-.vh-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
-.vh-stat { display: grid; gap: 2px; align-content: start; padding: 8px 10px; background: var(--bg); min-width: 0; }
-.vh-stat .l { font-family: var(--font-head); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); }
-.vh-stat b { font-family: var(--font-head); font-size: 18px; color: var(--yellow); line-height: 1.15; }
-.vh-stat b small, .vh-stat > small { font-size: 12px; color: var(--muted); font-weight: normal; }
-.vh-stat b.vh-fly { margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--line); }
-.vh-sdp { grid-column: span 2; }
-.vh-sdp b { color: var(--green); }
+/* statistiche del veicolo: riquadri da HUD con l'angolo tagliato, come in Combattimento */
+.vh-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.vh-stat.wide { grid-column: span 2; }
+.vh-stat.full { grid-column: 1 / -1; }
+.vh-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr)); gap: 8px 10px; }
+.vh-mode b { white-space: nowrap; }
+.vh-stat.full .vh-mode b { white-space: normal; }
+.vh-mode b small { margin-left: 2px; }
+.vh-mode { display: grid; align-content: start; gap: 1px; min-width: 0; padding-left: 10px; border-left: 2px solid rgba(255,230,0,.45); }
+.vh-mode + .vh-mode { border-left-color: rgba(0,240,255,.45); }
+.vh-stat { position: relative; display: grid; gap: 3px; align-content: start; padding: 10px 12px 10px; min-width: 0;
+  background: linear-gradient(160deg, rgba(0,240,255,.07), rgba(0,240,255,0) 55%), var(--bg);
+  border: 1px solid rgba(0,240,255,.22); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.vh-stat::before { content: ""; position: absolute; left: 0; top: 0; width: 34px; height: 2px; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.vh-stat .l { font-family: var(--font-head); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); padding-bottom: 4px; margin-bottom: 2px; border-bottom: 1px solid var(--line); }
+.vh-stat b { font-family: var(--font-head); font-size: 17px; font-weight: 700; color: var(--yellow); line-height: 1.1; text-shadow: 0 0 10px rgba(255,230,0,.25); }
+.vh-stat b small, .vh-stat > small, .vh-mode small { font-size: 12px; color: var(--muted); font-weight: normal; text-shadow: none; }
+.vh-sdp { grid-column: span 2; border-color: rgba(61,255,154,.3); background: linear-gradient(160deg, rgba(61,255,154,.08), rgba(61,255,154,0) 55%), var(--bg); }
+.vh-sdp::before { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.vh-sdp b { color: var(--green); text-shadow: 0 0 10px rgba(61,255,154,.3); }
 .vh-sdp .bar { display: block; height: 6px; background: rgba(255,255,255,.08); margin: 2px 0 4px; }
 .vh-sdp .bar span { display: block; height: 100%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+.vh-card.wreck .vh-sdp { border-color: rgba(255,59,59,.5); }
 .vh-card.wreck .vh-sdp b { color: var(--red); }
+@media (max-width: 640px) { .vh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vh-sdp, .vh-stat.wide { grid-column: 1 / -1; } }
 .vh-notes { display: flex; flex-wrap: wrap; gap: 6px; }
 .vh-notes span { font-size: 12px; padding: 2px 8px; border: 1px solid rgba(0,240,255,.35); color: var(--cyan); }
 .vh-rolls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
@@ -2163,6 +2179,23 @@ span.vh-src { cursor: default; }
 .vh-u-b .vh-on-k { color: var(--cyan); opacity: .8; }
 .vh-g { font-family: var(--font-mono); font-size: 10px !important; color: var(--magenta) !important; border: 1px solid rgba(255,43,214,.4); padding: 0 4px; margin-left: 4px; white-space: nowrap; }
 .vh-u-s { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: flex-end; }
+/* dotazioni in gioco: ogni riquadro ha il suo colore */
+.vh-live { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 6px; }
+.vh-box { --t: var(--cyan); --tb: rgba(0,240,255,.07); display: grid; gap: 8px; align-content: start; padding: 10px 12px; min-width: 0;
+  border: 1px solid var(--line); border-left: 3px solid var(--t); background: linear-gradient(90deg, var(--tb), transparent 60%), var(--bg); }
+.vh-box.t-red { --t: var(--red); --tb: rgba(255,59,59,.08); }
+.vh-box.t-yellow { --t: var(--yellow); --tb: rgba(255,230,0,.07); }
+.vh-box.t-magenta { --t: var(--magenta); --tb: rgba(255,43,214,.08); }
+.vh-box.t-green { --t: var(--green); --tb: rgba(61,255,154,.08); }
+.vh-box-h { display: flex; align-items: center; gap: 8px; font-family: var(--font-head); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--t); padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.vh-box-h i { font-style: normal; font-size: 16px; }
+.vh-box .hint, .vh-box .vh-warn { font-size: 12px; }
+.vh-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.vh-hit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.vh-hit input[type=number] { width: 80px; }
+.vh-tank { font-size: 18px; }
+.vh-tank.used { filter: grayscale(1); opacity: .3; }
+.vh-info { grid-column: 1 / -1; margin: 0; padding-left: 18px; display: grid; gap: 2px; font-size: 12px; color: var(--muted); }
 .vh-shop { border: 1px dashed var(--line); padding: 0 10px; }
 .vh-shop > summary { cursor: pointer; padding: 8px 0; color: var(--cyan); font-family: var(--font-head); letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
 .vh-shop-g { display: grid; gap: 6px; margin-bottom: 10px; }
