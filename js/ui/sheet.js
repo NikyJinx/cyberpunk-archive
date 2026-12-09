@@ -183,11 +183,12 @@ function adjBtns(id, f, steps, extra = "") {
 }
 // ---------- GIORNO DI RIPOSO ----------
 // guarigione naturale: ogni giorno di riposo completo si recuperano PF pari al BODY; con gli Anticorpi Potenziati 2 × BODY
+// la Full Body Conversion non guarisce da sola (si ripara con «🔧 Ripara FBC»): niente tasto
 const hasAntibodies = e => cyberItems(e).some(it => it.slot !== "idle" && it.installed !== false && !it.off && (it.ref === "antibodies" || /anticorpi potenziati|enhanced antibodies/i.test(it.name || "")));
 const restHeal = e => statBase(e, "BODY") * (hasAntibodies(e) ? 2 : 1);
-const restBtn = e => `<button type="button" class="gp-btn hp-rest" data-action="hp-rest" data-id="${esc(e.id)}" title="Giorno di riposo completo: +${restHeal(e)} PF (BODY${hasAntibodies(e) ? " × 2, Anticorpi Potenziati" : ""}). Chi è Mortally Wounded deve prima essere stabilizzato." aria-label="Giorno di riposo: più ${restHeal(e)} PF" ${hpOf(e) >= hpMaxOf(e) ? "disabled" : ""}>🌙 +${restHeal(e)}</button>`;
+const restBtn = e => fbcOf(e) ? "" : `<button type="button" class="gp-btn hp-rest" data-action="hp-rest" data-id="${esc(e.id)}" title="Giorno di riposo completo: +${restHeal(e)} PF (BODY${hasAntibodies(e) ? " × 2, Anticorpi Potenziati" : ""}). Chi è Mortally Wounded deve prima essere stabilizzato." aria-label="Giorno di riposo: più ${restHeal(e)} PF" ${hpOf(e) >= hpMaxOf(e) ? "disabled" : ""}>🌙 +${restHeal(e)}</button>`;
 function restDay(id) {
-  const e = state.entries.find(x => x.id === id); if (!e || !Store.canEdit()) return;
+  const e = state.entries.find(x => x.id === id); if (!e || !Store.canEdit() || fbcOf(e)) return;
   const max = hpMaxOf(e), hp = hpOf(e), to = Math.min(max, hp + restHeal(e));
   if (hp >= max) return toast(`${e.name} ha già tutti i PF`, "ok");
   sheetPatch(id, s => { s.hp = to; return s; });
