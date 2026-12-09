@@ -327,6 +327,8 @@ document.addEventListener("click", async ev => {
     case "wd-style-wear": wdStyleWear(id, el.dataset.style || ""); break;
     case "wd-off-all": wdOffAll(id); break;
     case "edit-wardrobe": editWardrobe(id); break;
+    case "pin-edit": pinEdit(id, el.dataset.i); break;
+    case "pin-del": pinDel(id, el.dataset.i); break;
     case "vh-add": vhAdd(id, el.dataset.src); break;
     case "vh-del": vhDel(id, num(el.dataset.k)); break;
     case "vh-src": vhSrc(id, num(el.dataset.k), el.dataset.j == null ? null : num(el.dataset.j)); break;

@@ -2643,3 +2643,27 @@ fieldset.cy-edit.nested { margin-left: 28px; margin-top: -6px; border-left: 3px 
 .sp-row textarea { grid-column: 1 / -1; }
 .sp-row input, .sp-row select, .sp-row textarea { min-width: 0; font-size: 14px; padding: 6px 8px; }
 @media (max-width: 760px) { .sp-row { grid-template-columns: 1fr 1fr 28px; } .sp-row [data-f=name] { grid-column: 1 / -1; } }
+
+/* ---------- Spillette (Achievement) ---------- */
+.pin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.pin { display: grid; grid-template-columns: 96px 1fr; gap: 10px; border: 1px solid var(--yellow, #f5e400); padding: 8px; background: var(--bg-2); }
+.pin-used { border-color: var(--line); }
+.pin-used .pin-img { filter: grayscale(.7); }
+.pin-img { width: 96px; height: 96px; }
+.pin-img img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+.pin-ph { display: grid; place-items: center; width: 100%; height: 100%; border: 1px dashed var(--line); border-radius: 50%; color: var(--muted); font-size: 32px; }
+.pin-body { min-width: 0; }
+.pin-body header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.pin-body h4 { margin: 0; }
+.pin-body header small { color: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+.pin-body p { margin: 6px 0 0; overflow-wrap: anywhere; }
+.pin-body .sh-k { display: block; }
+.pin-cond { color: var(--muted); font-style: italic; }
+.pin-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pin-dlc summary { cursor: pointer; font-family: var(--font-mono); }
+.pin-dlc ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.pin-dlc li { border-bottom: 1px dashed var(--line); padding-bottom: 4px; }
+.pin-dlc li span { color: var(--muted); }
+.pin-dlc li.taken b { text-decoration: line-through; }
+@media (max-width: 560px) { .pin-grid { grid-template-columns: 1fr; } .pin { grid-template-columns: 72px 1fr; } .pin-img { width: 72px; height: 72px; } }
+.pin-en { font-family: var(--font-mono); font-size: 11px; font-weight: normal; color: var(--muted); }
