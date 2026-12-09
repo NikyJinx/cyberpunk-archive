@@ -198,12 +198,13 @@ function cyberStats(e) {
   // il Biosystem è Borgware: toglie 4 di umanità massima
   const maxLoss = inst.reduce((t, it) => t + itemMaxF(e, it), 0) + bases.reduce((t, x) => t + x.b.max, 0) + (fb ? 4 : 0);
   const start = e.cyber && hasVal(e.cyber.humanity) ? num(e.cyber.humanity) : null;
-  const therapy = e.cyber ? num(e.cyber.therapy) : 0;          // umanità recuperata con la terapia
+  const therapy = e.cyber ? num(e.cyber.therapy) : 0;          // umanità recuperata (terapia, eventi felici)
   const maxUp = e.cyber ? num(e.cyber.maxUp) : 0;              // umanità massima in più concessa dal GM (homebrew)
+  const trauma = e.cyber ? num(e.cyber.trauma) : 0;            // umanità persa non per il cyberware: traumi, orrori, violenza
   const max = start == null ? null : start - maxLoss + maxUp;
   // la terapia restituisce umanità, ma l'attuale non può mai superare la massima
-  const current = start == null ? null : Math.min(start - hl + therapy, max);
-  return { inst, plan, stored, bases, cost, hl, maxLoss, maxUp, therapy, planCost: plan.reduce((t, it) => t + num(it.cost), 0), start, max, current };
+  const current = start == null ? null : Math.min(start - hl - trauma + therapy, max);
+  return { inst, plan, stored, bases, cost, hl, maxLoss, maxUp, therapy, trauma, planCost: plan.reduce((t, it) => t + num(it.cost), 0), start, max, current };
 }
 
 // sagoma olografica: limbi = linee spesse semi-trasparenti + linea centrale
@@ -433,18 +434,20 @@ function cyberInner(e) {
     <div class="cy-summary ${psycho ? "psycho" : ""}">
       <div class="cy-stat"><span class="l">Costo installato</span><span class="n">${fmtEb(st.cost)}</span></div>
       ${st.planCost ? `<div class="cy-stat plan"><span class="l">Pianificato</span><span class="n">${fmtEb(st.planCost)}</span></div>` : ""}
-      <div class="cy-stat hl"><span class="l">Perdita umanità</span><span class="n">${st.hl}</span></div>
-      <div class="cy-stat mx"><span class="l">Umanità max persa</span><span class="n">${st.maxLoss}</span></div>
-      ${st.therapy ? `<div class="cy-stat th"><span class="l">Recuperata (terapia)</span><span class="n">+${st.therapy}</span></div>` : ""}
-      ${st.maxUp ? `<div class="cy-stat th" title="Concessa dal GM durante la campagna"><span class="l">Massima extra (GM)</span><span class="n">+${st.maxUp}</span></div>` : ""}
       <div class="cy-stat hum">
         ${Store.canEdit() ? `<button type="button" class="cy-hum-edit" data-action="edit-humanity" data-id="${esc(e.id)}" title="Modifica umanità iniziale e terapia">✎ Umanità</button>` : ""}
         ${st.start != null ? `
           <span class="l">Umanità <b>${st.current}</b> · max <b>${st.max}</b> · iniziale ${st.start}</span>
-          <span class="cy-bar" title="Barra chiara = umanità massima, barra piena = umanità attuale"><i class="mx" style="width:${pct(st.max)}%"></i><i style="width:${pct(st.current)}%"></i></span>
-          <span class="cy-emp">EMP effettiva ${Math.max(0, Math.floor(st.current / 10))}${psycho ? ` · <b>⚠ CYBERPSICOSI</b>` : ""}</span>`
+          <span class="cy-bar" title="Piena = umanità attuale · scura = fino all'umanità massima · rossa a strisce = umanità massima persa"><i class="mx" style="width:${pct(st.max)}%"></i><i style="width:${pct(st.current)}%"></i></span>
+          <span class="cy-emp">EMP effettiva ${Math.max(0, Math.floor(st.current / 10))}${psycho ? ` · <b>⚠ CYBERPSICOSI</b>` : ""}</span>
+          ${Store.canEdit() ? `<span class="sh-adj" title="− = umanità persa per traumi · + = recuperata con terapia o eventi felici (mai sopra la massima)">${[-5, -1, 1, 5].map(d => `<button type="button" class="gp-btn" data-action="hum-adj" data-id="${esc(e.id)}" data-d="${d}" aria-label="${d > 0 ? `Recupera ${d}` : `Perdi ${-d} per traumi`}" title="${d > 0 ? `+${d} recuperata (terapia, eventi felici)` : `${d} persa per traumi`}" ${d > 0 && st.current >= st.max ? "disabled" : ""}>${d > 0 ? "+" : "−"}${Math.abs(d) === 1 ? "" : Math.abs(d)}</button>`).join("")}</span>` : ""}`
           : `<span class="l">Umanità</span><span class="cy-emp">Umanità iniziale non impostata</span>`}
       </div>
+      <div class="cy-stat hl"><span class="l">Persa per cyberware</span><span class="n">${st.hl}</span></div>
+      <div class="cy-stat mx"><span class="l">Umanità max persa</span><span class="n">${st.maxLoss}</span></div>
+      ${st.trauma ? `<div class="cy-stat tr"><span class="l">Persa per traumi</span><span class="n">${st.trauma}</span></div>` : ""}
+      ${st.therapy ? `<div class="cy-stat th"><span class="l">Recuperata (terapia, eventi)</span><span class="n">+${st.therapy}</span></div>` : ""}
+      ${st.maxUp ? `<div class="cy-stat th" title="Concessa dal GM durante la campagna"><span class="l">Massima extra (GM)</span><span class="n">+${st.maxUp}</span></div>` : ""}
     </div>`;
   return `
     ${fbcHtml(e)}
@@ -631,10 +634,15 @@ function editHumanity(id) {
         <div class="fields">
           <div class="field"><label for="h-start">Umanità iniziale</label>
             <input id="h-start" name="humanity" type="number" min="0" step="1" value="${esc(c.humanity ?? "")}" placeholder="EMP × 10, es. 70"></div>
-          <div class="field"><label for="h-th">Recuperata con la terapia</label>
+          <div class="field"><label for="h-th">Recuperata (terapia, eventi felici)</label>
             <div class="temp-row"><button type="button" class="gp-btn" data-th="-1" aria-label="Meno uno">−</button>
             <input id="h-th" name="therapy" type="number" min="0" step="1" value="${esc(c.therapy ?? "")}" placeholder="0">
             <button type="button" class="gp-btn" data-th="1" aria-label="Più uno">+</button></div></div>
+          <div class="field"><label for="h-tr">Persa per traumi</label>
+            <div class="temp-row"><button type="button" class="gp-btn" data-tr="-1" aria-label="Meno uno">−</button>
+            <input id="h-tr" name="trauma" type="number" min="0" step="1" value="${esc(c.trauma ?? "")}" placeholder="0">
+            <button type="button" class="gp-btn" data-tr="1" aria-label="Più uno">+</button></div>
+            <span class="hint">Traumi, orrori, violenza: non dipende dal cyberware.</span></div>
           <div class="field"><label for="h-up">Umanità massima extra (GM)</label>
             <div class="temp-row">${isGm() ? `<button type="button" class="gp-btn" data-up="-1" aria-label="Meno uno">−</button>` : ""}
             <input id="h-up" name="maxUp" type="number" step="1" value="${esc(c.maxUp ?? "")}" placeholder="0" ${isGm() ? "" : "readonly"} title="Regola della campagna: il GM può alzare l'umanità massima">
@@ -642,7 +650,7 @@ function editHumanity(id) {
             <span class="hint">Regola della campagna: la concede il GM${isGm() ? "" : " (solo il GM la cambia)"}.</span></div>
         </div>
         <p class="hint" style="margin-top:12px">Impianti installati: perdita umanità <b>${st.hl}</b>, umanità massima tolta <b>${st.maxLoss}</b>.
-          L'umanità attuale = iniziale − perdita + terapia, e non può superare la massima (iniziale − ${st.maxLoss} + massima extra del GM).</p>
+          L'umanità attuale = iniziale − perdita del cyberware − traumi + recuperata, e non può superare la massima (iniziale − ${st.maxLoss} + massima extra del GM).</p>
         <p class="hint hum-preview" aria-live="polite"></p>
       </div>
       <div class="modal-foot">
@@ -654,13 +662,15 @@ function editHumanity(id) {
   const update = () => {
     const s = form.humanity.value === "" ? null : num(form.humanity.value);
     if (s == null) { prev.textContent = ""; return; }
-    const max = s - st.maxLoss + num(form.maxUp.value), cur = Math.min(s - st.hl + num(form.therapy.value), max);
+    const max = s - st.maxLoss + num(form.maxUp.value), cur = Math.min(s - st.hl - num(form.trauma.value) + num(form.therapy.value), max);
     prev.innerHTML = `Risultato: umanità <b>${cur}</b> · max <b>${max}</b> · EMP effettiva <b>${Math.max(0, Math.floor(cur / 10))}</b>${cur <= 0 ? " · ⚠ cyberpsicosi" : ""}`;
   };
   form.addEventListener("input", update);
   form.addEventListener("click", ev => {
     const b = ev.target.closest("[data-th]");
     if (b) { form.therapy.value = Math.max(0, num(form.therapy.value) + num(b.dataset.th)); update(); }
+    const a = ev.target.closest("[data-tr]");
+    if (a) { form.trauma.value = Math.max(0, num(form.trauma.value) + num(a.dataset.tr)); update(); }
     const u = ev.target.closest("[data-up]");
     if (u) { form.maxUp.value = num(form.maxUp.value) + num(u.dataset.up); update(); }
   });
@@ -669,7 +679,7 @@ function editHumanity(id) {
     ev.preventDefault();
     const h = form.humanity.value, t = form.therapy.value, up = isGm() ? form.maxUp.value : (e.cyber || {}).maxUp;
     try {
-      const saved = await Store.save("entries", { ...e, cyber: { ...(e.cyber || {}), humanity: h === "" ? null : num(h), therapy: t === "" ? null : num(t), ...(num(up) ? { maxUp: num(up) } : { maxUp: null }) } });
+      const saved = await Store.save("entries", { ...e, cyber: { ...(e.cyber || {}), humanity: h === "" ? null : num(h), therapy: t === "" ? null : num(t), trauma: num(form.trauma.value) || null, humAdj: null, ...(num(up) ? { maxUp: num(up) } : { maxUp: null }) } });
       upsert(state.entries, saved); toast("Umanità salvata", "ok"); openEntry(saved.id, "cyber");
     } catch (err) { fail(err); }
   });
@@ -852,4 +862,13 @@ function editGear(id) {
       upsert(state.entries, saved); toast("Equipaggiamento salvato", "ok"); openEntry(saved.id, "gear");
     } catch (err) { fail(err); }
   });
+}
+
+// tasti −5 −1 +1 +5 nel riquadro Umanità: − = persa per traumi, + = recuperata (terapia, eventi felici), mai sopra la massima
+function humAdjust(id, d) {
+  const e = state.entries.find(x => x.id === id); if (!e) return;
+  const st = cyberStats(e); if (st.start == null) return;
+  if (d < 0) return entryPatch(id, r => { r.cyber = r.cyber || {}; r.cyber.trauma = num(r.cyber.trauma) - d; return r; }, `Umanità ${d} per traumi: ora ${st.current + d}`);
+  const step = Math.min(d, st.max - st.current); if (step <= 0) return toast("Umanità già al massimo", "err");
+  entryPatch(id, r => { r.cyber = r.cyber || {}; r.cyber.therapy = num(r.cyber.therapy) + step; return r; }, `Umanità +${step} recuperata: ora ${st.current + step}`);
 }
