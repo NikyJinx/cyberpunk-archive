@@ -4,7 +4,7 @@
 // ============================================================
 // I veicoli sono oggetti dell'inventario (gear.items, cat "veicoli"), come i vestiti per il Wardrobe:
 //   it.veh = { uid, src: "role" | "buy", kind, model, active, dmg (PS persi), spDmg (SP ablata), nosUsed (taniche di NOS usate oggi),
-//              strips (bande chiodate lanciate), image, gift (arma regalata dalla Famiglia), upgrades: [{ id, src, cost, u }] }
+//              strips (bande chiodate lanciate), glassDmg { finestrino: PF persi } (vetri antiproiettile), image, gift (arma regalata dalla Famiglia), upgrades: [{ id, src, cost, u }] }
 //   src "role" = preso con il Garage del Nomade (conta tra le scelte del ruolo), "buy" = comprato (default).
 //   model = id del catalogo (VH_MODELS); senza modello le statistiche si cercano dal tipo (kind).
 // Le armi del veicolo sono righe di sheet.weapons con veh = uid del veicolo:
@@ -96,7 +96,14 @@ const vhUpgDef = id => { const N = RL.upgradeById(id); return N ? { ...N, ...(VH
 const vhUpgName = id => (vhUpgDef(id) || { name: id }).name;
 
 const vhUpg = u => typeof u === "string" ? { id: u, src: "role" } : u;
-const vhInfo = it => { const v = it.veh || {}; return { uid: v.uid || "", src: v.src === "role" ? "role" : "buy", kind: v.kind || "", model: v.model || "", active: !!v.active, dmg: num(v.dmg), spDmg: num(v.spDmg), nosUsed: num(v.nosUsed), strips: num(v.strips), gift: v.gift || "", image: v.image || "", cabins: num(v.cabins), upgrades: (v.upgrades || []).map(vhUpg) }; };
+// finestrini: moto, moto d'acqua, girocotteri e bici ne hanno uno; gli altri veicoli 4 laterali, anteriore e posteriore
+const VH_WIN_ONE = ["moto", "jetski", "gyro", "bici"];
+const vhWins = M => M && VH_WIN_ONE.includes(M.cls) ? [["front", "Parabrezza"]]
+  : [["front", "Anteriore"], ["back", "Posteriore"], ["l1", "Sx ant."], ["l2", "Sx post."], ["r1", "Dx ant."], ["r2", "Dx post."]];
+// i danni ai vetri: prima erano un numero solo (il parabrezza)
+const vhGlassDmg = v => v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, n]) => [k, num(n)]).filter(([, n]) => n > 0)) : num(v) ? { front: num(v) } : {};
+const vhGlassSel = {};   // finestrino scelto per veicolo ("<record>:<n° del veicolo>"), solo su questo dispositivo
+const vhInfo = it => { const v = it.veh || {}; return { uid: v.uid || "", src: v.src === "role" ? "role" : "buy", kind: v.kind || "", model: v.model || "", active: !!v.active, dmg: num(v.dmg), spDmg: num(v.spDmg), nosUsed: num(v.nosUsed), strips: num(v.strips), glassDmg: vhGlassDmg(v.glassDmg), gift: v.gift || "", image: v.image || "", cabins: num(v.cabins), upgrades: (v.upgrades || []).map(vhUpg) }; };
 const legacyStable = e => ((roleOfE(e, "nomad") || {}).stable || []);
 const stableToGear = v => ({ cat: "veicoli", name: v.name || v.kind || "Veicolo", qty: 1,
   veh: { src: "role", kind: v.kind || "", active: !!v.active, upgrades: (v.upgrades || []).map(u => ({ id: u, src: "role" })) } });
@@ -133,6 +140,7 @@ function vhStats(e, it) {
   S.nos = V.upgrades.filter(u => u.id === "nos").length;
   S.ram = has("ram"); S.man = defs.reduce((a, D) => a + num(D.man), 0); S.pilot = defs.reduce((a, D) => a + num(D.pilot), 0);
   S.sdpNow = Math.max(0, S.sdp - V.dmg); S.spNow = Math.max(0, S.sp - V.spDmg); S.nosLeft = Math.max(0, S.nos - V.nosUsed); S.stripsLeft = Math.max(0, S.strips - V.strips);
+  if (S.glass) { S.glass.wins = vhWins(M).map(([key, label]) => ({ key, label, now: Math.max(0, S.glass.hp - num(V.glassDmg[key])) })); S.glass.now = S.glass.wins[0].now; }
   return S;
 }
 const VH_SKILL_LABEL = { drive: "Drive Land Vehicle", pilotair: "Pilot Air Vehicle", pilotsea: "Pilot Sea Vehicle", athletics: "Athletics" };
@@ -400,7 +408,16 @@ function vhLiveHtml(e, k, V, S, M, edit) {
   }
   if (S.strips) out.push(box("✴", `Banda Chiodata · ${S.stripsLeft}/${S.strips}`, `<div class="vh-row">${edit ? a("vh-strip", `data-op="use"`, "Lancia una banda", "yellow", "Un'Azione del pilota: chi ti insegue da vicino con le gomme tira Drive VD 17", !S.stripsLeft) + a("vh-strip", `data-op="dmg"`, "4d6 al punto debole", "red", "Danno a chi fallisce Drive VD 17: oltre la SP raddoppia") + (S.stripsLeft < S.strips ? a("vh-strip", `data-op="reload"`, `↺ Ricarica (${fmtEb((S.strips - S.stripsLeft) * 10)})`, "", "Bande di scorta a 10 E$ l'una; non si ricarica in movimento") : "") : ""}</div>
     <small class="hint">Chi ti insegue fa Drive VD 17; se fallisce prende 4d6 a un punto debole del suo veicolo (oltre la SP raddoppia).</small>`));
-  if (S.glass) out.push(box("🪟", `${S.glass.label} · ${S.glass.hp} PF per finestrino`, `<small class="hint">I finestrini prendono danni uno per uno e fanno da copertura finché hanno PF; a 0 si rompono.${vhHas(V, "hwmount") ? " L'artigliere del Supporto per Arma Pesante è protetto da una calotta." : ""}</small>`));
+  if (S.glass) {
+    // un finestrino alla volta: si sceglie dai riquadrini (solo se ce n'è più d'uno), i pulsanti valgono per quello
+    const G = S.glass, many = G.wins.length > 1, selK = many && G.wins.some(w => w.key === vhGlassSel[e.id + ":" + k]) ? vhGlassSel[e.id + ":" + k] : G.wins[0].key, W = G.wins.find(w => w.key === selK);
+    const tone = w => !w.now ? "broken" : w.now < G.hp ? "hurt" : "";
+    const wbtn = (w, inner) => `<button type="button" class="vh-win ${tone(w)} ${w.key === selK ? "sel" : ""}" data-action="vh-glass-sel" data-id="${id}" data-k="${k}" data-w="${w.key}" title="${esc(w.label)}: ${w.now}/${G.hp} PF${w.now ? "" : " · rotto"}">${inner}</button>`;
+    const adj = edit ? `<span class="sh-adj">${[-5, -1, 1, 5].map(d => `<button type="button" class="gp-btn" data-action="vh-glass" data-id="${id}" data-k="${k}" data-w="${W.key}" data-d="${d}" aria-label="${d > 0 ? "+" : ""}${d} PF: ${esc(W.label)}">${d > 0 ? "+" : "−"}${Math.abs(d) === 1 ? "" : Math.abs(d)}</button>`).join("")}<button type="button" class="gp-btn" data-action="vh-glass" data-id="${id}" data-k="${k}" data-w="${W.key}" data-d="fix" title="${esc(W.label)}: vetro nuovo">↺</button>${many && G.wins.some(w => w.now < G.hp) ? `<button type="button" class="gp-btn" data-action="vh-glass" data-id="${id}" data-k="${k}" data-d="fixall" title="Tutti i vetri nuovi">↺ tutti</button>` : ""}</span>` : "";
+    out.push(box("🪟", `${G.label} · ${G.hp} PF ${many ? "ciascuno" : ""}`, `${many ? `<div class="vh-wins">${G.wins.map(w => wbtn(w, `<span>${esc(w.label)}</span><b>${w.now}</b>`)).join("")}</div>` : ""}
+      <div class="vh-row vh-glass"><span class="vh-gl-n">${many ? `<small>${esc(W.label)}</small> ` : ""}<b>${W.now}</b> / ${G.hp}</span><span class="vh-gl-bar"><i style="width:${G.hp ? W.now / G.hp * 100 : 0}%"></i></span>${adj}</div>
+      ${W.now ? "" : `<small class="vh-warn">${esc(W.label)} rotto: non fa più copertura.</small>`}<small class="hint">I finestrini prendono danni uno per uno e fanno da copertura finché hanno PF; a 0 si rompono.${vhHas(V, "hwmount") ? " L'artigliere del Supporto per Arma Pesante è protetto da una calotta." : ""}</small>`));
+  }
   // Interfaccia per Connettori Migliorata (moto): con REF 8+ e il Connettore d'Interfaccia schivi con Evasion per te, la moto e il passeggero
   if (vhHas(V, "bikeiface")) {
     const ref = statEff(e, "REF"), plug = vhIface(e), ok = ref >= 8 && plug, k2 = skillByKey(e, "skill:evasion");
@@ -440,6 +457,22 @@ function vhHit(el) {
   if (!through) return toast(`${S.name}: la SP ${S.spNow} ferma tutti i ${dmg} danni`, "ok");
   vhPatch(id, k, it => { it.veh.dmg = Math.min(S.sdp, num(it.veh.dmg) + loss); if (S.spNow > 0) it.veh.spDmg = num(it.veh.spDmg) + 1; },
     `${S.name}: −${loss} PS${weak ? " (punto debole ×2)" : ""}${S.spNow > 0 ? ", SP −1" : ""}${S.sdpNow - loss <= 0 ? " · DISTRUTTO" : ""}`);
+}
+// PF dei vetri antiproiettile: − / + e ↺ (vetri nuovi)
+function vhGlass(id, k, d, w = "front") {
+  const e = state.entries.find(x => x.id === id), x = e && vehiclesOf(e)[k]; if (!x) return;
+  const S = vhStats(e, x.it); if (!S.glass) return;
+  vhPatch(id, k, it => {
+    const g = vhGlassDmg(it.veh.glassDmg);
+    if (d === "fixall") { delete it.veh.glassDmg; return; }
+    const v = d === "fix" ? 0 : clamp(num(g[w]) - num(d), 0, S.glass.hp);
+    if (v) g[w] = v; else delete g[w];
+    if (Object.keys(g).length) it.veh.glassDmg = g; else delete it.veh.glassDmg;
+  });
+}
+function vhGlassPick(el) {
+  const e = state.entries.find(x => x.id === el.dataset.id); if (!e) return;
+  vhGlassSel[e.id + ":" + num(el.dataset.k)] = el.dataset.w; refreshSheetView(e.id);
 }
 function vhSp(id, k, d) {
   const e = state.entries.find(x => x.id === id), x = e && vehiclesOf(e)[k]; if (!x) return;
