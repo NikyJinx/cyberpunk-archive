@@ -158,6 +158,13 @@ window.RL = (() => {
     U("bikeiface", 5, "Interfaccia per Connettori Migliorata", "Moto", "Con REF 8+ e Connettore d'Interfaccia schivi con Evasion gli attacchi a te, alla moto o al passeggero."),
     U("spikes", 1, "Banda Chiodata", "Automobili", "Chi ti insegue da vicino tira Drive VD 17 o subisce 4d6 a un punto debole (oltre la SP raddoppiano).", true),
     U("quarters", 1, "Alloggio", "Aerozep, AV-4, Cabinati, Auto (con Telaio Pesante), Yacht", "Letto, bagno, doccia e cucinino; su Cabinati, Yacht e Aerozep una stanza in più."),
+    // upgrade del Nomade aggiunti in seguito (Moto = Garage)
+    U("reinforced", 1, "Scafo/Pneumatici Rinforzati", "Veicoli terrestri e marittimi", "Rinforza i punti deboli del veicolo: non si possono colpire con un Colpo Mirato."),
+    U("sealed", 1, "Ambiente Sigillato", ALL, "Chi è dentro è protetto da gas tossici, fumi e attacchi aerosol che arrivano da fuori. Se un finestrino si rompe la protezione si perde finché non lo ripari."),
+    U("submersible", 5, "Upgrade Sommergibile", "Terrestri e marittimi, tranne moto e moto d'acqua", "Impermeabilizza il veicolo e aggiunge un motore sommergibile: sott'acqua viaggia alla velocità di un Motoscafo e si guida con Pilot Sea Vehicle."),
+    U("selfseal", 7, "Pallone Autosigillante", "Aerozep", "Rinforza i punti deboli del veicolo: non si possono colpire con un Colpo Mirato."),
+    U("hangar", 7, "Hangar", "Aerozep, Yacht", "Un posto sicuro per un veicolo (non Yacht né Aerozep): hangar chiuso, piattaforma d'atterraggio o gru. Chi ha accesso sale e scende dal veicolo parcheggiato senza Azione.", true),
+    U("titanic", 7, "Scafo Titanico", "Aerozep, Yacht", "PS in più secondo le stanze: 1–4 stanze +100, 5–8 +180, 9–12 +250, 13 o più +380."),
   ];
   const upgradeById = id => NOMAD_UPGRADES.find(u => u.id === id);
 
