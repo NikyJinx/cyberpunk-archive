@@ -8,6 +8,9 @@
 // Un Ruolo nuovo (dal secondo in poi) parte a grado 1 e costa 60 IP: chiave "newrole:<id>".
 // sheet.ipLog = [{ at, kind: "earn" | "spend", amount, why, key, label, from, to }] (più recente in fondo)
 // «earn» con amount negativo = IP tolti (penalità, correzioni)
+// IP totali del personaggio: quelli che ha ora più quelli già spesi nelle migliorie
+const ipSpent = s => (s.ipLog || []).filter(x => x.kind === "spend").reduce((t, x) => t + num(x.amount), 0);
+const ipTotal = s => num(s.ip) + ipSpent(s);
 const ipCost = (kind, to, x2) => kind === "role" ? 60 * to : (x2 ? 40 : 20) * to;
 function ipTargets(e) {
   const s = sheetOf(e);
@@ -38,7 +41,9 @@ function openIp(id) {
   openModal(`
     <div class="modal-head"><h2>// PUNTI MIGLIORAMENTO · ${esc(e.name)}</h2><button type="button" class="x" data-action="open-entry-tab" data-id="${esc(e.id)}" data-tab="sheet" aria-label="Chiudi">×</button></div>
     <div class="modal-body ip-box" data-ip="${esc(e.id)}">
-      <div class="ip-now"><span class="sh-k">Disponibili</span> <b>${ip}</b> IP</div>
+      <div class="ip-now"><span><span class="sh-k">Disponibili</span> <b>${ip}</b> IP</span>
+        <span title="IP già usati nelle migliorie (dallo storico)"><span class="sh-k">Spesi</span> <b class="sp">${ipSpent(s)}</b></span>
+        <span title="Tutti gli IP del personaggio: disponibili + spesi"><span class="sh-k">Totali</span> <b class="tot">${ipTotal(s)}</b></span></div>
       <p class="hint">Abilità: 20 IP × il livello nuovo (40 × per le abilità ×2). Capacità di Ruolo: 60 IP × il grado nuovo; un Ruolo nuovo parte a grado 1 (60 IP), con il precedente almeno a 4. Le abilità che non hai partono da 0 (il livello 1 costa 20).</p>
       ${edit ? `<div class="ip-row"><span class="lbl">Aggiungi / togli</span><input type="number" min="-9999" max="9999" step="1" data-ip-amt placeholder="IP (es. 50 o −50)" aria-label="IP da aggiungere (positivo) o togliere (negativo)" title="Numero negativo per togliere IP"><input data-ip-why placeholder="Perché (es. sessione 12, missione al porto)" aria-label="Motivo">
         <button type="button" class="btn small" data-action="ip-earn" data-id="${esc(e.id)}">± Registra</button></div>
