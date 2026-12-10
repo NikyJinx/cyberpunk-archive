@@ -237,6 +237,9 @@ const BODY_SVG = `
 // installando altri Alveoli. Ogni slot dell'Alveolo occupa uno slot del Collegamento Neurale.
 const SLOT_BASE = { occhio: ["cybereye", 3, "Cyberocchio"], braccio: ["cyberarm", 4, "Cyberbraccio"], gamba: ["cyberleg", 3, "Cybergamba"], neural: ["neurallink", 5, "Collegamento Neurale"], audio: ["cyberaudio", 3, "Sistema Cyberudito"], alveolo: ["chipslot", 1, "Alveolo"] };
 const SLOT_FIXED = { fashion: 7, interni: 7, esterni: 7, occhiali: 2, guanto: 3, orecchie: 2 };
+// slot opzioni occupati da un impianto: quelli del catalogo (anche homebrew); fuori catalogo 1; nell'Alveolo ogni chip 1
+const itemSlots = (it, slotId) => { const c = CW.byId(it.ref) || CW.byName(it.name); return slotKind(slotId) === "alveolo" || !c ? 1 : c.base || c.chip ? 0 : num(c.slots); };
+const slotBadge = (n, known = true) => n === 1 && known ? "" : `<i class="cy-sz ${n > 1 ? "big" : ""}" title="${known ? `Occupa ${n} slot opzioni (dal catalogo)` : "Non è nel catalogo: conta come 1 slot"}">${n} slot${known ? "" : "?"}</i>`;
 function slotUse(slotId, items, base, extra = 0) {
   if (!base) return null;
   const kind = slotKind(slotId), limb = kind === "braccio" || kind === "gamba", alv = kind === "alveolo";
@@ -273,7 +276,7 @@ function slotCard(e, s) {
         return `
         <li class="${it.installed === false ? (it.stored ? "planned stored" : "planned") : ""}" ${it.note || cwOf(it) ? `title="${esc([(cwOf(it) || {}).desc, it.note].filter(Boolean).join(" · "))}"` : ""}>
           <span class="cy-chk" aria-label="${it.installed === false ? (it.stored ? "disinstallato" : "pianificato") : "installato"}">${it.installed === false ? (it.stored ? "⬚" : "◇") : "◆"}</span>
-          <span class="cy-name">${esc(it.name)}${canOut && (it.installed !== false || it.stored) ? `<button type="button" class="gp-btn cy-out" data-action="gear-cy" data-id="${esc(e.id)}" data-op="out" data-slot="${esc(s.id)}" data-i="${it.k}" title="Disinstalla: va in idle, poi lo installi in uno slot adatto">⇩</button>` : ""}${chipOff(e, it) ? ` <i class="cy-off" title="Non c'è posto nell'Alveolo: il chip non è montato e non ha effetto. Aumenta gli slot dell'Alveolo o installane un altro.">⚠ ${alveoliOf(e) ? "Alveolo pieno" : "senza Alveolo"}</i>` : ""}${cwOf(it) && (cwOf(it).fx || []).length ? ` <i class="gl-fx" title="Effetto applicato ai tiri">⚡</i>` : ""}${it.ref === "skillchip" && it.param ? ` <small>${esc((CPR.skill(it.param) || {}).label || "")} ${+it.lvl === 4 ? 4 : 3}</small>` : ""}${it.note ? `<small>${esc(it.note)}</small>` : ""}</span>
+          <span class="cy-name">${esc(it.name)}${s.id === "alveolo" ? "" : slotBadge(itemSlots(it, s.id), !!cwOf(it))}${canOut && (it.installed !== false || it.stored) ? `<button type="button" class="gp-btn cy-out" data-action="gear-cy" data-id="${esc(e.id)}" data-op="out" data-slot="${esc(s.id)}" data-i="${it.k}" title="Disinstalla: va in idle, poi lo installi in uno slot adatto">⇩</button>` : ""}${chipOff(e, it) ? ` <i class="cy-off" title="Non c'è posto nell'Alveolo: il chip non è montato e non ha effetto. Aumenta gli slot dell'Alveolo o installane un altro.">⚠ ${alveoliOf(e) ? "Alveolo pieno" : "senza Alveolo"}</i>` : ""}${cwOf(it) && (cwOf(it).fx || []).length ? ` <i class="gl-fx" title="Effetto applicato ai tiri">⚡</i>` : ""}${it.ref === "skillchip" && it.param ? ` <small>${esc((CPR.skill(it.param) || {}).label || "")} ${+it.lvl === 4 ? 4 : 3}</small>` : ""}${it.note ? `<small>${esc(it.note)}</small>` : ""}</span>
           <span class="cy-cost">${hasVal(it.cost) ? esc(num(it.cost).toLocaleString("it-IT")) : "—"}</span>
           <span class="cy-hl" ${fbHl ? `title="${it.pkg ? "Dotazione del corpo FBC: l'umanità è nel pacchetto" : "Parte del corpo FBC: niente umanità persa"}"` : ""}>${fbHl ? (it.pkg ? "📦" : "0") : hasVal(it.hl) ? esc(it.hl) : "—"}</span>
           <span class="cy-max ${changed ? "changed" : ""}" title="Umanità massima tolta${changed ? " (modificata, standard " + s.max + ")" : ""}">${m ? "−" + m : "0"}</span>
@@ -571,7 +574,7 @@ const allCyberNames = () => [...new Set(state.entries.flatMap(x => cyberItems(x)
 const cyRow = (it = {}, def = 2) => `
   <div class="cy-row ${it.ref === "skillchip" ? "chip" : ""}">
     <label class="cy-inst" title="Installato (togli la spunta se è solo pianificato)"><input type="checkbox" data-f="installed" ${it.installed === false ? "" : "checked"}><span></span></label>
-    <input data-f="name" placeholder="Nome impianto" list="dl-cyber" value="${esc(it.name)}">
+    <span class="cy-nmw"><input data-f="name" placeholder="Nome impianto" list="dl-cyber" value="${esc(it.name)}"><span data-cy-sz>${it.name ? slotBadge(itemSlots(it, ""), !!(CW.byId(it.ref) || CW.byName(it.name))) : ""}</span></span>
     <input type="hidden" data-f="ref" value="${esc(it.ref || "")}"><input type="hidden" data-f="stored" value="${it.stored ? "1" : ""}"><input type="hidden" data-f="withBase" value="${it.withBase ? "1" : ""}"><input type="hidden" data-f="off" value="${it.off ? "1" : ""}"><input type="hidden" data-f="up" value="${it.up ? "1" : ""}"><input type="hidden" data-f="pkg" value="${it.pkg ? "1" : ""}">
     <select data-f="lvl" class="cy-param cy-lvl" title="Livello a cui il chip porta l'abilità">${[3, 4].map(n => `<option value="${n}" ${+it.lvl === n ? "selected" : ""}>liv. ${n}</option>`).join("")}</select>
     <select data-f="param" class="cy-param" title="Abilità del Chip Abilità"><option value="">abilità del chip…</option>${CPR.SKILLS.map(k => `<option value="${k.id}" ${k.id === it.param ? "selected" : ""}>${esc(k.label)}</option>`).join("")}</select>
@@ -761,6 +764,9 @@ function editCyber(id) {
   const capCount = () => $$("fieldset[data-slot]", form).forEach(fs => {
     const items = readRows(fs, ".cy-row").map(r => ({ name: r.name, ref: r.ref, installed: r.installed }));
     const alvFs = $('fieldset[data-slot="alveolo"]', form), alvB = alvFs && readBase(alvFs);
+    $$(".cy-row:not(.cy-head)", fs).forEach(row => { const n = $("[data-f=name]", row), b = $("[data-cy-sz]", row); if (!n || !b) return;
+      const nm = n.value.trim(), r0 = ($("[data-f=ref]", row) || {}).value || "", it = { name: nm, ref: !CW.byName(nm) && CW.byId(r0) && norm2(CW.byId(r0).name) === norm2(nm) ? r0 : "" }, known = !!(CW.byId(it.ref) || CW.byName(it.name));
+      b.innerHTML = it.name && fs.dataset.slot !== "alveolo" ? slotBadge(itemSlots(it, fs.dataset.slot), known) : ""; });
     const el = $("[data-cy-cap]", fs); if (el) el.innerHTML = slotUseHtml(slotUse(fs.dataset.slot, items, readBase(fs), fs.dataset.slot === "neural" && alvB && alvB.on ? alvB.slots : 0));
   });
   ["change", "input"].forEach(t => form.addEventListener(t, () => setTimeout(capCount)));
