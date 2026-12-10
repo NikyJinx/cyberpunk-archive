@@ -339,6 +339,8 @@ document.addEventListener("click", async ev => {
     case "vh-roll": vhRoll(id, num(el.dataset.k), el.dataset.r); break;
     case "vh-hit": vhHit(el); break;
     case "vh-sp": vhSp(id, num(el.dataset.k), el.dataset.d); break;
+    case "vh-glass": vhGlass(id, num(el.dataset.k), el.dataset.d, el.dataset.w); break;
+    case "vh-glass-sel": vhGlassPick(el); break;
     case "vh-nos": vhNos(id, num(el.dataset.k), el.dataset.op); break;
     case "vh-strip": vhStrip(id, num(el.dataset.k), el.dataset.op); break;
     case "vh-gift": vhGift(id, num(el.dataset.k), el.dataset.w); break;
