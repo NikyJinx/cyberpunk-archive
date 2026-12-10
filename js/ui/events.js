@@ -341,6 +341,8 @@ document.addEventListener("click", async ev => {
     case "vh-sp": vhSp(id, num(el.dataset.k), el.dataset.d); break;
     case "vh-glass": vhGlass(id, num(el.dataset.k), el.dataset.d, el.dataset.w); break;
     case "vh-glass-sel": vhGlassPick(el); break;
+    case "cy-alv-del": cyAlvDel(id, el.dataset.slot); break;
+    case "cy-buy-alv": { const e = state.entries.find(x => x.id === id); if (e) { mkBack = { id, tab: "cyber" }; mkBuy("cw:chipslot", e); } break; }
     case "vh-nos": vhNos(id, num(el.dataset.k), el.dataset.op); break;
     case "vh-strip": vhStrip(id, num(el.dataset.k), el.dataset.op); break;
     case "vh-gift": vhGift(id, num(el.dataset.k), el.dataset.w); break;

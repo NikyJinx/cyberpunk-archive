@@ -834,6 +834,7 @@ a.cal-cell:hover { background: rgba(0,240,255,.06); box-shadow: inset 0 0 0 1px 
 .cy-edit legend [data-cy-cap] .cy-cap { font-size: 12px; }
 .cy-rows, .gear-rows { display: grid; gap: 6px; margin-bottom: 8px; }
 /* colonne: ◆ · impianto · eb · HL · ⚄ · −max · nota · ✕ */
+.cy-alv-buy { margin-left: auto; padding: 2px 8px; font-size: 11px; }
 .cy-sz { font-style: normal; font: 600 10px var(--font-mono); letter-spacing: .04em; padding: 0 5px; margin-left: 6px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; vertical-align: middle; }
 .cy-sz.big { border-color: rgba(243,230,0,.55); color: var(--yellow); }
 .cy-nmw { position: relative; display: block; min-width: 0; }
