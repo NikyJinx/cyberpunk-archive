@@ -307,7 +307,8 @@ document.addEventListener("pointerdown", ev => {
   const up = () => {
     document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
     row.classList.remove("drag"); row.removeAttribute("style"); box.insertBefore(row, ph); ph.remove();
-    cbReorder(box.dataset.arr, [...box.querySelectorAll(".cb-arr-row")].map(x => +x.dataset.i));
+    const order = [...box.querySelectorAll(".cb-arr-row")].map(x => +x.dataset.i);
+    if (box.dataset.arrDeck != null) deckReorder(box.dataset.arr, +box.dataset.arrDeck, order); else cbReorder(box.dataset.arr, order);
   };
   document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
 });

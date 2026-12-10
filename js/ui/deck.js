@@ -63,9 +63,10 @@ function deckHtml(deck, o) {
   return `<div class="nd">
     <div class="sh-sec-head"><h4>Cyberdeck</h4>
       <span class="hint">${esc(deck.name || "Cyberdeck")} · Slot <b class="${S.over ? "pen" : ""}">${S.used}</b> / ${S.total} · Interface <b>${o.iface}</b> · <b>${CPR.netActions(o.iface)}</b> NET Actions${boostTxt ? ` · Rezzed: ${esc(boostTxt)}` : ""}${deck.note ? `<em class="nd-note">${esc(deck.note)}</em>` : ""}</span>
-      ${o.reset ? `<button type="button" class="btn ghost small" ${o.reset} title="Nuova Netrun: REZ piena, tutto disattivato, «una volta per Netrun» di nuovo disponibili${num(deck.jackEraser) ? ` · Jack In: fino a ${num(deck.jackEraser)} Eraser Rezzati gratis` : ""}">↺ Nuova Netrun${num(deck.jackEraser) ? " · Jack In" : ""}</button>` : ""}</div>
+      ${o.arrange ? `<button type="button" class="btn small cyan cb-gear on" ${o.gear} title="Esci dalla modifica">✓ Fatto</button>` : ""}
+      ${o.reset && !o.arrange ? `<button type="button" class="btn ghost small" ${o.reset} title="Nuova Netrun: REZ piena, tutto disattivato, «una volta per Netrun» di nuovo disponibili${num(deck.jackEraser) ? ` · Jack In: fino a ${num(deck.jackEraser)} Eraser Rezzati gratis` : ""}">↺ Nuova Netrun${num(deck.jackEraser) ? " · Jack In" : ""}</button>` : ""}${o.gear && !o.arrange && items.length ? `<button type="button" class="btn ghost small cb-gear" ${o.gear} title="Modifica: trascina i programmi per cambiarne l'ordine, disinstallali o reinstallali" aria-label="Ordina i programmi">⚙</button>` : ""}</div>
     <div class="pc-rolls nd-abil">${btn("def", `Defense <b>${o.iface}</b>`, "chip y", "Interface + 1d10 contro un attacco NET")}${btn("speed", `Speed <b>${o.iface + bsum("speed")}</b>`, "chip y", "Agguato: Interface + bonus + 1d10 vs VEL + 1d10 del Black ICE")}${abil}</div>
-    ${items.length ? `<div class="sh-weapons nd-list">${rows}</div>` : `<p class="hint">Deck vuoto: aggiungi programmi, Black ICE e hardware da «Modifica scheda».</p>`}
+    ${o.arrange ? o.arrange : items.length ? `<div class="sh-weapons nd-list">${rows}</div>` : `<p class="hint">Deck vuoto: aggiungi programmi, Black ICE e hardware da «Modifica scheda».</p>`}
   </div>`;
 }
 
@@ -143,8 +144,29 @@ function suitHtml(e) {
   return `<div class="nd-suit"><span class="sh-k">${esc(t.name || "Tuta da netrunner")} · hardware per tutti i deck · slot ${used}/${num(t.slots)}</span>
     <ul>${(t.items || []).map(it => { const I = NET.itemInfo(it); return `<li><b>${esc(I.label)}</b> <small>${I.slots} slot${I.eff ? " · " + esc(I.eff) : ""}</small></li>`; }).join("")}</ul></div>`;
 }
+// ---------- ORDINE DEI PROGRAMMI (modalità ⚙, come per le armi) ----------
+// ⚙ apre la modifica: i programmi si trascinano con la maniglia ⠿, si disinstallano (vanno nell'inventario)
+// e quelli nell'inventario si reinstallano. L'ordine è quello di deck.items.
+let deckArrange = null;   // id del PG in modifica
+function deckArrangeList(e) {
+  const id = esc(e.id), di = deckIdx(e), d = activeDeck(e), items = d.items || [], loose = netGearOf(e);
+  return `<p class="hint cb-arr-hint">Tieni premuta la maniglia ⠿ e trascina il programma su o giù · a destra lo disinstalli (resta nell'inventario)</p>
+  ${items.length ? `<div class="cb-arr" data-arr="${id}" data-arr-deck="${di}">${items.map((it, i) => { const I = NET.itemIn(d, it);
+    return `<div class="cb-arr-row" data-i="${i}">
+      <span class="cb-grip" title="Tieni premuto e trascina" aria-label="Trascina per spostare">⠿</span>
+      <span class="cb-arr-n"><b>${esc(I.label)}</b><small>${esc([clsTag(I), `${I.slots} slot`].filter(Boolean).join(" · "))}${it.dead ? " · distrutto" : ""}</small></span>
+      <button type="button" class="btn ghost small g-act" data-action="deck-uninstall" data-id="${id}" data-deck="${di}" data-i="${i}" title="Lo togli dal deck: resta nell'inventario">⇩ Disinstalla</button></div>`; }).join("")}</div>` : `<p class="hint">Deck vuoto.</p>`}
+  ${loose.length ? `<div class="cb-arr nd-arr-out"><span class="sh-k">Disinstallati (nell'inventario)</span>${loose.map(({ it, gi }) => `<div class="cb-arr-row away">
+      <span class="cb-arr-n"><b>${num(it.qty) > 1 ? `×${num(it.qty)} ` : ""}${esc(it.name)}</b><small>${esc(it.detail || "")}</small></span>
+      <button type="button" class="btn ghost small g-act" data-action="deck-install" data-id="${id}" data-i="${gi}" data-deck="${di}" title="Lo rimetti in ${esc(d.name || "Cyberdeck")}">⇧ Reinstalla</button></div>`).join("")}</div>` : ""}`;
+}
+function deckArrangeToggle(id) { deckArrange = deckArrange === id ? null : id; refreshSheetView(id); }
+function deckReorder(id, di, order) {
+  if (order.every((o, k) => o === k)) return;
+  sheetPatch(id, s => { migrateDecks(s); const d = s.decks[di], L = (d && d.items) || []; if (order.length === L.length) d.items = order.map(o => L[o]); return s; });
+}
 function deckTabHtml(e) {
-  const id = esc(e.id), edit = Store.canEdit(), decks = decksOf(e), cur = deckIdx(e);
+  const id = esc(e.id), edit = Store.canEdit(), decks = decksOf(e), cur = deckIdx(e), arrange = edit && deckArrange === e.id;
   return `<div class="nd-tab" data-deck-tab="${id}">
     <div class="sh-bar"><label class="sh-mod" title="Modificatore situazionale aggiunto ai tiri">MOD <input type="number" step="1" data-sheet-mod value="${sheetMod}"></label>
       <span class="hint">Interface = Rank della Role Ability (${ifaceOf(e)}) · clicca un programma per tirare.</span>
@@ -152,10 +174,11 @@ function deckTabHtml(e) {
     ${decks.length > 1 ? `<div class="chips nd-decks"><span class="lbl">Deck in uso</span>${decks.map((d, i) => `<button type="button" class="chip ${i === cur ? "active" : ""}" ${edit ? `data-action="deck-adj" data-id="${id}" data-i="${i}" data-op="active"` : "disabled"}>${esc(d.name || `Cyberdeck ${i + 1}`)}</button>`).join("")}</div>` : ""}
     ${suitHtml(e)}
     ${decks.length ? deckHtml(activeDeck(e), { iface: ifaceOf(e), roll: w => `data-action="sheet-roll" data-id="${id}" data-roll="deck:${w}"`,
-      adj: edit ? (i, op) => `data-action="deck-adj" data-id="${id}" data-i="${i}" data-op="${op}"` : null, reset: edit ? `data-action="deck-adj" data-id="${id}" data-op="reset"` : "" })
+      adj: edit ? (i, op) => `data-action="deck-adj" data-id="${id}" data-i="${i}" data-op="${op}"` : null, reset: edit ? `data-action="deck-adj" data-id="${id}" data-op="reset"` : "",
+      gear: edit ? `data-action="deck-arrange" data-id="${id}"` : "", arrange: arrange ? deckArrangeList(e) : "" })
       : `<div class="empty"><div class="big">// NESSUN CYBERDECK</div>${edit ? `<button class="btn" data-action="edit-decks" data-id="${id}">+ Aggiungi un Cyberdeck</button>` : ""}</div>`}
     ${hackHtml(e)}
-    ${deckInvHtml(e)}
+    ${arrange ? "" : deckInvHtml(e)}
   </div>`;
 }
 function editDecks(id) {
