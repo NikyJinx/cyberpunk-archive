@@ -51,6 +51,7 @@ const VH_NOMAD_FX = {
   comms: { ico: "📡" }, nos: { ico: "🔥", nos: 1 }, seats: { ico: "💺", seats: 2 }, smuggler: { ico: "🗝" }, glass: { ico: "🪟", glass: 1 },
   security: { ico: "🔒" }, armor: { ico: "⛨", sp: 13 }, heavy: { ico: "🏗", sdp: 20 }, hover: { ico: "🌊" }, av4: { ico: "✈" }, ram: { ico: "🐏", ram: 1 },
   bikeiface: { ico: "🔌" }, spikes: { ico: "✴" }, quarters: { ico: "🛏" },
+  reinforced: { ico: "🛡", noWeak: 1 }, selfseal: { ico: "🎈", noWeak: 1 }, sealed: { ico: "🫧" }, submersible: { ico: "🤿" }, hangar: { ico: "🛬" }, titanic: { ico: "🚢" },
   flamer: { ico: "🔥", w: { cat: "flamer", name: "Lanciafiamme montato", note: "Lo usa il pilota come Azione; non si ricarica in movimento" } },
   mg: { ico: "⌖", w: { cat: "ar", name: "Mitragliatrice montata", mag: 30, autoOnly: true, note: "Solo Fuoco Automatico; la usa il pilota come Azione" } },
   rockets: { ico: "🚀", w: { cat: "rl", name: "Lanciarazzi montato", mag: 3, note: "3 colpi, montato davanti; lo usa il pilota come Azione" } },
@@ -65,6 +66,8 @@ const VH_FITS = {
   melee: m => m.env !== "aria", hover: m => m.env === "terra", av4: m => m.env === "terra",
   ram: m => m.env !== "aria" && !NOSMALL.includes(m.cls), bikeiface: m => m.cls === "moto", spikes: m => m.cls === "auto",
   quarters: m => ["aerozep", "av4", "cabinato", "yacht"].includes(m.id) || m.cls === "auto",
+  reinforced: m => m.env === "terra" || m.env === "acqua", submersible: m => (m.env === "terra" || m.env === "acqua") && !["moto", "jetski", "bici"].includes(m.cls),
+  selfseal: m => m.id === "aerozep", hangar: m => ["aerozep", "yacht"].includes(m.id), titanic: m => ["aerozep", "yacht"].includes(m.id),
 };
 const VH_REQ = { rockets: ["heavy"], hwmount: ["heavy"] };
 // più Supporti per Arma Pesante solo su Cabinati, Yacht, Aerozep e auto con l'Alloggio
@@ -137,6 +140,11 @@ function vhStats(e, it) {
   if (has("av4")) S.fly = M && M.id === "metrocar" ? { move: S.move, kmh: S.kmh } : { move: 40, kmh: 322 };
   // Hovercraft: sull'acqua alla velocità di un Cabinato
   if (has("hover")) S.hover = { move: 10, kmh: 24 };
+  // Sommergibile: sott'acqua alla velocità di un Motoscafo, con Pilot Sea Vehicle
+  if (has("submersible")) S.sub = { move: 20, kmh: 97 };
+  // punti deboli rinforzati: niente Colpi Mirati · Scafo Titanico: PS secondo le stanze
+  S.noWeak = defs.some(D => D.noWeak); S.sealed = has("sealed"); S.hangar = cnt("hangar");
+  if (has("titanic")) { const r = S.cabins || 0; S.titanic = r >= 13 ? 380 : r >= 9 ? 250 : r >= 5 ? 180 : 100; S.sdp += S.titanic; }
   S.nos = V.upgrades.filter(u => u.id === "nos").length;
   S.ram = has("ram"); S.man = defs.reduce((a, D) => a + num(D.man), 0); S.pilot = defs.reduce((a, D) => a + num(D.pilot), 0);
   S.sdpNow = Math.max(0, S.sdp - V.dmg); S.spNow = Math.max(0, S.sp - V.spDmg); S.nosLeft = Math.max(0, S.nos - V.nosUsed); S.stripsLeft = Math.max(0, S.strips - V.strips);
@@ -220,13 +228,14 @@ function vehiclesHtml(e) {
         <div class="vh-stat vh-spb"><span class="l">SP</span><b>${S.sp ? `${S.spNow}<small> / ${S.sp}</small>` : "—"}</b>
           ${S.sp ? `<small>${S.spNow < S.sp ? "ablata: " : ""}armatura del veicolo (non i vetri)</small>${edit ? `<span class="sh-adj"><button type="button" class="gp-btn" data-action="vh-sp" data-id="${id}" data-k="${k}" data-d="-1" title="Ablazione: −1 SP">−</button><button type="button" class="gp-btn" data-action="vh-sp" data-id="${id}" data-k="${k}" data-d="1" title="Riparazione: +1 SP">+</button><button type="button" class="gp-btn" data-action="vh-sp" data-id="${id}" data-k="${k}" data-d="fix" title="SP piena">↺</button></span>` : ""}` : `<small>nessuna armatura</small>`}</div>
         ${vhNum("Posti", S.seats || "—", S.cabins ? `${M.cabin} per cabina × ${S.cabins}` : "")}
-        ${vhNum("VEL · MOVE", S.move ? `${S.move}` : "—", S.move ? `${S.move * 2} m/turno${S.fly || S.hover ? " a terra" : ""}` : "", [S.fly && [`✈ ${S.fly.move}`, `${S.fly.move * 2} m/turno in volo`], S.hover && [`🌊 ${S.hover.move}`, `${S.hover.move * 2} m/turno sull'acqua`]], "wide")}
-        ${vhNum("Velocità", S.kmh ? `${S.kmh}<small> km/h</small>` : "—", M && M.cls === "bici" ? `BODY ${statBase(e, "BODY")}` : S.fly || S.hover ? "a terra" : "narrativa", [S.fly && [`✈ ${S.fly.kmh}<small> km/h</small>`, "in volo"], S.hover && [`🌊 ${S.hover.kmh}<small> km/h</small>`, "sull'acqua"]], "wide")}
-        ${vhNum("Abilità", esc(VH_SKILL_LABEL[sk] || sk), `base ${base}`, [S.fly && ["✈ Pilot Air Vehicle", `base ${baseFly} · in volo`]], "full")}
+        ${vhNum("VEL · MOVE", S.move ? `${S.move}` : "—", S.move ? `${S.move * 2} m/turno${S.fly || S.hover ? " a terra" : ""}` : "", [S.fly && [`✈ ${S.fly.move}`, `${S.fly.move * 2} m/turno in volo`], S.hover && [`🌊 ${S.hover.move}`, `${S.hover.move * 2} m/turno sull'acqua`], S.sub && [`🤿 ${S.sub.move}`, `${S.sub.move * 2} m/turno sott'acqua`]], "wide")}
+        ${vhNum("Velocità", S.kmh ? `${S.kmh}<small> km/h</small>` : "—", M && M.cls === "bici" ? `BODY ${statBase(e, "BODY")}` : S.fly || S.hover ? "a terra" : "narrativa", [S.fly && [`✈ ${S.fly.kmh}<small> km/h</small>`, "in volo"], S.hover && [`🌊 ${S.hover.kmh}<small> km/h</small>`, "sull'acqua"], S.sub && [`🤿 ${S.sub.kmh}<small> km/h</small>`, "sott'acqua"]], "wide")}
+        ${vhNum("Abilità", esc(VH_SKILL_LABEL[sk] || sk), `base ${base}`, [S.fly && ["✈ Pilot Air Vehicle", `base ${baseFly} · in volo`], S.sub && ["🤿 Pilot Sea Vehicle", `base ${vhDriveParts(e, S, "pilotsea").reduce((a, p) => a + num(p.v), 0)} · sott'acqua`]], "full")}
       </div>` : ""}
       ${S.notes.length ? `<div class="vh-notes">${S.notes.map(n => `<span>${esc(n)}</span>`).join("")}</div>` : ""}
       ${M ? `<div class="vh-rolls">
         ${roll("man", `⌖ Manovra <b>${base}</b>`, "REF + abilità + 1d10 · Sterzata, Curva Stretta, Frenata d'Emergenza VD 13 · Sgommata e Salto VD 17 · Atterraggio 13, Acrobazia aerea 17")}
+        ${S.sub ? roll("mansub", `🤿 Manovra sott'acqua <b>${vhDriveParts(e, S, "pilotsea").reduce((a, p) => a + num(p.v), 0)}</b>`, "Upgrade Sommergibile: sott'acqua si guida con Pilot Sea Vehicle · REF + Pilot Sea Vehicle + 1d10") : ""}
         ${S.fly ? roll("manfly", `✈ Manovra in volo <b>${baseFly}</b>`, "Motore AV-4: in volo funziona come un AV-4 · REF + Pilot Air Vehicle + 1d10 · Atterraggio VD 13, Acrobazia VD 17") : ""}
         ${base <= 9 && M.cls !== "bici" ? `<span class="hint">Base ≤ 9: ogni turno un'Azione per guidare (VD 10)</span>` : ""}
         ${roll("ram", `💥 Speronamento ${ramDmg}`, M.cls === "bici" ? "3d6 alla bici e al bersaglio; chi pedala prende il Colpo di Frusta e cade a terra" : "6d6 al veicolo e al bersaglio; tutti prendono il Colpo di Frusta")}
@@ -375,6 +384,7 @@ function vhRoll(id, k, r) {
   if (r === "dodge") { const k2 = skillByKey(e, "skill:evasion"); return sheetCheck(e, `Schivata in moto · ${S.name}`, [{ l: "DEX", v: statEff(e, "DEX") }, ...(k2 ? [{ l: k2.label, v: k2.lvl }, ...skillBonusAll(e, k2)] : [])], { note: "Interfaccia per Connettori Migliorata: contro il tiro per colpire, per te, la moto o il passeggero" }); }
   if (r === "fatigue") { const k2 = skillByKey(e, "skill:endurance"); return sheetCheck(e, `Fatica in bici · ${S.name}`, [{ l: "WILL", v: statEff(e, "WILL") }, ...(k2 ? [{ l: k2.label, v: k2.lvl }, ...skillBonusAll(e, k2)] : []), ...(vhHas(V, "b-pedal") ? [{ l: "Pedalata Assistita", v: 4 }] : [])],
     { note: "1 ora VD 13 · 3 ore VD 15 · 5 ore VD 17 · 6+ ore VD 21 · se fallisci sei affaticato per il resto del giorno" }); }
+  if (r === "mansub") return sheetCheck(e, `Manovra sott'acqua · ${S.name}`, vhDriveParts(e, S, "pilotsea"), { note: "Upgrade Sommergibile · se fallisci perdi il controllo" });
   if (r === "manfly") return sheetCheck(e, `Manovra in volo · ${S.name}`, vhDriveParts(e, S, "pilotair"), { note: "Motore AV-4 · Atterraggio VD 13 · Acrobazia aerea VD 17 · se fallisci perdi il controllo" });
   if (r === "man") return sheetCheck(e, `Manovra · ${S.name}`, vhDriveParts(e, S, S.skill),
     { note: "Sterzata, Curva Stretta, Frenata d'Emergenza, Atterraggio VD 13 · Sgommata, Salto, Acrobazia aerea VD 17 · se fallisci perdi il controllo" });
@@ -398,7 +408,7 @@ function vhLiveHtml(e, k, V, S, M, edit) {
   const out = [];
   // danni: oltre la SP vanno ai PS (raddoppiati sul punto debole) e la SP si abla di 1
   if (edit && S.sdp) out.push(box("💥", "Danno al veicolo", `<div class="vh-hit"><input type="number" min="0" step="1" data-vh-hit placeholder="danno" aria-label="Danno subito dal veicolo">
-    <label class="check" title="Colpo Mirato a un punto debole (−8 a colpire): il danno oltre la SP raddoppia"><input type="checkbox" data-vh-weak> punto debole</label>
+    ${S.noWeak ? `<small class="hint" title="Scafo/Pneumatici Rinforzati o Pallone Autosigillante">🛡 punti deboli rinforzati</small>` : `<label class="check" title="Colpo Mirato a un punto debole (−8 a colpire): il danno oltre la SP raddoppia"><input type="checkbox" data-vh-weak> punto debole</label>`}
     ${a("vh-hit", "", "Applica", "red", "Toglie la SP, il resto ai PS (×2 sul punto debole); se passa, la SP si abla di 1")}</div>
     <small class="hint">${S.sp ? `SP ${S.spNow}: passa solo il danno oltre la SP, poi la SP scende di 1.` : "Nessuna armatura: tutto il danno va ai PS."} Gli occupanti si colpiscono dai finestrini${S.glass ? "" : " (senza vetri antiproiettile non fanno copertura)"}.</small>`));
   if (S.nos) {
@@ -441,6 +451,11 @@ function vhLiveHtml(e, k, V, S, M, edit) {
   if (vhHas(V, "hwmount")) info.push(`🛠 Supporto per Arma Pesante: lo usa un passeggero come Azione e la ricarica anche in movimento; l'arma si monta o smonta con un'Azione${V.upgrades.filter(u => u.id === "hwmount").length > 1 ? "" : ""}`);
   if (["flamer", "mg", "rockets"].some(x => vhHas(V, x))) info.push("⌖ Lanciafiamme, Mitragliatrice e Lanciarazzi: li usa il pilota come Azione, non si ricaricano in movimento, niente accessori");
   if (S.pilot) info.push(vhIface(e) ? `🧠 Interfaccia Predittiva: +${S.pilot} a Drive Land Vehicle e Pilot Air Vehicle guidando collegato (già nelle manovre)` : `🧠 Interfaccia Predittiva: il +${S.pilot} vale solo guidando collegato con gli Interface Plugs (non installati)`);
+  if (S.noWeak) info.push("🛡 Punti deboli rinforzati: non si possono colpire con un Colpo Mirato");
+  if (S.sealed) info.push(S.glass && S.glass.wins.some(w => !w.now) ? "🫧 Ambiente Sigillato: PERSO, c'è un finestrino rotto (torna quando lo ripari)" : "🫧 Ambiente Sigillato: chi è dentro è protetto da gas, fumi e attacchi aerosol dall'esterno");
+  if (S.sub) info.push("🤿 Sommergibile: sott'acqua alla velocità di un Motoscafo, con Pilot Sea Vehicle");
+  if (S.hangar) info.push(`🛬 Hangar: ${S.hangar} post${S.hangar > 1 ? "i" : "o"} per veicoli (non Yacht né Aerozep); chi ha accesso sale e scende senza Azione`);
+  if (S.titanic) info.push(`🚢 Scafo Titanico: +${S.titanic} PS (${S.cabins || 0} stanze)`);
   if (vhHas(V, "b-pedal")) info.push("⚡ Pedalata Assistita: +4 a Endurance contro la fatica");
   if (vhHas(V, "b-neon")) info.push("✨ Luci Neon: contano come un Light Tattoo per il +2 di Wardrobe & Style");
   if (vhHas(V, "b-security")) info.push("🔒 Sistema di Sicurezza: chi la afferra fa Resist Torture/Drugs VD 13 o la molla");
@@ -451,7 +466,7 @@ function vhLiveHtml(e, k, V, S, M, edit) {
 }
 // danno al veicolo: SP (ablata di 1 se passa), punto debole ×2
 function vhHit(el) {
-  const card = el.closest(".vh-card"), id = el.dataset.id, k = num(el.dataset.k), dmg = num($("[data-vh-hit]", card).value), weak = $("[data-vh-weak]", card).checked;
+  const card = el.closest(".vh-card"), id = el.dataset.id, k = num(el.dataset.k), dmg = num($("[data-vh-hit]", card).value), wk = $("[data-vh-weak]", card), weak = !!(wk && wk.checked);
   const e = state.entries.find(x => x.id === id), x = e && vehiclesOf(e)[k]; if (!x || dmg <= 0) return toast("Scrivi il danno", "err");
   const S = vhStats(e, x.it), through = Math.max(0, dmg - S.spNow), loss = weak ? through * 2 : through;
   if (!through) return toast(`${S.name}: la SP ${S.spNow} ferma tutti i ${dmg} danni`, "ok");
