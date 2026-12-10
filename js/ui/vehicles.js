@@ -87,7 +87,12 @@ const VH_BIKE_UPG = [
   BU("stunt", "Telaio da Acrobazie", 100, "+2 ad Athletics per le manovre in bici.", { ico: "🤸", man: 2 }),
   BU("trailer", "Rimorchio", 50, "Rimorchio da 1,5 × 0,46 m; si attacca o stacca con un'Azione.", { ico: "🛒" }),
 ];
-const vhUpgDef = id => { const N = RL.upgradeById(id); return N ? { ...N, ...(VH_NOMAD_FX[N.id] || {}) } : VH_BIKE_UPG.find(u => u.id === id) || null; };
+// upgrade homebrew della campagna (Invented Tech): fit = a quali veicoli si montano, pilot = bonus ai tiri di guida collegati
+const VH_HB_UPG = [
+  { id: "h-predict", name: "Interfaccia Predittiva", price: 1000, ico: "🧠", req: ["bikeiface"], fit: m => m.cls === "moto", pilot: 2, on: "Moto · nel Connettore Interfaccia Migliorata · Invented Tech Upgrade",
+    eff: "Una centralina confronta i comandi neurali del pilota con i sensori di bordo e assiste traiettoria e assetto. Collegato con gli Interface Plugs: +2 a Drive Land Vehicle e Pilot Air Vehicle per condurre questo veicolo (anche con l'abilità da Skill Chip, cumulabile con gli altri bonus). Non aumenta Evasion, tiri per colpire né velocità." },
+];
+const vhUpgDef = id => { const N = RL.upgradeById(id); return N ? { ...N, ...(VH_NOMAD_FX[N.id] || {}) } : VH_BIKE_UPG.find(u => u.id === id) || VH_HB_UPG.find(u => u.id === id) || null; };
 const vhUpgName = id => (vhUpgDef(id) || { name: id }).name;
 
 const vhUpg = u => typeof u === "string" ? { id: u, src: "role" } : u;
@@ -126,7 +131,7 @@ function vhStats(e, it) {
   // Hovercraft: sull'acqua alla velocità di un Cabinato
   if (has("hover")) S.hover = { move: 10, kmh: 24 };
   S.nos = V.upgrades.filter(u => u.id === "nos").length;
-  S.ram = has("ram"); S.man = defs.reduce((a, D) => a + num(D.man), 0);
+  S.ram = has("ram"); S.man = defs.reduce((a, D) => a + num(D.man), 0); S.pilot = defs.reduce((a, D) => a + num(D.pilot), 0);
   S.sdpNow = Math.max(0, S.sdp - V.dmg); S.spNow = Math.max(0, S.sp - V.spDmg); S.nosLeft = Math.max(0, S.nos - V.nosUsed); S.stripsLeft = Math.max(0, S.strips - V.strips);
   return S;
 }
@@ -134,7 +139,9 @@ const VH_SKILL_LABEL = { drive: "Drive Land Vehicle", pilotair: "Pilot Air Vehic
 // parti del tiro di guida: REF + abilità (+ bonus della scheda e degli upgrade)
 function vhDriveParts(e, S, skillId) {
   const k = skillByKey(e, "skill:" + skillId);
-  return [{ l: "REF", v: statEff(e, "REF") }, ...(k ? [{ l: k.label, v: k.lvl }, ...skillBonusAll(e, k)] : []), ...(S.man ? [{ l: "Telaio da Acrobazie", v: S.man }] : [])];
+  // Interfaccia Predittiva: solo Drive e Pilot Air, solo guidando collegati con gli Interface Plugs
+  const pilot = S.pilot && (skillId === "drive" || skillId === "pilotair") && vhIface(e) ? [{ l: "Interfaccia Predittiva", v: S.pilot }] : [];
+  return [{ l: "REF", v: statEff(e, "REF") }, ...(k ? [{ l: k.label, v: k.lvl }, ...skillBonusAll(e, k)] : []), ...(S.man ? [{ l: "Telaio da Acrobazie", v: S.man }] : []), ...pilot];
 }
 
 // sposta la scuderia vecchia nell'inventario (su una copia del record)
@@ -255,7 +262,7 @@ function vhShopHtml(e, k, V, M, nomad, rank) {
   const id = esc(e.id), has = uid => V.upgrades.some(u => u.id === uid);
   const bike = M && M.cls === "bici";
   const nomadList = bike ? [] : RL.NOMAD_UPGRADES.map(u => vhUpgDef(u.id)).filter(D => !M || ((VH_FITS[D.id] || (() => true))(M) && !(M.no || []).includes(D.id)));
-  const bikeList = bike ? VH_BIKE_UPG : [];
+  const bikeList = bike ? VH_BIKE_UPG : [], hbList = VH_HB_UPG.filter(D => !M || !D.fit || D.fit(M));
   const tile = D => {
     if (has(D.id) && (!D.multi || !vhMultiOk(D, M, has))) return "";     // già montato: si vede tra gli upgrade del veicolo
     const taken = false, miss = (D.req || VH_REQ[D.id] || []).filter(r => !has(r)), clash = (D.no || []).filter(has);
@@ -268,6 +275,7 @@ function vhShopHtml(e, k, V, M, nomad, rank) {
   return `<details class="vh-shop"><summary>＋ Aggiungi un upgrade</summary>
     ${nomadList.length ? `<div class="vh-shop-g"><span class="sh-k">Upgrade del Nomade (manuale base, pag. 163)</span><div class="vh-upgs">${nomadList.map(tile).join("")}</div></div>` : ""}
     ${bikeList.length ? `<div class="vh-shop-g"><span class="sh-k">Upgrade della bici (DLC Spinning Your Wheels) · uno per tipo</span><div class="vh-upgs">${bikeList.map(tile).join("")}</div></div>` : ""}
+    ${hbList.length ? `<div class="vh-shop-g"><span class="sh-k">Upgrade homebrew (Invented Tech)</span><div class="vh-upgs">${hbList.map(tile).join("")}</div></div>` : ""}
     ${bike ? `<p class="hint">Le bici non si prendono né si migliorano con il Garage del Nomade.</p>` : ""}
   </details>`;
 }
@@ -415,6 +423,7 @@ function vhLiveHtml(e, k, V, S, M, edit) {
   if (vhHas(V, "quarters")) info.push(["cabinato", "yacht", "aerozep"].includes(M.id) ? "🛏 Alloggio: una stanza in più" : "🛏 Alloggio: letto, bagno, doccia e cucinino (un Kombi)");
   if (vhHas(V, "hwmount")) info.push(`🛠 Supporto per Arma Pesante: lo usa un passeggero come Azione e la ricarica anche in movimento; l'arma si monta o smonta con un'Azione${V.upgrades.filter(u => u.id === "hwmount").length > 1 ? "" : ""}`);
   if (["flamer", "mg", "rockets"].some(x => vhHas(V, x))) info.push("⌖ Lanciafiamme, Mitragliatrice e Lanciarazzi: li usa il pilota come Azione, non si ricaricano in movimento, niente accessori");
+  if (S.pilot) info.push(vhIface(e) ? `🧠 Interfaccia Predittiva: +${S.pilot} a Drive Land Vehicle e Pilot Air Vehicle guidando collegato (già nelle manovre)` : `🧠 Interfaccia Predittiva: il +${S.pilot} vale solo guidando collegato con gli Interface Plugs (non installati)`);
   if (vhHas(V, "b-pedal")) info.push("⚡ Pedalata Assistita: +4 a Endurance contro la fatica");
   if (vhHas(V, "b-neon")) info.push("✨ Luci Neon: contano come un Light Tattoo per il +2 di Wardrobe & Style");
   if (vhHas(V, "b-security")) info.push("🔒 Sistema di Sicurezza: chi la afferra fa Resist Torture/Drugs VD 13 o la molla");
