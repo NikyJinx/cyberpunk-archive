@@ -2040,6 +2040,7 @@ button.en-tr:hover, button.en-tr:focus-visible { background: rgba(243,230,0,.08)
 .cb-arr-n b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cb-arr-n small { color: var(--muted); font-size: 11px; }
 .cb-arr-row .g-act { flex: none; }
+.nd-arr-out { margin-top: 10px; border-color: var(--line); background: none; }
 .cb-tog { background: none; border: 1px solid var(--line); color: var(--cyan); width: 24px; height: 24px; padding: 0; flex: none; cursor: pointer; font-size: 12px; line-height: 1; }
 .cb-tog:hover { border-color: var(--cyan); }
 .cb-fold { gap: 6px; }

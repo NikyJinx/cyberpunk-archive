@@ -392,6 +392,7 @@ document.addEventListener("click", async ev => {
     case "cb-reload": cbReload(id, el.dataset.i); break;
     case "cb-fold": cbFold(el); break;
     case "cb-arrange": cbArrangeToggle(id); break;
+    case "deck-arrange": deckArrangeToggle(id); break;
     case "fbc-fold": fbcFold(el); break;
     case "cb-fold-all": cbFoldAll(el); break;
     case "cb-dmg": cbDamage(wSrc(el.dataset.src, id, el.dataset.i, el.dataset.tok), num(el.dataset.mult)); break;
