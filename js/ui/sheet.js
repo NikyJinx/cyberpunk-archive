@@ -257,7 +257,7 @@ function sheetHtml(e) {
 
       <div class="sh-foot">
         <div><span class="sh-k">Reputation</span> <b>${num(s.rep)}</b></div>
-        <div><span class="sh-k">Improvement Points</span> <b>${num(s.ip)}</b> <button type="button" class="btn ghost small yellow" data-action="ip-open" data-id="${id}" title="Guadagna e spendi IP, con lo storico">★ Migliora</button></div>
+        <div><span class="sh-k">Improvement Points</span> <b>${num(s.ip)}</b>${ipSpent(s) ? ` <small class="hint" title="IP disponibili + IP già spesi nelle migliorie">/ ${ipTotal(s)} totali</small>` : ""} <button type="button" class="btn ghost small yellow" data-action="ip-open" data-id="${id}" title="Guadagna e spendi IP, con lo storico">★ Migliora</button></div>
         ${s.owner ? `<div><span class="sh-k">Player</span> <b>${esc(s.owner)}</b></div>` : ""}
       </div>
       ${s.notes ? `<div class="block"><h4>Notes</h4><div class="prewrap">${esc(s.notes)}</div></div>` : ""}
