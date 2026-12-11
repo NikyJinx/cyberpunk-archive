@@ -24,7 +24,8 @@ function cyberStatBonus(e, id, cur) {
   return out;
 }
 const statExtra = (e, id) => {
-  const l = [...extraBonus(e, "STAT:" + id), ...agentBonus(e, "STAT:" + id), ...cyberStatBonus(e, id, statBase(e, id))], t = l.reduce((x, b) => x + b.v, 0);
+  const l0 = [...extraBonus(e, "STAT:" + id), ...agentBonus(e, "STAT:" + id), ...cyberStatBonus(e, id, statBase(e, id))];
+  const l = [...l0, ...drugStatB(e, id, statBase(e, id) + l0.reduce((x, b) => x + b.v, 0))], t = l.reduce((x, b) => x + b.v, 0);
   return t + frameBonus(e, id, statBase(e, id) + t).reduce((x, b) => x + b.v, 0);
 };
 
@@ -44,19 +45,22 @@ function bonusRows(e) {
     if (CPR.PEN_STATS.includes(st.id) && pcPen(e, st.id)) auto.push({ l: "Armatura pesante", v: pcPen(e, st.id) });
     auto.push(...agentBonus(e, t));
     const cyS = cyberStatBonus(e, st.id, statBase(e, st.id)); auto.push(...cyS);
-    auto.push(...frameBonus(e, st.id, statBase(e, st.id) + [...extraBonus(e, t), ...agentBonus(e, t), ...cyS].reduce((x, b) => x + b.v, 0)));
+    const sum0 = [...extraBonus(e, t), ...agentBonus(e, t), ...cyS].reduce((x, b) => x + b.v, 0);
+    const drS = drugStatB(e, st.id, statBase(e, st.id) + sum0).map(b => ({ ...b, l: /\)$/.test(b.l) ? b.l : `${b.l} (droga)` })); auto.push(...drS);
+    auto.push(...frameBonus(e, st.id, statBase(e, st.id) + sum0 + drS.reduce((x, b) => x + b.v, 0)));
     const man = bonusesOf(e).filter(b => b.target === t);
     if (auto.length || man.length) rows.push({ t, label: st.id, kind: "stat", base: raw, baseTxt: `${raw}`, auto, man, total: statEff(e, st.id) });
   }
   for (const k of skillsOf(e)) {
     const man = bonusesOf(e).filter(b => b.target === k.key);
     const auto = [...(k.custom ? [] : [...roleSkillBonus(e, k.id).map(b => ({ ...b, l: `${b.l} (Ruolo)` })), ...CW.skillBonus(fx, k.id, k.lvl).map(b => ({ ...b, l: /\(oggetto\)$/.test(b.l) ? b.l : `${b.l} (cyberware)` }))]), ...agentBonus(e, k.key)];
+    if (!k.custom) auto.push(...drugSkillB(e, k.id).map(b => ({ ...b, l: /\)$/.test(b.l) ? b.l : `${b.l} (droga)` })));
     if (!auto.length && !man.length) continue;
     const base = statEff(e, k.stat) + k.lvl, extra = [...auto, ...extraBonus(e, k.key)].reduce((t, b) => t + b.v, 0);
     rows.push({ t: k.key, label: k.label, kind: "skill", base, baseTxt: `${k.stat} ${statEff(e, k.stat)} + ${k.lvl}`, auto, man, total: base + extra });
   }
   // modificatori a tutte le prove (es. DeathTrance, droghe con bonus «Tutte le prove»)
-  const all = [...modsFor(s.mods, ["all"]), ...(fx ? modsFor(fx.mods, ["all"]) : [])];
+  const all = [...modsFor(s.mods, ["all"]), ...(fx ? modsFor(fx.mods, ["all"]) : []), ...modsFor(drugFx(e).mods, ["all"])];
   if (all.length) rows.push({ t: "ALL", label: "Tutte le prove", kind: "all", base: 0, baseTxt: "—", auto: all.map(m => ({ l: m.l, v: m.v })), man: [], total: all.reduce((x, m) => x + m.v, 0) });
   return rows;
 }

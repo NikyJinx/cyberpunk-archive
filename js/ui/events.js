@@ -373,6 +373,7 @@ document.addEventListener("click", async ev => {
     }
     case "deck-uninstall": deckUninstall(id, num(el.dataset.deck), num(el.dataset.i)); break;
     case "drug-end": drugEnd(id, el.dataset.uid); break;
+    case "drug-take-pick": { const sel = el.closest(".drug-take") && $(".drug-pick", el.closest(".drug-take")); drugTake(id, num(sel ? sel.value : el.dataset.i)); break; }
     case "drug-cure": drugCure(id, num(el.dataset.i)); break;
     case "mk-hide": { const k = el.dataset.key, h = mkCfg().hide || []; mkSaveCfg({ hide: h.includes(k) ? h.filter(x => x !== k) : [...h, k] }); break; }
     case "cb-roll": cbRoll(wSrc(el.dataset.src, id, el.dataset.i, el.dataset.tok), el.dataset.mode || "single"); break;
