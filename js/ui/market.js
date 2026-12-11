@@ -624,7 +624,7 @@ function drugFx(e) {
   act.forEach(a => { const d = drugCat(a), key = d ? d.id : norm2(a.name); if (seen.has(key)) return; seen.add(key); const txt = [];
     if (d) [...(d.fx || []), ...(d.mod && !legacy.has(norm2(d.name)) ? [{ t: "mod", target: d.mod.target, v: d.mod.v }] : [])].forEach(f => put(f, d.name, txt));
     out.on.push({ name: d ? d.name : a.name, txt }); });
-  add.forEach(a => { const d = drugCat(a); if (!d || !d.afx || (!d.afxAlways && seen.has(d.id))) return; const txt = [];
+  add.forEach(a => { const d = drugCat(a); if (!d || !d.afx || seen.has(d.id)) return; const txt = [];
     d.afx.forEach(f => put(f, `${d.name} (dipendenza)`, txt)); out.add.push({ name: d.name, txt }); });
   return out;
 }
@@ -692,7 +692,7 @@ function drugBox(e, { take = true, compact = false } = {}) {
   const fxOf = (list, n) => (list.find(x => norm2(x.name) === norm2(n)) || { txt: [] }).txt;
   const on = act.map(a => { const t = fxOf(F.on, a.name);
     return `<li><b>💊 ${esc(a.name)}</b>${t.length ? ` <span class="drug-fx">${esc(t.join(" · "))}</span>` : ""} <span class="hint">${a.dur ? `dura ${esc(a.dur)} · ` : ""}presa ${esc(ago(a.at))}${a.hlBack && num(a.hl) ? ` · −${num(a.hl)} umanità finché dura` : ""}</span>${edit ? ` <button type="button" class="btn ghost small g-act" data-action="drug-end" data-id="${id}" data-uid="${esc(a.uid)}">Effetto finito</button>` : ""}</li>`; }).join("");
-  const dep = add.map((a, i) => { const t = fxOf(F.add, a.name), D = drugCat(a), paused = D && D.afx && !D.afxAlways && F.on.some(x => norm2(x.name) === norm2(D.name));
+  const dep = add.map((a, i) => { const t = fxOf(F.add, a.name), D = drugCat(a), paused = D && D.afx && F.on.some(x => norm2(x.name) === norm2(D.name));
     return `<li class="addict"><b>⚠ ${esc(a.name)}</b> <span>${t.length ? esc(t.join(" · ")) : paused ? "malus sospeso finché sei sotto effetto" : esc(compact ? "" : a.eff || "")}</span>${edit && !compact ? ` <button type="button" class="btn ghost small g-act" data-action="drug-cure" data-id="${id}" data-i="${i}" title="Disintossicato o curato">Curata</button>` : ""}</li>`; }).join("");
   const pick = doses.length ? `<span class="drug-take">${doses.length > 1 ? `<select class="drug-pick" aria-label="Quale droga">${doses.map(x => `<option value="${x.gi}">${esc(x.it.name)}${num(x.it.qty) > 1 ? ` (×${num(x.it.qty)})` : ""}</option>`).join("")}</select>` : ""}<button type="button" class="btn ghost small" data-action="drug-take-pick" data-id="${id}" data-i="${doses[0].gi}" title="Una dose: tiro di Resist Torture/Drugs contro la VD; gli effetti si applicano da soli ai tiri">💉 Assumi${doses.length === 1 ? ` ${esc(doses[0].it.name)}${num(doses[0].it.qty) > 1 ? ` (×${num(doses[0].it.qty)})` : ""}` : ""}</button></span>` : "";
   return `<div class="drug-box ${compact ? "compact" : ""}">
