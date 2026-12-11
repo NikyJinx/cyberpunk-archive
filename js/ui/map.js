@@ -324,7 +324,7 @@ function quickPicker(e) {
 const tokBodyMove = e => `<div class="tt-bm2">
     <span class="tt-bmbox" title="BODY: Death Save e danni in mischia"><span class="l">BODY</span><b>${statEff(e, "BODY")}</b></span>
     <span class="tt-bmbox" title="MOVE: caselle per turno (2 m l'una) · correndo ${runOf(e)} m"><span class="l">MOVE</span><b>${statEff(e, "MOVE")}</b><small>${statEff(e, "MOVE") * 2} m · corsa ${runOf(e)} m</small></span>
-  </div>`;
+  </div>${drugBox(e, { compact: true })}`;
 function tokCombatHtml(e) {
   const id = esc(e.id), s = sheetOf(e), edit = Store.canEdit();
   const roll = (what, label, cls = "chip", title = "") => `<button type="button" class="${cls}" data-action="sheet-roll" data-id="${id}" data-roll="${what}"${title ? ` title="${esc(title)}"` : ""}>${label}</button>`;

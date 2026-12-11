@@ -53,7 +53,7 @@ function frameBonus(e, id, base) {
   return fr && base < fr.v ? [{ l: `${fr.name} (indossato)`, v: fr.v - base }] : [];
 }
 // bonus di un'abilità: Ruolo e cyberware (automatici) + quelli manuali e degli oggetti del riquadro «Bonus»
-const skillBonusAll = (e, k) => [...(k.custom ? [] : [...roleSkillBonus(e, k.id), ...CW.skillBonus(cyberFx(e), k.id, k.lvl)]), ...(k.key ? [...extraBonus(e, k.key), ...agentBonus(e, k.key)] : [])];
+const skillBonusAll = (e, k) => [...(k.custom ? [] : [...roleSkillBonus(e, k.id), ...CW.skillBonus(cyberFx(e), k.id, k.lvl), ...drugSkillB(e, k.id)]), ...(k.key ? [...extraBonus(e, k.key), ...agentBonus(e, k.key)] : [])];
 const cwOf = it => CW.byId(it.ref) || CW.byName(it.name);
 // lista degli effetti del cyberware (tab Cyberware e Combattimento)
 // arma integrata del cyberware → riga della tab Combattimento (caricatore, niente danni, cariche: es. le reti del Popup Net Launcher)

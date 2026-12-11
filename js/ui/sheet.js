@@ -38,7 +38,8 @@ function statEff(e, id) {
 const hpMaxOf = e => { const s = sheetOf(e); return hasVal(s.hpMax) ? num(s.hpMax) : CPR.hpMax(statBase(e, "BODY"), statBase(e, "WILL")); };
 const hpOf = e => { const s = sheetOf(e); return hasVal(s.hp) ? num(s.hp) : hpMaxOf(e); };
 // FBC: nessun malus degli Stati di Ferita (il Death Save resta)
-const woundOf = e => { const w = CPR.painFix(CPR.wound(hpOf(e), hpMaxOf(e)), cyberItems(e).length > 0 && cyberFx(e).pain); return fbcOf(e) && w.pen ? { ...w, pen: 0, label: `${w.label} · FBC: nessun malus` } : w; };
+const woundOf = e => { const cyP = cyberItems(e).length > 0 && cyberFx(e).pain, drP = !cyP && drugFx(e).pain;
+  let w = CPR.painFix(CPR.wound(hpOf(e), hpMaxOf(e)), cyP || !!drP); if (drP && w.pain) w = { ...w, label: w.label.replace("Antidolorifico", drP) }; return fbcOf(e) && w.pen ? { ...w, pen: 0, label: `${w.label} · FBC: nessun malus` } : w; };
 const luckOf = e => { const s = sheetOf(e); return hasVal(s.luck) ? num(s.luck) : statBase(e, "LUCK"); };
 const wornOf = (e, loc) => { const a = (sheetOf(e).armor || {})[loc] || {}; const sp = num(a.sp); return { name: a.name || "", sp, cur: hasVal(a.cur) ? num(a.cur) : sp }; };
 // Armatura Subdermale / Skin Weave: SP sottopelle a testa e corpo (vale la più alta, ma si ablano tutte insieme;
@@ -126,7 +127,7 @@ function deathRoll(d, pen, body) {
     note: `Penalità ${pen} → ${pen + 1} per il prossimo Death Save` };
 }
 function rollInitiative(e, extra = {}) {
-  const d = CPR.die(10), ref = statEff(e, "REF"), im = modsFor([...(sheetOf(e).mods || []), ...roleMods(e), ...cyberFx(e).mods], ["init"]);
+  const d = CPR.die(10), ref = statEff(e, "REF"), im = modsFor([...(sheetOf(e).mods || []), ...roleMods(e), ...cyberFx(e).mods, ...drugFx(e).mods], ["init"]);
   return postRoll({ kind: "init", who: e.name, entryId: e.id, label: "Initiative", dice: [{ v: d, s: 10 }], mods: [{ l: "REF", v: ref }, ...im], total: d + ref + im.reduce((t, m) => t + m.v, 0), ...extra });
 }
 
@@ -244,6 +245,7 @@ function sheetHtml(e) {
       </div>
       ${pcPen(e) ? `<div class="en-pen">Armatura pesante: ${pcPenTxt(e)} (già calcolato nei valori e nei tiri)</div>` : ""}
       ${(s.status || []).length ? `<div class="sh-status"><span class="sh-k">Stati</span>${statusChips(s.status, null)}</div>` : ""}
+      ${drugBox(e)}
 
       <div class="sh-stats">${CPR.STATS.map(st => roll("stat:" + st.id, `<span class="k">${st.id}</span><span class="v">${statEff(e, st.id)}</span>${statEff(e, st.id) !== statBase(e, st.id) ? `<small>base ${statBase(e, st.id)}</small>` : ""}`, "sh-stat", `${st.label}: ${st.id} + 1d10`)).join("")}</div>
       <div class="sh-sec-head"><h4>Combat</h4><span class="hint">${weapons.filter(w => !w.away).length} arm${weapons.filter(w => !w.away).length === 1 ? "a" : "i"}${weapons.some(w => w.away) ? ` (+${weapons.filter(w => w.away).length} a casa)` : ""} · HP, armatura, iniziativa, stati e Critical Injury</span>

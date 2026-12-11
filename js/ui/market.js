@@ -597,6 +597,42 @@ function drugShopBody(q, name, buyTh) {
       <td class="gl-n">${it.dv || "—"}</td><td>${esc(it.secondary || "")}</td>${mkCostCell(it.cost)}${mkBuyCell(it.id, it.cost)}</tr>`).join("")}</tbody></table></div>
     <p class="hint">Le dosi comprate vanno nell'Equipaggiamento del PG. Da lì «💉 Assumi» tira Resist Torture/Drugs contro la VD: se fallisce scatta l'effetto secondario (di solito la dipendenza), che resta segnato nella scheda.</p>`;
 }
+// ---------- EFFETTI DELLE DROGHE NEI TIRI ----------
+// sheet.drugs = dosi attive [{ uid, id, name, dur, at, hl (umanità persa), hlBack (torna a fine effetto) }]
+// sheet.addictions = dipendenze [{ id, name, eff }] · gli effetti vengono dal catalogo (fx, afx, mod) e si sommano da soli
+const drugCat = a => (a.id && MK.byId(a.id)) || MK.all().find(x => x.type === "drug" && norm2(x.name) === norm2(a.name)) || null;
+const DRUG_NONE = { stat: {}, skill: {}, mods: [], pain: "", on: [], add: [] };
+const drugFxTxt = f => f.t === "stat" ? `${f.stat} ${f.v > 0 ? "+" : "−"}${Math.abs(f.v)}${f.min ? ` (minimo ${f.min})` : ""}`
+  : f.t === "skill" ? `${f.v > 0 ? "+" : "−"}${Math.abs(f.v)} a ${f.skills.map(k => (CPR.skill(k) || { label: k }).label).join(", ")}`
+  : f.t === "mod" ? `${f.v > 0 ? "+" : "−"}${Math.abs(f.v)} ${((CPR.MOD_TARGETS.find(t => t[0] === f.target) || [, f.target])[1]).toLowerCase()}`
+  : f.t === "pain" ? "ignori Seriously Wounded" : "";
+function drugFx(e) {
+  const s = sheetOf(e), act = s.drugs || [], add = s.addictions || [];
+  if (!act.length && !add.length) return DRUG_NONE;
+  const out = { stat: {}, skill: {}, mods: [], pain: "", on: [], add: [] };
+  const addicted = n => add.some(a => norm2(a.name) === norm2(n));
+  const put = (f, l, txt) => {
+    if (f.unless && addicted(f.unless)) return;
+    if (f.t === "stat") (out.stat[f.stat] = out.stat[f.stat] || []).push({ l, v: f.v, min: f.min });
+    else if (f.t === "skill") f.skills.forEach(k => (out.skill[k] = out.skill[k] || []).push({ l, v: f.v }));
+    else if (f.t === "mod") out.mods.push({ name: l, target: f.target, value: f.v });
+    else if (f.t === "pain") out.pain = out.pain || l;
+    txt.push(drugFxTxt(f));
+  };
+  // le dosi prese prima di questa versione hanno il bonus nei Modificatori speciali: non lo conto due volte
+  const legacy = new Set((s.mods || []).filter(m => /^Droga/.test(m.note || "")).map(m => norm2(m.name))), seen = new Set();
+  act.forEach(a => { const d = drugCat(a), key = d ? d.id : norm2(a.name); if (seen.has(key)) return; seen.add(key); const txt = [];
+    if (d) [...(d.fx || []), ...(d.mod && !legacy.has(norm2(d.name)) ? [{ t: "mod", target: d.mod.target, v: d.mod.v }] : [])].forEach(f => put(f, d.name, txt));
+    out.on.push({ name: d ? d.name : a.name, txt }); });
+  add.forEach(a => { const d = drugCat(a); if (!d || !d.afx || (!d.afxAlways && seen.has(d.id))) return; const txt = [];
+    d.afx.forEach(f => put(f, `${d.name} (dipendenza)`, txt)); out.add.push({ name: d.name, txt }); });
+  return out;
+}
+// bonus alla STAT: «min» = il malus non porta la STAT sotto quel valore
+const drugStatB = (e, id, cur) => (drugFx(e).stat[id] || []).map(b => { let v = b.v; if (b.min != null && v < 0) v = Math.min(0, Math.max(v, b.min - cur)); cur += v; return { l: b.l, v }; }).filter(b => b.v);
+const drugSkillB = (e, id) => (drugFx(e).skill[id] || []).map(b => ({ l: b.l, v: b.v }));
+// umanità persa per le droghe ancora in effetto (torna quando finisce)
+const drugHlTemp = e => (sheetOf(e).drugs || []).filter(a => a.hlBack).reduce((t, a) => t + num(a.hl), 0);
 const drugOf = it => (it.drug && MK.byId(it.drug)) || MK.all().find(x => x.type === "drug" && norm2(x.name) === norm2(it.name)) || null;
 async function drugSave(e0, fn, msg) {
   const e = JSON.parse(JSON.stringify(e0)); e.sheet = e.sheet || {}; e.gear = e.gear || {}; e.gear.items = e.gear.items || [];
@@ -606,7 +642,7 @@ async function drugSave(e0, fn, msg) {
 }
 // assumere una dose: la tolgo dall'inventario, tiro Resist Torture/Drugs contro la VD, segno effetto attivo e, se fallisce, il secondario
 function drugTake(id, gi, force) {
-  const e = state.entries.find(x => x.id === id), g = gearItems(e)[gi]; if (!e || !g || !Store.canEdit()) return;
+  const e = state.entries.find(x => x.id === id), g = e && gearItems(e)[gi]; if (!e || !g || g.cat !== "droghe" || !Store.canEdit()) return;
   if (fbcOf(e) && !force) return openModal(`<div class="form"><div class="modal-head"><h2>// FULL BODY CONVERSION</h2><button type="button" class="x" data-action="close" aria-label="Chiudi">×</button></div>
     <div class="modal-body"><p>${esc(e.name)} è una Full Body Conversion: è immune a droghe, veleni, farmaci e malattie, salvo una dose iniettata con un <b>Airhypo nella porta del Biosystem</b>.</p></div>
     <div class="modal-foot"><button type="button" class="btn ghost" data-action="close">Annulla</button><button type="button" class="btn cyan" data-action="drug-take" data-id="${esc(id)}" data-i="${gi}" data-force="1">💉 Iniettata con Airhypo</button></div></div>`);
@@ -615,38 +651,55 @@ function drugTake(id, gi, force) {
   const k = skillByKey(e, "skill:resist") || { label: "Resist Torture/Drugs", stat: "WILL", lvl: 0 };
   const r = CPR.check([{ l: k.stat, v: statEff(e, k.stat) }, { l: k.label, v: k.lvl }, ...skillBonusAll(e, k), ...sheetExtra(e)]);
   const ok = !d.dv || r.total > d.dv, uid = NET.uid();
+  const addicted = n => (sheetOf(e).addictions || []).some(a => norm2(a.name) === norm2(n));
+  const H = d.hum && !(d.hum.unless && addicted(d.hum.unless)) ? CPR.rollExpr(d.hum.x) : null;
+  const hBack = !!H && (d.hum.back === "end" || (d.hum.back === "ok" && ok));
   postRoll({ kind: "check", who: e.name, entryId: e.id, label: `${d.name} · Resist Torture/Drugs`, ...r,
     hit: d.dv ? { ok, text: ok ? `Superata la VD ${d.dv}: niente effetto secondario` : `VD ${d.dv} non superata: effetto secondario` } : undefined,
-    note: [d.dur ? `Dura ${d.dur}` : "", d.primary, !ok && d.secondary ? `Secondario: ${d.secondary}` : ""].filter(Boolean).join(" · ") });
+    note: [d.dur ? `Dura ${d.dur}` : "", H ? `Umanità −${H.total} (${d.hum.x}: ${H.dice.map(x => x.v ?? x).join(", ")})${hBack ? " · torna a fine effetto" : ""}` : "", d.primary, !ok && d.secondary ? `Secondario: ${d.secondary}` : ""].filter(Boolean).join(" · ") });
   drugSave(e, x => {
     const it = x.gear.items[gi]; if (!it) return false;
     it.qty = (num(it.qty) || 1) - 1; if (it.qty <= 0) x.gear.items.splice(gi, 1);
     const s = x.sheet;
-    s.drugs = [...(s.drugs || []), { uid, id: d.id || "", name: d.name, dur: d.dur || "", at: new Date().toISOString() }];
-    if (d.mod) s.mods = [...(s.mods || []), { on: true, name: d.name, target: d.mod.target, value: d.mod.v, note: `Droga (${d.dur || "attiva"})` }];
+    s.drugs = [...(s.drugs || []), { uid, id: d.id || "", name: d.name, dur: d.dur || "", at: new Date().toISOString(), ...(H ? { hl: H.total, hlBack: hBack } : {}) }];
+    // umanità che non torna: va fra quella persa per traumi (si corregge nel modulo dell'umanità)
+    if (H && !hBack) { x.cyber = x.cyber || {}; x.cyber.trauma = num(x.cyber.trauma) + H.total; }
     if (!ok && d.secondary && !(s.addictions || []).some(a => a.name === d.name)) s.addictions = [...(s.addictions || []), { id: d.id || "", name: d.name, eff: d.secondary, at: new Date().toISOString() }];
-  }, `${d.name} assunta`);
+  }, `${d.name} assunta${H ? ` · umanità −${H.total}` : ""}`);
 }
 function drugEnd(id, uid) {
   const e = state.entries.find(x => x.id === id); if (!e || !Store.canEdit()) return;
+  const a0 = (sheetOf(e).drugs || []).find(z => z.uid === uid);
   drugSave(e, x => {
     const s = x.sheet, a = (s.drugs || []).find(z => z.uid === uid); if (!a) return false;
     s.drugs = s.drugs.filter(z => z.uid !== uid);
     // il bonus va via solo se non c'è un'altra dose della stessa droga ancora attiva
     if (!s.drugs.some(z => z.name === a.name)) s.mods = (s.mods || []).filter(m => !(m.name === a.name && /^Droga/.test(m.note || "")));
-  }, "Effetto finito");
+  }, `Effetto finito${a0 && a0.hlBack && num(a0.hl) ? ` · tornano ${num(a0.hl)} di umanità` : ""}`);
 }
 function drugCure(id, i) {
   const e = state.entries.find(x => x.id === id); if (!e || !Store.canEdit()) return;
   drugSave(e, x => { const l = x.sheet.addictions || []; if (!l[i]) return false; l.splice(i, 1); }, "Dipendenza tolta");
 }
-// riquadro delle droghe nella tab Equipaggiamento: effetti attivi e dipendenze
-function drugStatusHtml(e) {
-  const s = sheetOf(e), act = s.drugs || [], add = s.addictions || [], edit = Store.canEdit(), id = esc(e.id);
-  if (!act.length && !add.length) return "";
-  const ago = at => { const m = Math.round((Date.now() - new Date(at)) / 60000); return m < 60 ? `${m} min fa` : m < 1440 ? `${Math.round(m / 60)} h fa` : new Date(at).toLocaleDateString("it-IT"); };
-  return `<div class="drug-box">
-    ${act.length ? `<div><span class="sh-k">Sotto effetto</span><ul>${act.map(a => `<li><b>${esc(a.name)}</b> <span class="hint">${a.dur ? `dura ${esc(a.dur)} · ` : ""}presa ${esc(ago(a.at))}</span>${edit ? ` <button type="button" class="btn ghost small g-act" data-action="drug-end" data-id="${id}" data-uid="${esc(a.uid)}">Effetto finito</button>` : ""}</li>`).join("")}</ul></div>` : ""}
-    ${add.length ? `<div><span class="sh-k">Dipendenze ed effetti secondari</span><ul>${add.map((a, i) => `<li class="addict"><b>${esc(a.name)}</b> <span>${esc(a.eff)}</span>${edit ? ` <button type="button" class="btn ghost small g-act" data-action="drug-cure" data-id="${id}" data-i="${i}" title="Disintossicato o curato">Curata</button>` : ""}</li>`).join("")}</ul></div>` : ""}
+// riquadro 💊 Droghe: dosi attive con i loro effetti, dipendenze e «Assumi» (take = mostra il pulsante per prenderne una)
+// compact = pannello della mappa (niente «Curata», testi corti)
+const drugDoses = e => gearItems(e).map((it, gi) => ({ it, gi })).filter(x => x.it.cat === "droghe" && num(x.it.qty || 1) > 0);
+function drugBox(e, { take = true, compact = false } = {}) {
+  const s = sheetOf(e), act = s.drugs || [], add = s.addictions || [], edit = Store.canEdit(), id = esc(e.id), F = drugFx(e);
+  const doses = take && edit ? drugDoses(e) : [];
+  if (!act.length && !add.length && !doses.length) return "";
+  const ago = at => { const m = Math.round((Date.now() - new Date(at)) / 60000); return m < 1 ? "ora" : m < 60 ? `${m} min fa` : m < 1440 ? `${Math.round(m / 60)} h fa` : new Date(at).toLocaleDateString("it-IT"); };
+  const fxOf = (list, n) => (list.find(x => norm2(x.name) === norm2(n)) || { txt: [] }).txt;
+  const on = act.map(a => { const t = fxOf(F.on, a.name);
+    return `<li><b>💊 ${esc(a.name)}</b>${t.length ? ` <span class="drug-fx">${esc(t.join(" · "))}</span>` : ""} <span class="hint">${a.dur ? `dura ${esc(a.dur)} · ` : ""}presa ${esc(ago(a.at))}${a.hlBack && num(a.hl) ? ` · −${num(a.hl)} umanità finché dura` : ""}</span>${edit ? ` <button type="button" class="btn ghost small g-act" data-action="drug-end" data-id="${id}" data-uid="${esc(a.uid)}">Effetto finito</button>` : ""}</li>`; }).join("");
+  const dep = add.map((a, i) => { const t = fxOf(F.add, a.name), D = drugCat(a), paused = D && D.afx && !D.afxAlways && F.on.some(x => norm2(x.name) === norm2(D.name));
+    return `<li class="addict"><b>⚠ ${esc(a.name)}</b> <span>${t.length ? esc(t.join(" · ")) : paused ? "malus sospeso finché sei sotto effetto" : esc(compact ? "" : a.eff || "")}</span>${edit && !compact ? ` <button type="button" class="btn ghost small g-act" data-action="drug-cure" data-id="${id}" data-i="${i}" title="Disintossicato o curato">Curata</button>` : ""}</li>`; }).join("");
+  const pick = doses.length ? `<span class="drug-take">${doses.length > 1 ? `<select class="drug-pick" aria-label="Quale droga">${doses.map(x => `<option value="${x.gi}">${esc(x.it.name)}${num(x.it.qty) > 1 ? ` (×${num(x.it.qty)})` : ""}</option>`).join("")}</select>` : ""}<button type="button" class="btn ghost small" data-action="drug-take-pick" data-id="${id}" data-i="${doses[0].gi}" title="Una dose: tiro di Resist Torture/Drugs contro la VD; gli effetti si applicano da soli ai tiri">💉 Assumi${doses.length === 1 ? ` ${esc(doses[0].it.name)}${num(doses[0].it.qty) > 1 ? ` (×${num(doses[0].it.qty)})` : ""}` : ""}</button></span>` : "";
+  return `<div class="drug-box ${compact ? "compact" : ""}">
+    <div class="drug-head"><span class="sh-k">Droghe</span>${pick}</div>
+    ${on ? `<div><span class="sh-k">Sotto effetto</span><ul>${on}</ul></div>` : ""}
+    ${dep ? `<div><span class="sh-k">Dipendenze ed effetti secondari</span><ul>${dep}</ul></div>` : ""}
   </div>`;
 }
+// nell'Equipaggiamento le dosi hanno già «Assumi» nella loro riga
+const drugStatusHtml = e => drugBox(e, { take: false });

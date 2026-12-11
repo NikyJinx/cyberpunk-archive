@@ -217,8 +217,9 @@ function cyberStats(e) {
   const trauma = e.cyber ? num(e.cyber.trauma) : 0;            // umanità persa non per il cyberware: traumi, orrori, violenza
   const max = start == null ? null : start - maxLoss + maxUp;
   // la terapia restituisce umanità, ma l'attuale non può mai superare la massima
-  const current = start == null ? null : Math.min(start - hl - trauma + therapy, max);
-  return { inst, plan, stored, bases, cost, hl, maxLoss, maxUp, therapy, trauma, planCost: plan.reduce((t, it) => t + num(it.cost), 0), start, max, current };
+  const drugHl = drugHlTemp(e);                                // umanità persa per droghe ancora in effetto (torna alla fine)
+  const current = start == null ? null : Math.min(start - hl - trauma - drugHl + therapy, max);
+  return { inst, plan, stored, bases, cost, hl, maxLoss, maxUp, therapy, trauma, drugHl, planCost: plan.reduce((t, it) => t + num(it.cost), 0), start, max, current };
 }
 
 // sagoma olografica: limbi = linee spesse semi-trasparenti + linea centrale
@@ -471,6 +472,7 @@ function cyberInner(e) {
       </div>
       <div class="cy-stat hl"><span class="l">Persa per cyberware</span><span class="n">${st.hl}</span></div>
       <div class="cy-stat mx"><span class="l">Umanità max persa</span><span class="n">${st.maxLoss}</span></div>
+      ${st.drugHl ? `<div class="cy-stat tr" title="Torna quando finisce l'effetto della droga"><span class="l">Persa per droghe (torna)</span><span class="n">${st.drugHl}</span></div>` : ""}
       ${st.trauma ? `<div class="cy-stat tr"><span class="l">Persa per traumi</span><span class="n">${st.trauma}</span></div>` : ""}
       ${st.therapy ? `<div class="cy-stat th"><span class="l">Recuperata (terapia, eventi)</span><span class="n">+${st.therapy}</span></div>` : ""}
       ${st.maxUp ? `<div class="cy-stat th" title="Concessa dal GM durante la campagna"><span class="l">Massima extra (GM)</span><span class="n">+${st.maxUp}</span></div>` : ""}

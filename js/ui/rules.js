@@ -85,7 +85,7 @@ function sheetExtra(e) {
   const s = sheetOf(e), w = woundOf(e), out = [], fx = cyberFx(e);
   if (w.pen) out.push({ l: w.label, v: w.pen });
   // modificatori «tutte le prove»: quelli della scheda e quelli del cyberware (es. DeathTrance −4)
-  out.push(...statusParts(s.status, fx ? fx.immune : []), ...modsFor(s.mods, ["all"]), ...(fx ? modsFor(fx.mods, ["all"]) : []));
+  out.push(...statusParts(s.status, fx ? fx.immune : []), ...modsFor(s.mods, ["all"]), ...(fx ? modsFor(fx.mods, ["all"]) : []), ...modsFor(drugFx(e).mods, ["all"]));
   if (sheetMod) out.push({ l: "MOD", v: sheetMod });
   return out;
 }

@@ -58,7 +58,7 @@ function pcSrc(e, i) {
   const s = sheetOf(e), R = pcWeapon(e, i), w = R && R.w; if (!w || R.base.away) return null;   // lasciata a casa: niente tiri
   const k = skillByKey(e, weaponSkillKey(w.skill)) || skillByKey(e, "skill:handgun"), af = skillByKey(e, "skill:autofire");
   return finishSrc({
-    kind: "pc", ent: e, id: e.id, i, key: `pc:${e.id}:${i}`, w, cat: sheetWeaponCat(w), mods: [...(s.mods || []), ...roleMods(e), ...cyberFx(e).mods], skillLabel: k.label,
+    kind: "pc", ent: e, id: e.id, i, key: `pc:${e.id}:${i}`, w, cat: sheetWeaponCat(w), mods: [...(s.mods || []), ...roleMods(e), ...cyberFx(e).mods, ...drugFx(e).mods], skillLabel: k.label,
     weakness: num((caOf(e) || {}).weakness),
     // munizioni High Precision: abilità dell'arma 7+ o Combat Awareness (Solo) 1+
     precOk: k.lvl >= 7 || rolesOf(e).some(r => r.id === "solo" && num(r.rank) >= 1),
@@ -89,7 +89,7 @@ function grenSrc(e) {
   const w = { name: "Lancia una granata a mano", cat: "gl", ammo: cur, drug: G.drug || "", range: G.range || "", auto: 0, noAim: true,
     note: "Athletics con le distanze del Grenade Launcher · ogni lancio toglie una granata dalle scorte" };
   const X = finishSrc({
-    kind: "pc", ent: e, id: e.id, i: GREN_I, key: `pc:${e.id}:${GREN_I}`, w, cat: "gl", mods: [...(s.mods || []), ...roleMods(e), ...cyberFx(e).mods], skillLabel: k.label,
+    kind: "pc", ent: e, id: e.id, i: GREN_I, key: `pc:${e.id}:${GREN_I}`, w, cat: "gl", mods: [...(s.mods || []), ...roleMods(e), ...cyberFx(e).mods, ...drugFx(e).mods], skillLabel: k.label,
     single: [{ l: k.stat, v: statEff(e, k.stat) }, { l: k.label, v: k.lvl }, ...(k.key ? skillBonusAll(e, k) : [])], auto: [], afLvl: 0,
     extra: () => sheetExtra(e), edit: Store.canEdit(), thrown: true,
     post: r => postRoll({ ...r, who: e.name, entryId: e.id }),
@@ -397,7 +397,7 @@ function combatHtml(e) {
   const arm = loc => spBar(loc === "head" ? "Head" : "Body", armorOf(e, loc), edit && (d => `data-action="sheet-adj" data-id="${id}" data-f="armor.${loc}" data-d="${d}"`));
   const weapons = s.weapons || [];
   const mods = (s.mods || []).filter(m => m.on !== false && num(m.value));
-  const im = modsFor([...(s.mods || []), ...roleMods(e), ...cyberFx(e).mods], ["init"]).reduce((t, m) => t + m.v, 0);
+  const im = modsFor([...(s.mods || []), ...roleMods(e), ...cyberFx(e).mods, ...drugFx(e).mods], ["init"]).reduce((t, m) => t + m.v, 0);
   const ca = caOf(e);
   return `
     <div class="cb sh" data-combat="${id}">
@@ -432,6 +432,7 @@ function combatHtml(e) {
       ${pcPen(e) ? `<div class="en-pen">Armatura pesante: ${pcPenTxt(e)} (già calcolato nei valori e nei tiri)</div>` : ""}
       <div class="sh-status"><span class="sh-k">Stati</span>${statusChips(s.status, edit ? sheetStatusAttrs(e) : null)}</div>
       ${mods.length ? `<div class="sh-mods"><span class="sh-k">Modificatori speciali</span>${mods.map(m => `<span class="st-chip" title="${esc(m.note || "")}">${esc(m.name || "Modificatore")} <b>${num(m.value) > 0 ? "+" : ""}${num(m.value)}</b> <small>${esc((CPR.MOD_TARGETS.find(t => t[0] === m.target) || [, ""])[1])}</small></span>`).join("")}</div>` : ""}
+      ${drugBox(e)}
       ${cbCyberBox(e)}
       ${arrange ? `<div class="sh-sec-head cb-arr-head"><h4>Weapons · ordina</h4><span class="cb-hbtns"><button type="button" class="btn small cyan cb-gear on" data-action="cb-arrange" data-id="${id}" title="Esci dalla modifica">✓ Fatto</button></span></div>${cbArrangeList(e)}`
         : `<div class="sh-sec-head"><h4>Weapons</h4><span class="cb-hbtns">${!grenShow(e) && edit && mkCanBuyFor(e) ? `<button type="button" class="btn ghost small" data-action="cb-ammo-shop" data-id="${id}" data-i="${GREN_I}" title="Granate da lanciare a mano (Athletics): poi compaiono qui tra le armi">🛒 Granate</button>` : ""}${weapons.filter(w => !w.away).length > 1 ? `<button type="button" class="btn ghost small" data-action="cb-fold-all" title="Riduce tutte le armi; se sono già tutte ridotte, le espande">▸▾ Riduci / espandi tutte</button>` : ""}${edit && weapons.length ? `<button type="button" class="btn ghost small cb-gear" data-action="cb-arrange" data-id="${id}" title="Modifica: trascina le armi per cambiarne l'ordine, lasciale a casa o portale con te" aria-label="Ordina le armi">⚙</button>` : ""}</span></div>
