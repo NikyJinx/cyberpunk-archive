@@ -34,11 +34,11 @@ La fuga è già raccontata qui: per il trittico 39–41 la proposta è **il ritr
 |---|---|---|---|---|---|---|---|---|
 | Carta libera | 53 | 31,4 | 9 | 3,5 | 2 | 0,8 | 0,2 | 0,1 |
 | Carta garantita | – | 68,4 | 18 | 7 | 4,4 | 1,6 | 0,4 | 0,2 |
-| Almeno una in una bustina | 89,6 | 89,8 | 38,2 | 16,4 | 10,0 | 3,9 | 1,0 | 0,5 |
+| Almeno una in una bustina normale | 89,6 | 89,8 | 38,2 | 16,4 | 10,0 | 3,9 | 1,0 | 0,5 |
 
-- In media una Braindance ogni 100 bustine e una Glitched ogni 200.
+- Contando anche il Glitched Pack: in media una Braindance ogni 80 bustine e una Glitched ogni 67.
 - La Glitched è segreta: nella tabella dei giocatori la sua percentuale risulta dentro le Uncommon.
-- Niente Glitched Pack in questo set: all'1% come nel set base renderebbe le Glitched più comuni della Braindance.
+- **Glitched Pack** (segreto): 1% delle bustine. Le prime 3 carte sono tutte da Rare in su: Rare 15%, Rare alternativa 20%, Super Rare 30%, Special Super Rare 25%, Braindance 10%. La quarta è sempre Glitched. Se la Braindance esce una seconda volta diventa una Special Super Rare.
 - Come nel set base, la stessa carta non esce due volte nella stessa bustina.
 
 ## Da fare dopo le carte
