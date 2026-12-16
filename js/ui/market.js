@@ -362,18 +362,19 @@ async function mkCommit(e0, it, paid, qty, o) {
 }
 
 // storico degli acquisti e annullamento dell'ultimo
+const mkLastUndo = e => [...mkLog(e)].reverse().find(l => l.type !== "tgc");   // le bustine TGC non si restituiscono: potrebbero essere già aperte
 function mkHistory(id) {
   const e = state.entries.find(x => x.id === id); if (!e) return;
   const log = mkLog(e), T = Object.fromEntries(MK.TYPES);
   openModal(`<div class="form">
     <div class="modal-head"><h2>// ACQUISTI · ${esc(e.name)}</h2><button type="button" class="x" data-action="close" aria-label="Chiudi">×</button></div>
-    <div class="modal-body">${log.length ? `<ul class="mk-log">${[...log].reverse().map(l => `<li><span class="d">${esc(new Date(l.at).toLocaleDateString("it-IT"))}</span><b>${esc(l.name)}${l.qty > 1 ? ` ×${l.qty}` : ""}</b><span class="hint">${esc(T[l.type] || { ammo: "Munizioni", expense: "Spese mensili", battery: "Batteria" }[l.type] || "")}</span><span class="c">${l.cost ? "−" + fmtEb(l.cost) : "gratis"}</span></li>`).join("")}</ul>`
+    <div class="modal-body">${log.length ? `<ul class="mk-log">${[...log].reverse().map(l => `<li><span class="d">${esc(new Date(l.at).toLocaleDateString("it-IT"))}</span><b>${esc(l.name)}${l.qty > 1 ? ` ×${l.qty}` : ""}</b><span class="hint">${esc(T[l.type] || { ammo: "Munizioni", expense: "Spese mensili", battery: "Batteria", tgc: "Cyberpunk TGC" }[l.type] || "")}</span><span class="c">${l.cost ? "−" + fmtEb(l.cost) : "gratis"}</span></li>`).join("")}</ul>`
       : `<p class="hint">Nessun acquisto dal Night Market.</p>`}</div>
-    <div class="modal-foot">${log.length && Store.canEdit() ? `<button type="button" class="btn ghost small left danger" data-action="mk-undo" data-id="${esc(e.id)}">Annulla l'ultimo (${esc(log[log.length - 1].name)})</button>` : ""}<button type="button" class="btn" data-action="close">Chiudi</button></div>
+    <div class="modal-foot">${mkLastUndo(e) && Store.canEdit() ? `<button type="button" class="btn ghost small left danger" data-action="mk-undo" data-id="${esc(e.id)}">Annulla l'ultimo (${esc(mkLastUndo(e).name)})</button>` : ""}<button type="button" class="btn" data-action="close">Chiudi</button></div>
   </div>`, true);
 }
 async function mkUndo(id) {
-  const e0 = state.entries.find(x => x.id === id), last = mkLog(e0).slice(-1)[0]; if (!e0 || !last || !Store.canEdit()) return;
+  const e0 = state.entries.find(x => x.id === id), last = mkLastUndo(e0); if (!e0 || !last || !Store.canEdit()) return;
   if (!(await askConfirm(`Annullare l'acquisto di «${last.name}»? Torna${last.cost ? `no ${fmtEb(last.cost)}` : " tutto com'era"} e l'oggetto sparisce dalla scheda.`, "Annulla l'acquisto"))) return;
   const e = JSON.parse(JSON.stringify(e0)), s = e.sheet = e.sheet || {}, gear = e.gear, u = last.undo || {};
   const dropGear = (cat, n) => { const g = (gear.items || []).find(x => norm2(x.name) === norm2(last.name) && (x.cat || "altro") === cat); if (!g) return; g.qty = (num(g.qty) || 1) - n; if (g.qty <= 0) gear.items = gear.items.filter(x => x !== g); };
@@ -397,7 +398,7 @@ async function mkUndo(id) {
   if (u.k === "cyber") { const l = ((e.cyber || {}).slots || {})[u.slot] || [], i = lastIdx(l, x => x.ref === last.id.replace(/^cw:/, "") || norm2(x.name) === norm2(last.name)); if (i >= 0) l.splice(i, 1);
     if (u.weapon) { const W = (e.sheet || {}).weapons || [], j = lastIdx(W, w => norm(w.name) === norm(u.weapon)); if (j >= 0) W.splice(j, 1); } }
   if (last.cost) gear.money = num(gear.money) + last.cost;
-  gear.log = gear.log.slice(0, -1);
+  gear.log.splice(mkLog(e0).indexOf(last), 1);
   try {
     const saved = await Store.save("entries", e);
     upsert(state.entries, saved); liveSend("entries", saved);

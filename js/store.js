@@ -289,6 +289,50 @@ window.Store = (() => {
     return n;
   }
 
+  // ---------- Cyberpunk TGC (bustine e collezioni, supabase/tgc.sql) ----------
+  // Nel cloud le collezioni si leggono filtrate dal database e cambiano solo con le sue funzioni (tgc_open, tgc_buy, tgc_grant, tgc_give).
+  // In locale le stesse regole girano qui: extra è la funzione che estrae le carte (tgc_open) o il prezzo (tgc_buy).
+  const tgcUser = () => cloud ? (session && session.user ? String(session.user.email || "").toLowerCase() : "") : (gm ? "gm@locale" : "giocatore@locale");
+  async function tgcRows() {
+    if (cloud) {
+      if (!session) return [];
+      const { data, error } = await sb.from("tgc_players").select("email,packs,opened,cards,last");
+      if (error) throw error;
+      return data;
+    }
+    const all = await tx("records", "readonly", s => s.getAll());
+    return all.filter(r => r._col === "tgc" && (gm || r.email === tgcUser())).map(({ _key, _col, ...r }) => r);
+  }
+  async function tgcCall(fn, args = {}, extra) {
+    if (cloud) {
+      const { data, error } = await sb.rpc(fn, args);
+      if (error) throw error;
+      return data;
+    }
+    const email = fn === "tgc_open" || fn === "tgc_buy" ? tgcUser() : args.p_email, key = "tgc:" + email;
+    const p = (await tx("records", "readonly", s => s.get(key))) || { _key: key, _col: "tgc", email, packs: 0, opened: 0, cards: {}, last: [] };
+    let out = null;
+    if (fn === "tgc_open") {
+      if (p.packs < 1) throw new Error("Non hai bustine da aprire");
+      const { cards, god } = extra(), fresh = cards.filter(c => !p.cards[c]);
+      cards.forEach(c => { p.cards[c] = (p.cards[c] || 0) + 1; });
+      p.packs--; p.opened++; p.last = [{ at: new Date().toISOString(), cards, fresh, ...(god ? { god } : {}) }, ...p.last].slice(0, 10);
+      out = { cards, fresh, god, packs: p.packs };
+    } else if (fn === "tgc_buy") {
+      const e = await get("entries", args.p_entry), money = Number(e && e.gear && e.gear.money) || 0;
+      if (!e || e.kind !== "pg") throw new Error("Personaggio non trovato");
+      if (money < extra) throw new Error("Non ci sono abbastanza eddies");
+      e.gear.money = money - extra;
+      e.gear.log = [...(e.gear.log || []), { at: new Date().toISOString(), id: "tgc", name: args.p_packs === 1 ? "Bustina TGC" : "Box di bustine TGC", type: "tgc", cost: extra, qty: args.p_packs }];
+      await save("entries", e);
+      p.packs += args.p_packs;
+    } else if (!gm) throw new Error("Solo un GM può farlo");
+    else if (fn === "tgc_grant") p.packs = Math.max(0, p.packs + args.p_packs);
+    else { const n = Math.max(0, (p.cards[args.p_card] || 0) + args.p_delta); if (n) p.cards[args.p_card] = n; else delete p.cards[args.p_card]; }
+    await tx("records", "readwrite", s => s.put(p));
+    return out;
+  }
+
   // ---------- auth ----------
   async function signIn(email, password) {
     const { error } = await sb.auth.signInWithPassword({ email, password });
@@ -298,7 +342,7 @@ window.Store = (() => {
 
   return {
     init, list, save, remove, uploadFile, deleteFiles, resolve, exportAll, importAll,
-    signIn, signOut, live, send, get, listGms, addGm, removeGm,
+    signIn, signOut, live, send, get, listGms, addGm, removeGm, tgcUser, tgcRows, tgcCall,
     get liveOk() { return liveOk; },
     get isGm() { return gm; },
     get gmReady() { return !cloud || gmSchema; },

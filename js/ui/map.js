@@ -809,6 +809,7 @@ const unknownEntries = () => state.tokens.some(t => t.entryId && !state.entries.
 function onLive(msg) {
   if (!msg || typeof msg !== "object") return;
   if (msg.t === "ping") { const m = curMap(); if (onTable() && m && m.id === msg.map) pingAt({ x: num(msg.x), y: num(msg.y) }, num(msg.r), false, String(msg.who || "").slice(0, 40), msg.c); return; }
+  if (msg.t === "tgc") { tgcLive(); return; }   // bustine o carte cambiate: ognuno rilegge le sue
   if (msg.t === "ruler") { rulerLive(msg); return; }
   if (msg.t === "boomaim") { boomAimLive(msg); return; }
   if (msg.t === "boom") {

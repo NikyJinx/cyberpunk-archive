@@ -211,6 +211,7 @@ async function loadAll() {
   } catch (e) { console.warn("tavolo", e); }
   try { state.gmnotes = isGm() ? await Store.list("gmnotes") : []; } catch (e) { state.gmnotes = []; console.warn("gm", e); }
   try { state.mapgm = isGm() ? await Store.list("mapgm") : []; } catch (e) { state.mapgm = []; console.warn("mapgm", e); }
+  await tgcLoad();
   // NET: le architetture sono del GM, le copie pubbliche (solo i piani rivelati) le vedono tutti
   try { state.netview = await Store.list("netview"); state.netarch = isGm() ? await Store.list("netarch") : []; } catch (e) { state.netview = state.netview || []; state.netarch = []; console.warn("net", e); }
 }
@@ -238,7 +239,7 @@ function renderChrome() {
 const MENU_INFO = {
   home: ["⌂", "Pagina iniziale"], database: ["▤", "PG, NPC, fazioni, luoghi"], diario: ["✎", "Cronaca e quest"],
   calendario: ["▦", "Eventi e meteo"], appunti: ["✉", "Note della campagna"], tracce: ["♫", "Colonna sonora"],
-  party: ["◈", "Schede dei PG"], mappa: ["⬡", "Mappa, token e iniziativa"], net: ["⌬", "Architetture di Rete"], glossario: ["❖", "Negozio: armi, cyberware, regole"], hq: ["⌂", "Base della crew, migliorie, HQ IP"], gm: ["🔒", "Solo per i GM"],
+  party: ["◈", "Schede dei PG"], mappa: ["⬡", "Mappa, token e iniziativa"], net: ["⌬", "Architetture di Rete"], glossario: ["❖", "Negozio: armi, cyberware, regole"], hq: ["⌂", "Base della crew, migliorie, HQ IP"], tgc: ["❐", "Cyberpunk TGC: carte da collezione"], gm: ["🔒", "Solo per i GM"],
 };
 function renderSideMenu() {
   const box = $("#side-nav"); if (!box) return;
@@ -311,6 +312,7 @@ function route() {
   else if (page === "net") app.innerHTML = viewNet();
   else if (page === "glossario") app.innerHTML = viewGlossary();
   else if (page === "hq") app.innerHTML = viewHq();
+  else if (page === "tgc") { app.innerHTML = viewTgc(arg); viewKey = location.hash; }
   else if (page === "gm") {
     if (!isGm()) { location.replace("#/home"); return; }
     app.innerHTML = viewGm();
