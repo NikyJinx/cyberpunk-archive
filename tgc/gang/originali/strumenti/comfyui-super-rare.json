@@ -1,0 +1,252 @@
+{
+ "1": {
+  "inputs": {
+   "unet_name": "qwen_image_edit_2511_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  },
+  "class_type": "UNETLoader",
+  "_meta": {
+   "title": "Modello Qwen-Image-Edit 2511"
+  }
+ },
+ "2": {
+  "inputs": {
+   "clip_name": "SCEGLI_IL_TUO_TEXT_ENCODER_QWEN.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  },
+  "class_type": "CLIPLoader",
+  "_meta": {
+   "title": "Text encoder (Qwen 2.5 VL)"
+  }
+ },
+ "3": {
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  },
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "VAE"
+  }
+ },
+ "4": {
+  "inputs": {
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors",
+   "strength_model": 1.0,
+   "model": [
+    "7",
+    0
+   ]
+  },
+  "class_type": "LoraLoaderModelOnly",
+  "_meta": {
+   "title": "Lightning 4 step (veloce)"
+  }
+ },
+ "6": {
+  "inputs": {
+   "shift": 3.1,
+   "model": [
+    "1",
+    0
+   ]
+  },
+  "class_type": "ModelSamplingAuraFlow",
+  "_meta": {
+   "title": "Shift"
+  }
+ },
+ "7": {
+  "inputs": {
+   "strength": 1.0,
+   "pre_cfg": false,
+   "model": [
+    "6",
+    0
+   ]
+  },
+  "class_type": "CFGNorm",
+  "_meta": {
+   "title": "CFGNorm"
+  }
+ },
+ "10": {
+  "inputs": {
+   "image": "stile-mouse.webp"
+  },
+  "class_type": "LoadImage",
+  "_meta": {
+   "title": "Picture 1 (formato dell'immagine finale)"
+  }
+ },
+ "13": {
+  "inputs": {
+   "image": [
+    "10",
+    0
+   ]
+  },
+  "class_type": "FluxKontextImageScale",
+  "_meta": {
+   "title": "Scala Picture 1"
+  }
+ },
+ "14": {
+  "inputs": {
+   "prompt": "Create a new illustration. Use Picture 1 ONLY for the drawing technique: scratchboard, black wax scratched with a needle, dense fine hatching lines everywhere, iridescent colors only inside the scratches, black dominating, thick white glowing outline around the main figures. Do not copy the girl, the coat, the hand or the skulls of Picture 1.\nUse Picture 2 ONLY for the character: the same blue cat-eared helmet with orange tiger stripes and fangs, the same striped jacket, the same katana. New pose, new scene.\nScene: she slides down a giant ink wave, body twisted low, the katana swung toward the viewer, tiger stripes flying off her helmet in fragments. Behind her a gigantic tiger made only of scratched lines, not smooth fur, rises from the waves with open jaws, one huge paw in front of her.\nThe background is completely filled, like Picture 1: scratched waves, cherry branches, katanas growing like bamboo, demon masks hidden among the leaves, many small cyan eyes in the dark. No flat black areas.\nColors: black, orange, magenta, cyan, gold. Every surface, including the tiger, the jacket and the water, is covered with visible scratch lines. No text.",
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "13",
+    0
+   ],
+   "image2": [
+    "12",
+    0
+   ]
+  },
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "_meta": {
+   "title": "ISTRUZIONE (scrivi cosa vuoi, come a ChatGPT)"
+  }
+ },
+ "15": {
+  "inputs": {
+   "prompt": "",
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "13",
+    0
+   ],
+   "image2": [
+    "12",
+    0
+   ]
+  },
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "_meta": {
+   "title": "Negativo (lascia vuoto)"
+  }
+ },
+ "16": {
+  "inputs": {
+   "reference_latents_method": "index_timestep_zero",
+   "conditioning": [
+    "14",
+    0
+   ]
+  },
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "_meta": {
+   "title": "Riferimenti multipli"
+  }
+ },
+ "17": {
+  "inputs": {
+   "reference_latents_method": "index_timestep_zero",
+   "conditioning": [
+    "15",
+    0
+   ]
+  },
+  "class_type": "FluxKontextMultiReferenceLatentMethod",
+  "_meta": {
+   "title": "Riferimenti multipli"
+  }
+ },
+ "19": {
+  "inputs": {
+   "seed": 20770042,
+   "steps": 8,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0,
+   "model": [
+    "4",
+    0
+   ],
+   "positive": [
+    "16",
+    0
+   ],
+   "negative": [
+    "17",
+    0
+   ],
+   "latent_image": [
+    "22",
+    0
+   ]
+  },
+  "class_type": "KSampler",
+  "_meta": {
+   "title": "Generazione (Lightning: 4 step, cfg 1)"
+  }
+ },
+ "20": {
+  "inputs": {
+   "samples": [
+    "19",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  },
+  "class_type": "VAEDecode",
+  "_meta": {
+   "title": "Decodifica"
+  }
+ },
+ "21": {
+  "inputs": {
+   "filename_prefix": "gang_sr_pantera",
+   "images": [
+    "20",
+    0
+   ]
+  },
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Salva (output/qwen_edit)"
+  }
+ },
+ "11": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "pantera-tyger.webp"
+  }
+ },
+ "12": {
+  "class_type": "FluxKontextImageScale",
+  "inputs": {
+   "image": [
+    "11",
+    0
+   ]
+  }
+ },
+ "22": {
+  "class_type": "EmptySD3LatentImage",
+  "inputs": {
+   "width": 1104,
+   "height": 1472,
+   "batch_size": 1
+  }
+ }
+}

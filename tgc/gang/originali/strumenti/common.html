@@ -1,0 +1,19 @@
+<!DOCTYPE html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Knewave&family=Rye&family=Rubik+Dirt&family=UnifrakturCook:wght@700&family=Pirata+One&family=Bungee&family=Limelight&family=Orbitron:wght@700;900&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0}body{background:none;overflow:hidden}
+.c{position:relative;width:800px;height:1120px;border-radius:38px;overflow:hidden;background:linear-gradient(135deg,#8d8f9d,#555866 16%,#a3a5b3 31%,#4a4c59 47%,#8f91a0 63%,#4d4f5d 80%,#83859a)}
+.c::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(102deg,#0000 0 37px,#0003 38px 39px,#0000 40px 61px,#fff2 62px 63px),radial-gradient(ellipse at 0 22%,var(--a) 0,#0000 90px),radial-gradient(ellipse at 100% 61%,var(--a) 0,#0000 130px),radial-gradient(ellipse at 70% 0,var(--a) 0,#0000 70px)}
+.art{position:absolute;left:24px;top:24px;width:752px;height:912px;border-radius:18px 18px 0 0;background-repeat:no-repeat;overflow:hidden}
+.art::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 4px #120a1c,inset 0 0 46px #0005}
+.p{position:absolute;left:24px;top:936px;width:752px;height:160px;border-radius:0 0 18px 18px;background:#120a1c;border-top:8px solid var(--a)}
+.n{position:absolute;left:36px;top:20px;white-space:nowrap;line-height:64px;height:64px;color:var(--t);font-size:56px;transform-origin:0 50%}
+.g,.r{position:absolute;bottom:18px;font:700 33px/36px Rajdhani;color:#c3c8dc}.g{left:38px;color:var(--a2,var(--a))}.r{right:36px}
+.h{position:absolute;right:22px;top:6px;width:82px;height:92px}.h text{font-family:Orbitron;font-weight:900;text-anchor:middle;fill:#fff}
+</style><div class="c" id="c"></div><script>
+const C=[["Ottica strappata","Maelstrom","c1",31,31,"#e0201c","#f2eef6","Metal Mania",1.12],["Casco da moto","Tyger Claws","c1",766,31,"#f01f86","#fff","Knewave",1],["Naso rosso","Bozos","c1",31,1016,"#dfe32a","#fff3d8","Rye",1],["Sega da macello","Scavvers","c1",766,1016,"#2fc4bb","#ffb21a","Rubik Dirt",1],
+["Tenaglie sacre","Inquisitors","c2",0,0,"#d9a73a","#f6ecd2","Pirata One",1.25],["Canini finti","Vampyres","c2",767,0,"#4fe02a","#f6f6f0","UnifrakturCook",1.2],["Bicchiere fluo","Piranhas","c2",0,1017,"#ff3f8f","#5ff0e6","Bungee",.9],["Ciak rotto","Prime Time Players","c2",767,1017,"#e2452f","#f3e3bd","Limelight",1.08]];
+const i=+new URLSearchParams(location.search).get("i"),[n,g,f,x,y,a,t,ft,k]=C[i],e=document.getElementById("c");
+const pw=f==="c1"?703:733,ph=f==="c1"?953:983,m=4,s=752/(pw-2*m),dy=(ph-912/s)*(i===4?.78:.5);
+e.style.cssText=`--a:${a};--t:${t}`;
+e.innerHTML=`<div class="art" style="background-image:url(src/${f}.jpg);background-size:${1500*s}px ${2000*s}px;background-position:${-(x+m)*s}px ${-(y+dy)*s}px"></div><div class="p"><div class="n" style="font-family:'${ft}';font-size:${56*k}px;${i===5?"font-weight:700":""}">${n}</div><div class="g">${g}</div><div class="r">Common</div><svg class="h" viewBox="0 0 82 92"><path d="M41 3 78 24V68L41 89 4 68V24Z" fill="#120a1c" stroke="#8f93a8" stroke-width="5"/><text x="41" y="51" font-size="29">0${i+1}</text><text x="41" y="71" font-size="16" style="fill:#8f93a8">/42</text></svg></div>`;
+document.fonts.ready.then(()=>{const b=e.querySelector(".n");const w=b.offsetWidth;if(w>590)b.style.transform=`scale(${590/w})`});
+</script>

@@ -1,0 +1,52 @@
+<!DOCTYPE html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Knewave&family=Rye&family=Rubik+Dirt&family=UnifrakturCook:wght@700&family=Pirata+One&family=Bungee&family=Limelight&family=Orbitron:wght@700;900&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0}body{background:none;overflow:hidden}
+.c{position:relative;width:800px;height:1120px;border-radius:38px;overflow:hidden;background:linear-gradient(135deg,#e7b48a,#8a5132 14%,#ffd9b4 27%,#7c4526 44%,#e9b489 60%,#8d5433 78%,#f2c49c)}
+.f{position:absolute;inset:9px;border-radius:30px;background:var(--p)}.f.due{clip-path:polygon(100% 0,100% 100%,0 100%)}
+.art{position:absolute;left:24px;top:24px;width:752px;height:1072px;border-radius:18px;overflow:hidden;background:#0d0714;box-shadow:0 0 0 4px #0d0714}
+.art i{position:absolute;left:0;top:0;width:752px;background-repeat:no-repeat}
+.art::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 50px #0007}
+.p{position:absolute;left:24px;top:918px;width:752px;height:178px;border-radius:0 0 18px 18px;background:linear-gradient(100deg,#0d0714 55%,color-mix(in srgb,var(--a) 42%,#0d0714));clip-path:polygon(0 12px,7% 4px,13% 13px,22% 6px,31% 15px,39% 5px,48% 12px,57% 3px,66% 14px,74% 6px,83% 13px,91% 4px,100% 11px,100% 100%,0 100%)}
+.l{position:absolute;left:24px;top:908px;width:752px;height:30px;background:linear-gradient(90deg,var(--a),var(--b));clip-path:polygon(0 12px,7% 4px,13% 13px,22% 6px,31% 15px,39% 5px,48% 12px,57% 3px,66% 14px,74% 6px,83% 13px,91% 4px,100% 11px,100% 100%,0 100%)}
+.n{position:absolute;left:36px;top:36px;white-space:nowrap;line-height:64px;height:64px;color:var(--t);font-size:58px;transform-origin:0 50%}
+.g,.r{position:absolute;bottom:20px;font:700 32px/36px Rajdhani;color:#ffd9b4}.g{left:38px;color:color-mix(in srgb,var(--a) 70%,#fff)}.r{right:36px}.g b{color:color-mix(in srgb,var(--b) 70%,#fff)}.g s{text-decoration:none;color:#9b93ad}
+.h{position:absolute;right:22px;top:24px;width:82px;height:92px}.h text{font-family:Orbitron;font-weight:900;text-anchor:middle;fill:#fff}
+.m{position:absolute;width:118px;height:118px;border-radius:50%;background-repeat:no-repeat;border:6px solid #0d0714;box-shadow:0 0 0 5px var(--q),0 8px 22px #000b}
+.k{position:absolute;inset:0;background:#000}.k .art{box-shadow:none;border-radius:0;background:#000}.k .art::after{display:none}
+</style><div class="c" id="c"></div><script>
+const P={mae:"radial-gradient(circle,#f1ecf4 0 2.5px,#17141a 3px 5px,#0000 5.5px) 0 0/58px 58px,linear-gradient(100deg,#0000 20%,#8d1a10 24%,#0000 31% 66%,#a3200f 70%,#0000 76%),linear-gradient(160deg,#a9a2ac,#56515a 22%,#8d8790 40%,#3b373f 60%,#7c7680 80%,#37333b)",
+tyg:"repeating-linear-gradient(68deg,#141013 0 15px,#ff5a24 17px 33px,#141013 35px 43px,#ff5a24 45px 51px)",boz:"repeating-conic-gradient(from 45deg,#e3261b 0 5deg,#f4dfbd 5deg 10deg)",
+sca:"repeating-linear-gradient(-45deg,#f0b400 0 30px,#14110c 30px 60px)",inq:"linear-gradient(45deg,#0000 46%,#0d0714 46% 54%,#0000 54%) 0 0/47px 47px,linear-gradient(-45deg,#0000 46%,#0d0714 46% 54%,#0000 54%) 0 0/47px 47px,conic-gradient(#d9a73a 25%,#1f55b0 0 50%,#f3e7c6 0 75%,#1f55b0 0) 0 0/94px 94px",
+vam:"conic-gradient(from 150deg at 50% 10%,#f2f2ee 60deg,#060606 0) 0 0/31px 40px",pir:"repeating-linear-gradient(115deg,#ff2f9a 0 9px,#1a0b33 9px 24px,#22e3ee 24px 33px,#1a0b33 33px 48px)",
+ptp:"linear-gradient(90deg,#ece6d2 14.3%,#e8d22e 0 28.6%,#35c6cf 0 42.9%,#3cb54a 0 57.2%,#d24bb0 0 71.5%,#e2352c 0 85.8%,#2b45b0 0) 0 0/190px 100%"};
+// gang: pannello [foglio,x,y,w,h], colore, carattere, scala, medaglione [cx,cy,r]
+const G={mae:["Maelstrom","#ff2a1e","Metal Mania",1.12,[386,525,370]],tyg:["Tyger Claws","#ff1f86","Knewave",1,[1120,535,300]],boz:["Bozos","#ffe100","Rye",1,[385,1440,285]],sca:["Scavvers","#ff7a1a","Rubik Dirt",1,[1112,1400,230]],
+inq:["Inquisitors","#e3b040","Pirata One",1.25,[387,515,290]],vam:["Vampyres","#4fe02a","UnifrakturCook",1.2,[1120,510,290]],pir:["Piranhas","#ff3f9f","Bungee",.9,[385,1400,320]],ptp:["Prime Time Players","#ff5a3c","Limelight",1.08,[1080,1490,290]]};
+const FO={mae:"u14",tyg:"u14",boz:"u14",sca:"u14",inq:"u15",vam:"u15",pir:"u15",ptp:"u15"};
+const C=[["Teschio cromato",["mae"],"u14",41,41,687,937,-34,[[285,628,60],[503,628,60],[284,538,34,44],[489,538,34,44],[386,478,44,90]]],
+["Fauci di tigre",["tyg"],"u14",770,41,687,937,-10,[[1118,540,300,300]]],
+["Faccia da circo",["boz"],"u14",41,1020,687,937,-40,[[387,1492,62],[105,1418,36],[628,1512,34],[95,1200,70,90],[155,1110,70,75],[630,1110,70,75],[700,1190,55,80],[100,1745,70,80],[165,1810,70,80],[620,1830,70,85],[695,1730,55,70]]],
+["Ganci e maschera",["sca"],"u14",770,1020,687,937,-26,[[1040,1377,74],[1185,1377,72]]],
+["Vetrata infranta",["inq"],"u15",41,41,687,937,-20,[[387,480,290,370]]],
+["Maschera e rosa",["vam"],"u15",770,41,687,937,0,[[1275,500,125],[1290,690,70,80],[1130,690,100,70]]],
+["Insegna sul tetto",["pir"],"u15",41,1020,687,937,-40,[[370,1400,340,270],[270,1800,130,60],[490,1780,100,60],[640,1830,90,70],[110,1180,100,120],[660,1180,90,120]]],
+["Segnale di prova",["ptp"],"u15",770,1020,687,937,-40,[[1075,1490,230,190],[870,1165,60],[1365,1165,60],[1085,1795,100,75]]],
+["Vicolo dei cavi",["mae","tyg"],"u16",0,0,975,1333,-40,[[200,270,160,170],[490,660,210,230],[912,700,62],[805,795,56],[705,865,48],[662,915,38],[616,945,36],[850,1050,50]]],
+["Lungomare abbandonato",["boz","pir"],"u16",1025,0,975,1333,-20,[[1437,465,62],[1100,520,90,100],[1840,480,200,320],[1530,700,200,140],[1800,920,240,220],[1232,90,30],[1188,162,30],[1540,184,34]]],
+["Cimitero delle insegne",["inq","vam"],"u17",29,40,950,1258,-20,[[505,300,160,200],[500,640,240,130],[830,680,130,150],[150,250,90,80],[330,190,90,80],[880,1090,90,130],[640,980,140,170],[175,790,90,130],[150,560,130,70]]],
+["Teatro di posa saccheggiato",["ptp","sca"],"u17",1021,40,950,1258,-20,[[1365,300,170,115],[1145,195,60],[1270,208,36],[1690,225,56],[1565,110,36],[1820,370,52],[1550,660,190,160],[1860,680,140,180],[1360,980,32],[1745,970,36],[1625,995,24]]]];
+const q=new URLSearchParams(location.search),i=+q.get("i"),[n,g,f,x,y,w,h,dy,L]=C[i],A=G[g[0]],B=G[g[1]||g[0]],e=document.getElementById("c"),m=5,s=752/(w-2*m),SH=f==="u16"||f==="u17"?[2000,1333]:[1500,2000];
+const alt=Math.min(1072,(h-m)*s+dy);
+const art=(x2="")=>`<i style="height:${alt}px;background-image:url(src/${f}.jpg);background-size:${SH[0]*s}px ${SH[1]*s}px;background-position:${-(x+m)*s}px ${-(y+m)*s+dy}px;${x2}"></i>`;
+e.style.cssText=`--a:${A[1]};--b:${B[1]};--t:#fff`;
+if(q.get("l")){   // solo luci, su nero: il sito le somma in «screen» sopra la carta
+ e.style.borderRadius=0;const M=L.map(([a,b,r,r2])=>`radial-gradient(${r*s}px ${(r2||r)*s}px at ${(a-x-m)*s}px ${(b-y-m)*s+dy}px,#000 62%,#0000 100%)`).join(",");
+ const K=`-webkit-mask:${M};mask:${M};`;
+ e.innerHTML=`<div class="k"><div class="art" style="isolation:isolate">${art(K+"filter:contrast(1.7) saturate(1.5) brightness(.62)")}${art(K+"filter:contrast(1.7) saturate(1.7) brightness(.8) blur(16px);mix-blend-mode:screen")}<b style="position:absolute;left:0;right:0;top:884px;bottom:0;background:linear-gradient(#0000,#000 12px)"></b></div></div>`;
+}else{
+ const med=(k,c)=>{const[a,b,r]=G[k][4],z=53/r;return`<div class="m" style="--q:${G[k][1]};${c};background-color:#0d0714;background-image:url(src/${FO[k]}.jpg);background-size:${1500*z}px ${2000*z}px;background-position:${-(a-r)*z}px ${-(b-r)*z}px"></div>`};
+ e.innerHTML=`<div class="f" style="--p:${P[g[0]]}"></div>${g[1]?`<div class="f due" style="--p:${P[g[1]]}"></div>`:""}<div class="art">${art()}</div><div class="l"></div>
+ <div class="p"><div class="n" style="font-family:'${g[1]?"Orbitron":A[2]}';${g[1]?"font-weight:900;font-size:46px":`font-size:${58*A[3]}px;${g[0]==="vam"?"font-weight:700":""}`}">${n}</div><div class="g">${g[1]?`${A[0]} <s>contro</s> <b>${B[0]}</b>`:`Stemma · ${A[0]}`}</div><div class="r">Uncommon</div><svg class="h" viewBox="0 0 82 92"><path d="M41 3 78 24V68L41 89 4 68V24Z" fill="#0d0714" stroke="${A[1]}" stroke-width="5"/><text x="41" y="51" font-size="29">${String(i+9).padStart(2,0)}</text><text x="41" y="71" font-size="16" style="fill:${A[1]}">/42</text></svg></div>
+ ${g[1]?med(g[0],"left:38px;top:38px")+med(g[1],"right:36px;top:784px"):""}`;
+ document.fonts.ready.then(()=>{const b=e.querySelector(".n"),w=b.offsetWidth;if(w>590)b.style.transform=`scale(${590/w})`});
+}
+</script>
