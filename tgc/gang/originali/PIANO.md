@@ -10,19 +10,21 @@ Set di espansione da 42 carte. Qui ci sono le immagini di partenza, le bozze e g
 | 17–20 | Uncommon: territori contesi | fatte | `uncommon/` |
 | 21–28 | Rare: la firma di ogni gang | fatte | `index.html?carta=0…7`, `rare/`, `mini-1…8` |
 | 29–33 | Rare alternativa: Puma Girls infiltrate | fatte | `index.html?carta=8…12`, `mini-9…13` |
-| 34–38 | Super Rare: «Copertura saltata» | Mouse: immagine pronta, da montare. Mancano Pantera, Doc Mittens, Tigress, Lynx | `originali/super-rare/` |
-| 39–41 | Special Super Rare: la fuga, trittico che si unisce in una scena | solo l'idea, da confermare | |
+| 34–38 | Super Rare: «La via di fuga» | fatte | `index.html?carta=13…17`, `super-rare/`, `mini-14…18` |
+| 39–41 | Special Super Rare: il ritrovo, trittico che si unisce in una scena | solo l'idea, da confermare | |
 | 42 | Braindance: dopo la guerra, scena quieta | solo l'idea, da confermare | |
 
 Gang: Maelstrom, Tyger Claws, Bozos, Scavvers, Inquisitors, Philharmonic Vampyres, Piranhas, Prime Time Players.
 
-## Super Rare, «Copertura saltata»
-Il seguito delle Rare alternative: la gang scopre la spia.
-- **Mouse** (Maelstrom): incisione arcobaleno. Da aggiungere: riflesso arcobaleno sui graffi quando la carta si inclina.
-- **Pantera** (Tyger Claws): vortice liquido, la tigre d'inchiostro diventa il vortice.
-- **Doc Mittens** (Bozos): esce dalla bocca gigante del clown. Stile da scegliere.
-- **Tigress** (Scavvers): il cartellino del prezzo ce l'ha addosso lei. Stile da scegliere.
-- **Lynx** (Vampyres): sul palco, lancia la granata. Stile da scegliere.
+## Super Rare, «La via di fuga»
+La copertura è saltata e ognuna scappa da sola. Ogni carta ha una tecnica diversa, originali in `super-rare/`.
+- **Mouse**, Presa al volo: incisione arcobaleno.
+- **Pantera**, Nell'occhio della tigre: vortice liquido.
+- **Doc Mittens**, In apnea: acquerello.
+- **Tigress**, Fuori catalogo: olio a spatola.
+- **Lynx**, Prima luce: luce cinematografica.
+
+La fuga è già raccontata qui: per il trittico 39–41 la proposta è **il ritrovo** delle cinque all'alba. Per la Braindance serve uno stile diverso da quello di Lynx.
 
 ## Bustina
 - 4 carte: 3 libere, la quarta almeno Uncommon. Prezzo 50 eb, box da 10 a 450 eb.
