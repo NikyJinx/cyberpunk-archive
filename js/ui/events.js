@@ -5,6 +5,7 @@
 
 // ---------- eventi pagina ----------
 function bindPage(page) {
+  if (page === "tgc") bindTgc();
   if (page === "database") {
     const f = state.filter;
     $("#q").addEventListener("input", ev => { f.q = ev.target.value; refreshResults(); });
@@ -428,7 +429,12 @@ document.addEventListener("click", async ev => {
     case "dice-toggle": if (drawer && !drawer.hidden) closeDrawer(); else openDrawer(); break;
     case "dice-open": openDrawer(); break;
     case "dice-close": closeDrawer(); break;
-    case "tgc-open": tgcOpen(+el.dataset.i); break;
+    case "tgc-open": tgcOpen(+el.dataset.i, el); break;
+    case "tgc-pack": tgcPackOpen(el); break;
+    case "tgc-buy": tgcBuy(+el.dataset.n); break;
+    case "tgc-filter": tgcUi[el.dataset.k] = el.dataset.v; route(); break;
+    case "tgc-grant": tgcGrant(el); break;
+    case "tgc-give": tgcGive(el); break;
     case "tgc-jump": { const t = document.getElementById(el.dataset.id); if (t) t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); break; }
     case "menu-toggle": if ($("#side-menu").hidden) openMenu(); else closeMenu(); break;
     case "menu-close": closeMenu(); break;

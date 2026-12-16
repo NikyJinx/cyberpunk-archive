@@ -211,6 +211,7 @@ async function loadAll() {
   } catch (e) { console.warn("tavolo", e); }
   try { state.gmnotes = isGm() ? await Store.list("gmnotes") : []; } catch (e) { state.gmnotes = []; console.warn("gm", e); }
   try { state.mapgm = isGm() ? await Store.list("mapgm") : []; } catch (e) { state.mapgm = []; console.warn("mapgm", e); }
+  await tgcLoad();
   // NET: le architetture sono del GM, le copie pubbliche (solo i piani rivelati) le vedono tutti
   try { state.netview = await Store.list("netview"); state.netarch = isGm() ? await Store.list("netarch") : []; } catch (e) { state.netview = state.netview || []; state.netarch = []; console.warn("net", e); }
 }
@@ -311,7 +312,7 @@ function route() {
   else if (page === "net") app.innerHTML = viewNet();
   else if (page === "glossario") app.innerHTML = viewGlossary();
   else if (page === "hq") app.innerHTML = viewHq();
-  else if (page === "tgc") app.innerHTML = viewTgc();
+  else if (page === "tgc") { app.innerHTML = viewTgc(arg); viewKey = location.hash; }
   else if (page === "gm") {
     if (!isGm()) { location.replace("#/home"); return; }
     app.innerHTML = viewGm();
