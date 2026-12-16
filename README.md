@@ -190,6 +190,13 @@ Le Architetture di Rete che il GM sta mostrando: compaiono piano per piano mentr
 ### 👥 Party — `// CREW_MANIFEST`
 Le schede di tutti i PG (e degli NPC con la fazione «Party») affiancate: HP con i pulsanti per danni e cure, armatura con l'ablazione, Luck, umanità, iniziativa, Death Save, le abilità più alte e le armi da tirare con un clic, e «Tira come» per far partire il Dice log a nome di quel PG. Ognuno può usare qualsiasi scheda.
 
+### 🃏 Cyberpunk TGC — `// TRADING_CARD_FEED`
+Le carte da collezione della campagna. Per ora si vedono tutte, senza bustine né collezione personale.
+- **Set base**: le Puma Girls (Mouse, Pantera, Doc Mittens, Tigress, Lynx), sei carte ciascuna: Rare, due Rare alternative, Super Rare (SR), Special Super Rare (SSR) e Braindance. In più 5 carte di coppia (Super Rare), 5 ritratti «Sovraccarico» (Special Super Rare), la carta di gruppo (Braindance), i 3 Demoni (Rare), i 12 Black ICE, 5 armi esotiche, 6 luoghi e 24 quartieri (Uncommon), i 15 programmi del manuale base e 30 oggetti di Night City (Common).
+- **Set 2**: carte con stili speciali.
+- Ogni pacchetto ha la sua numerazione (001/136…), in ordine di rarità: Common, Uncommon, Rare, Rare alternativa, Super Rare, Special Super Rare, Braindance. Il numero è anche stampato sulla carta.
+- Un clic ingrandisce la carta: si inclina con il puntatore; dalle Rare in su è olografica ed esce dalla cornice in rilievo, e le più rare hanno animazioni proprie. Nei luoghi e nei quartieri pulsano le luci (strato `luci-N.webp`). Con le frecce si passa da una all'altra.
+
 ### 🔒 Area GM — `// GM_ONLY_CHANNEL`
 Una sezione che vedono **solo i GM**: le righe segrete non arrivano proprio ai giocatori, perché le filtra il database.
 - **NPC, dossier e appunti segreti**: si crea un «NPC segreto» o un «Appunto segreto», oppure si spunta «Solo GM» quando si modifica un record.
@@ -330,6 +337,7 @@ js/ui/                  interfaccia, un file per sezione (caricati in ordine da 
   dicelog.js            Dice log e pop-up dei tiri
   records.js            dossier, galleria e modulo dei record
   calendar.js · notes.js · diary.js · tracks.js · party.js   le altre pagine
+  tgc.js                pagina Cyberpunk TGC: elenco delle carte e carta ingrandita
   enemies.js · encounter.js · gm.js   nemici, generatore di incontri e area GM
   net.js                architetture NET e homebrew
   map.js                pagina Mappa e tempo reale
@@ -338,6 +346,7 @@ js/ui/                  interfaccia, un file per sezione (caricati in ordine da 
 supabase/schema.sql     tabella, regole di accesso e storage
 tools/suno-import.js    importa le playlist Suno come tracce
 tools/lista-import.js   converte una lista di schede in testo in un file importabile
+tgc/                    carte da collezione: miniature (mini-N.webp) e pagina animata di ogni personaggio (index.html?carta=N); in tgc/common/, tgc/net/, tgc/ice/, tgc/esotiche/, tgc/luoghi/ e tgc/quartieri/ le carte ferme (N.webp)
 music/                  file audio pubblicati con il sito
 ```
 

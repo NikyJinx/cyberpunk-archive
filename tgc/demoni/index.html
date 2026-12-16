@@ -1,0 +1,109 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demoni della NET</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,main{overflow-x:clip}body{margin:0;background:#12061f;color:#f4f0ff;font:500 18px/1.5 Rajdhani,sans-serif}main{max-width:1240px;margin:auto;padding:40px 24px 70px}
+h1{font:900 clamp(26px,4vw,42px)/1.15 Orbitron,sans-serif;margin:0 0 4px}main>p{margin:0;color:#c9b8ea}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:54px 44px;margin-top:60px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,320px);justify-content:center}}
+.card{display:block;width:100%;aspect-ratio:5/7;padding:0;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:zoom-in;container-type:inline-size;--x:50;--y:40;--rx:0deg;--ry:0deg}
+.card:focus-visible{outline:3px solid #fff;outline-offset:8px}
+.in{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:perspective(300cqw) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s}
+.in>*{position:absolute;display:block}
+/* cornice d'argento olografica */
+.cor{inset:0;border-radius:4.5cqw;background:linear-gradient(140deg,#fff,#9aa3c4 26%,#f4f6ff 48%,#8b93b8 72%,#fff);box-shadow:0 5cqw 12cqw #000a,0 0 9cqw var(--c1)}
+.cor::before,.cor::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.cor::before{background:linear-gradient(115deg,#ff2b8a,#ffd23e 18%,#5dff6e 36%,#22d9ff 54%,#9a6bff 72%,#ff2b8a 90%);background-size:260% 260%;background-position:calc(var(--x)*1%) calc(var(--y)*1%);mix-blend-mode:multiply;opacity:.75;animation:iride 7s linear infinite}
+.cor::after{background:linear-gradient(105deg,#fff0 38%,#fffd 50%,#fff0 62%);background-size:280% 100%;background-position:calc(120% - var(--x)*1.4%) 0;opacity:.8}
+@keyframes iride{to{filter:hue-rotate(360deg)}}
+.win{left:3cqw;right:3cqw;top:3cqw;height:114cqw;border-radius:2.4cqw 2.4cqw 0 0;overflow:hidden;background:#07030f}
+.win>*{position:absolute;display:block}
+.fon{inset:-4%;width:108%;height:108%;transform:translate(calc((50 - var(--x))*.05cqw),calc((50 - var(--y))*.05cqw))}
+.rag{left:50%;top:46%;width:230cqw;height:230cqw;margin:-115cqw;background:repeating-conic-gradient(var(--c1) 0 7deg,#0000 7deg 18deg);opacity:.3;-webkit-mask:radial-gradient(circle,#0000 6%,#000 22%,#0000 62%);mask:radial-gradient(circle,#0000 6%,#000 22%,#0000 62%);animation:gira 60s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+/* lamina: arcobaleno visibile solo su una trama di esagoni, segue il puntatore */
+.lam{inset:0;background:linear-gradient(115deg,#ff2b8a,#ffd23e 20%,#5dff6e 40%,#22d9ff 60%,#9a6bff 80%,#ff2b8a);background-size:320% 320%;background-position:calc(var(--x)*1%) calc(var(--y)*1%);mix-blend-mode:color-dodge;opacity:.42;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cpath d='M28 1l27 15.600v31L28 63 1 47.600v-31zM28 63v33M1 96.600l27-15.600 27 15.600' fill='none' stroke='%23fff' stroke-width='2.600'/%3E%3C/svg%3E") 0 0/9cqw auto;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cpath d='M28 1l27 15.600v31L28 63 1 47.600v-31zM28 63v33M1 96.600l27-15.600 27 15.600' fill='none' stroke='%23fff' stroke-width='2.600'/%3E%3C/svg%3E") 0 0/9cqw auto}
+.luc{inset:0;background:radial-gradient(circle at calc(var(--x)*1%) calc(var(--y)*1%),#ffffff55,#fff0 46%);mix-blend-mode:overlay}
+.nom{left:3cqw;right:3cqw;bottom:3cqw;height:20cqw;padding:2.5cqw 4.6cqw;background:#140a24;border-top:1cqw solid #e9edff;border-radius:0 0 2.4cqw 2.4cqw;overflow:hidden}
+.nom::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#ffffff2e 50%,#fff0 65%);background-size:260% 100%;background-position:calc(120% - var(--x)*1.4%) 0}
+.nom b{display:block;font:900 7.8cqw/1.1 Orbitron,sans-serif;background:linear-gradient(100deg,#fff,var(--c2) 30%,#fff 52%,var(--c1) 76%,#fff);background-size:240% 100%;background-position:calc(var(--x)*1%) 0;-webkit-background-clip:text;background-clip:text;color:transparent}
+.nom i{display:flex;justify-content:space-between;font:700 4.7cqw/1.25 Rajdhani,sans-serif;color:#e6eaff}
+/* pezzi del demone: tutti con lo stesso riquadro, a profondita' diverse */
+.pz{left:var(--l);top:var(--t);width:var(--w);aspect-ratio:3/4;pointer-events:none;transform:translateZ(var(--z))}
+.pz>*{position:absolute;inset:0;width:100%;height:100%;display:block}
+.omb{left:var(--l);top:var(--t);width:var(--w);aspect-ratio:3/4;pointer-events:none;transform:translate(1.6cqw,2.4cqw) translateZ(1cqw);filter:brightness(0) blur(1.6cqw);opacity:.55}
+.omb img{width:100%;height:100%;display:block}
+.alone{background:radial-gradient(circle at var(--ax) var(--ay),var(--ac),#0000 var(--ar));mix-blend-mode:screen;opacity:.75;animation:pulsa 2.4s ease-in-out infinite}
+@keyframes pulsa{0%,100%{opacity:.35}50%{opacity:1}}
+.br{left:0;right:0;top:0;bottom:22cqw;pointer-events:none;transform:translateZ(22cqw)}
+.br s{position:absolute;left:calc(var(--a)*1%);bottom:calc(var(--b)*1%);width:var(--d);height:var(--d);background:var(--k);box-shadow:0 0 1.600cqw var(--k);opacity:0;animation:sale var(--s) var(--r) linear infinite}
+@keyframes sale{0%{opacity:0;transform:none}15%{opacity:1}75%{opacity:.9}100%{opacity:0;transform:translate(calc(var(--v)*1cqw),-52cqw) rotate(200deg) scale(.4)}}
+/* Imp */
+.imp{--c1:#ff7a1a;--c2:#ffd23e;--l:-5cqw;--t:-20cqw;--w:112cqw}
+.imp .fiamme>img{animation:fuoco 1.9s ease-in-out infinite;transform-origin:51% 62%}
+@keyframes fuoco{0%,100%{transform:scale(1)}30%{transform:scale(1.025,1.045) rotate(.8deg)}65%{transform:scale(.99,1.02) rotate(-.8deg)}}
+.imp .ful>img{animation:scossa 2.2s steps(1) infinite;transform-origin:51% 62%;filter:drop-shadow(0 0 1.6cqw #ffd23e)}
+@keyframes scossa{0%{opacity:1;transform:none}34%{opacity:.75;transform:scale(.98) rotate(-1.4deg)}44%{opacity:1;transform:scale(1.035) rotate(1.4deg)}80%{opacity:.9;transform:none}}
+.imp .corpo>*{animation:balla 3.2s ease-in-out infinite;transform-origin:51% 75%}
+@keyframes balla{0%,100%{transform:none}50%{transform:translateY(-1.8cqw) rotate(-2.2deg)}}
+.imp .corpo .alone{animation:balla 3.2s ease-in-out infinite,pulsa 1.6s ease-in-out infinite}
+/* Ifrit */
+.ifrit{--c1:#ffb02e;--c2:#ff3b4e;--l:-1cqw;--t:-9cqw;--w:102cqw}
+.ifrit .spir>img{animation:serpe 2.8s ease-in-out infinite;transform-origin:50% 60%;filter:drop-shadow(0 0 1.4cqw #ff7a1a)}
+@keyframes serpe{0%,100%{transform:none}33%{transform:skewX(2.4deg) scaleY(1.02)}66%{transform:skewX(-2.4deg) scaleY(.99)}}
+.ifrit .fia>img{animation:danza 1.5s ease-in-out infinite;transform-origin:85% 45%;filter:drop-shadow(0 0 2cqw #ffb02e)}
+@keyframes danza{0%,100%{transform:none}30%{transform:scale(1.08,1.16) rotate(2deg)}62%{transform:translateY(-1.2cqw) scale(.96,1.06) rotate(-3deg)}}
+.lampo{left:13cqw;top:-2cqw;width:34cqw;height:44cqw;transform:translateZ(17cqw);pointer-events:none;overflow:hidden;-webkit-mask:var(--lm);mask:var(--lm)}
+.stl{width:13cqw;height:13cqw;margin:-6.5cqw;transform:translateZ(24cqw);pointer-events:none;background:radial-gradient(circle,#fff 0 6%,#fff0 40%),conic-gradient(from 0deg,#fff 0 2deg,#fff0 9deg 81deg,#fff 88deg 92deg,#fff0 99deg 171deg,#fff 178deg 182deg,#fff0 189deg 261deg,#fff 268deg 272deg,#fff0 279deg 351deg,#fff 358deg);-webkit-mask:radial-gradient(circle,#000 10%,#0000 68%);mask:radial-gradient(circle,#000 10%,#0000 68%);animation:stella 3.4s ease-in-out infinite}
+@keyframes stella{0%,55%,100%{opacity:0;scale:.2;rotate:0deg}72%{opacity:1;scale:1.15;rotate:40deg}88%{opacity:0;scale:.4;rotate:70deg}}
+/* Balron */
+.balron .corpo{-webkit-mask:linear-gradient(#000 82%,#0000 87.5%);mask:linear-gradient(#000 82%,#0000 87.5%)}
+.balron{--c1:#9a4bff;--c2:#39ff14;--l:-5cqw;--t:-14cqw;--w:110cqw}
+.balron .ten>img{animation:onda 3.4s ease-in-out infinite;transform-origin:79.5% 43%;filter:drop-shadow(0 0 1.2cqw #39ff14)}
+.balron .ten{-webkit-mask:linear-gradient(to left,#0000 .5%,#000 7%);mask:linear-gradient(to left,#0000 .5%,#000 7%)}
+@keyframes onda{0%,100%{transform:rotate(-1.6deg) skewY(-1deg)}50%{transform:rotate(2.2deg) skewY(1.4deg) scaleY(1.02)}}
+.balron .arto>img{animation:presa 3.4s ease-in-out infinite;transform-origin:27% 40%}
+@keyframes presa{0%,100%{transform:none}50%{transform:rotate(1.8deg) translateY(.8cqw)}}
+.citta{left:3cqw;top:3cqw;width:94cqw;height:114cqw;pointer-events:none;transform:translateZ(16cqw)}
+.citta img{width:100%;height:100%;display:block}
+/* carta ingrandita: entra in scena */
+dialog{border:0;padding:0;background:none;margin:auto;width:min(76vw,54vh,600px);overflow:visible}dialog::backdrop{background:#0a0316ee}dialog .card{cursor:zoom-out}
+dialog .in{animation:dondola 7s ease-in-out infinite}dialog .mano .in{animation:none}
+@keyframes dondola{0%,100%{transform:perspective(300cqw) rotateX(3deg) rotateY(-12deg);--x:20}50%{transform:perspective(300cqw) rotateX(-3deg) rotateY(12deg);--x:80}}
+@property --x{syntax:"<number>";inherits:true;initial-value:50}
+dialog .pz,dialog .omb{animation:evoca .8s .25s cubic-bezier(.2,1.5,.4,1) backwards}dialog .pz.p2{animation-delay:.5s}dialog .pz.p3{animation-delay:.7s}
+@keyframes evoca{from{opacity:0;scale:.3;filter:brightness(4)}}
+dialog .citta{animation:sorge .6s .1s cubic-bezier(.2,1.2,.4,1) backwards}@keyframes sorge{from{opacity:0;translate:0 14cqw}}
+.cer{display:none!important}dialog .cer{display:block!important;left:50%;top:52cqw;width:60cqw;height:60cqw;margin:-30cqw;border-radius:50%;border:1.4cqw solid var(--c2);box-shadow:0 0 8cqw var(--c1),inset 0 0 8cqw var(--c1);opacity:0;transform:translateZ(8cqw);pointer-events:none;animation:urto 1s .35s ease-out}
+@keyframes urto{0%{opacity:1;scale:.1}100%{opacity:0;scale:2.6}}
+html.solo{color-scheme:dark;background:none!important}html.solo body{background:none!important;overflow:hidden}html.solo main{display:none}html.solo dialog::backdrop{background:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.br,.stl{display:none!important}}
+</style></head><body><main><h1>Demoni della NET</h1><p>Tre Rare olografiche. Cliccale per evocarle.</p><div class="grid" id="grid"></div></main><dialog id="big" aria-label="Carta ingrandita"></dialog>
+<script>
+const im=(n,k="")=>`<img class="${k}" src="${n}.webp" alt="">`,pz=(k,z,h)=>`<span class="pz ${k}" style="--z:${z}cqw">${h}</span>`,al=(x,y,r,c)=>`<span class="alone" style="--ax:${x}%;--ay:${y}%;--ar:${r}%;--ac:${c}"></span>`;
+// scintille: posizioni fisse, così le immagini esportate sono sempre uguali
+let sd=7;const rn=(a,b)=>{sd=(sd*16807)%2147483647;return a+(b-a)*(sd/2147483647)};
+const br=(n,k,tondo)=>`<span class="br">${Array.from({length:n},()=>`<s style="--a:${rn(4,94).toFixed(1)};--b:${rn(-4,34).toFixed(1)};--d:${rn(.7,2.1).toFixed(2)}cqw;--k:${k[Math.floor(rn(0,k.length))]};--s:${rn(2.6,5.2).toFixed(2)}s;--r:-${rn(0,5).toFixed(2)}s;--v:${rn(-9,9).toFixed(1)};${tondo?"border-radius:50%":""}"></s>`).join("")}</span>`;
+const stl=(x,y,r)=>`<span class="stl" style="left:${x}cqw;top:${y}cqw;animation-delay:${r}s"></span>`;
+const NUM=["098/136", "099/136", "100/136"];
+const C=[
+{k:"imp",n:"Imp",d:"Piccolo, rotondo e cattivissimo.",p:()=>pz("fiamme",7,im("imp-fiamme"))+pz("ful p2",17,im("imp-fulmini"))+pz("corpo",12,im("imp-corpo")+al(34,56,9,"#ffe95acc")+al(54,52,11,"#ffe95acc"))+br(16,["#ffd23e","#ff7a1a","#ff3b4e"])},
+{k:"ifrit",n:"Ifrit",d:"Smoking, fez e fuoco senza fumo.",p:()=>pz("spir",7,im("ifrit-spirale"))+pz("corpo",12,im("ifrit-corpo")+al(45.6,24.6,6,"#fff8")+al(54.3,24.6,6,"#fff8"))+pz("fia p3",20,im("ifrit-fiamma")+al(84.6,40,16,"#ff9a2e88"))+stl(34,1,0)+stl(22,25,1.5)+br(18,["#ffb02e","#ff5a1f","#ffe95a"],1)},
+{k:"balron",n:"Balron",d:"Attenti a dove mette i piedi.",p:()=>pz("corpo",8,im("balron-corpo")+al(50,50.3,15,"#39ff1499")+al(44,31.5,8,"#ff244899")+al(56,31.5,8,"#ff244899"))+pz("ten p2",12,im("balron-tentacoli"))+pz("arto p3",19,im("balron-braccio")+al(15.3,60.2,9,"#22d9ffaa"))+`<span class="citta">${im("balron-citta")}</span>`+br(16,["#39ff14","#9a4bff","#22d9ff"])}];
+const card=c=>`<button class="card ${c.k}" data-k="${c.k}" aria-label="${c.n}, Demone della NET, Rare"><span class="in"><span class="cor"></span><span class="win">${im(c.k+"-fondo","fon")}<span class="rag"></span><span class="lam"></span><span class="luc"></span></span><span class="nom"><b>${c.n}</b><i><span>Demone della NET</span><span>Rare · ${NUM[C.indexOf(c)]}</span></i></span><span class="cer"></span>${c.p()}</span></button>`;
+const grid=document.getElementById("grid"),big=document.getElementById("big"),still=matchMedia("(prefers-reduced-motion:reduce)");
+const bind=c=>{c.onpointermove=e=>{c.classList.add("mano");const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,s=(a,b)=>c.style.setProperty(a,b);s("--x",x*100);s("--y",y*100);if(!still.matches){s("--ry",(x-.5)*26+"deg");s("--rx",(.5-y)*20+"deg")}};c.onpointerleave=()=>{c.removeAttribute("style");c.classList.remove("mano")}};
+const apri=c=>{big.innerHTML=card(c);const x=big.firstChild;bind(x);x.onclick=()=>big.close();big.showModal()};
+big.onclick=e=>{if(e.target===big)big.close()};
+const N=new URLSearchParams(location.search).get("carta");
+if(N!==null&&C[+N]){
+ const su=window.parent!==window?window.parent:null,c=C[+N],t=document.createElement("div");document.documentElement.classList.add("solo");t.innerHTML=card(c);
+ const via=()=>{if(big.open)return;apri(c);su&&su.tgcReady&&su.tgcReady()};
+ Promise.all([...t.querySelectorAll("img")].map(i=>i.decode().catch(()=>0)).concat(document.fonts.ready)).then(via);setTimeout(via,6000);
+ big.addEventListener("close",()=>su&&su.tgcClose&&su.tgcClose());
+ addEventListener("keydown",e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&su&&su.tgcStep){e.preventDefault();su.tgcStep(d)}});
+}else{
+ grid.innerHTML=C.map(c=>`<div>${card(c)}</div>`).join("");
+ for(const b of grid.querySelectorAll(".card")){bind(b);b.onclick=()=>apri(C.find(c=>c.k===b.dataset.k))}
+}
+</script></body></html>

@@ -2919,3 +2919,65 @@ fieldset.cy-edit.nested { margin-left: 28px; margin-top: -6px; border-left: 3px 
 .cy-stat.hum > .l { padding-right: 104px; }
 .cy-stat.tr { --t: #ff8a3d; }
 .cy-stat.tr .n { color: #ff8a3d; }
+
+/* =========================================================
+   Cyberpunk TGC — carte da collezione
+   ========================================================= */
+.tgc-count { font-family: var(--font-mono); font-size: 14px; color: var(--muted); }
+.tgc-count b { font-family: var(--font-head); font-size: 26px; color: var(--yellow); }
+/* le carte sporgono dalla cornice: oltre il bordo della pagina si tagliano, così il telefono non scorre di lato */
+.tgc-set { margin: 0 -24px 44px; padding: 0 24px; overflow-x: clip; }
+.tgc-set .section-title .hint { margin-left: 8px; }
+.tgc-char { margin-bottom: 38px; }
+.tgc-char h3 { font-size: 18px; text-transform: uppercase; letter-spacing: .12em; color: var(--rc); margin-bottom: 18px; padding-bottom: 8px; border-bottom: 1px solid color-mix(in srgb, var(--rc) 35%, transparent); }
+.tgc-char h3 small { margin-left: 8px; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0; color: var(--muted); }
+.tgc-char h4 { margin: 26px 0 16px; font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--muted); }
+.tgc-char h3 + h4 { margin-top: 0; }
+/* il blocco usa la classe della rarità solo per il colore */
+.tgc-char.tgc-rar { border: 0; padding: 0; font: inherit; color: inherit; white-space: normal; scroll-margin-top: 80px; }
+.tgc-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.tgc-jump .tgc-rar { min-height: 34px; padding: 4px 12px; background: none; cursor: pointer; }
+.tgc-jump .tgc-rar:hover, .tgc-jump .tgc-rar:focus-visible { background: color-mix(in srgb, var(--rc) 18%, transparent); }
+.tgc-num { font-family: var(--font-mono); font-size: 13px; color: var(--rc); }
+.tgc-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 26px 24px; }
+.tgc-card { display: block; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: zoom-in; }
+/* il riquadro è la cornice della carta (5:7); l'immagine è più grande, perché le carte rare escono dal bordo */
+.tgc-pic { display: block; position: relative; aspect-ratio: 5 / 7; transition: transform .2s ease-out; }
+.tgc-pic img { position: absolute; left: -26.04%; top: -14.88%; width: 152.08%; height: 129.76%; max-width: none; pointer-events: none; }
+.tgc-card:hover .tgc-pic, .tgc-card:focus-visible .tgc-pic { transform: translateY(-6px) scale(1.05); }
+.tgc-card:hover, .tgc-card:focus-visible { position: relative; z-index: 2; }
+.tgc-card:focus-visible { outline: none; }
+.tgc-card:focus-visible .tgc-pic { outline: 2px solid var(--yellow); outline-offset: 6px; }
+/* carte ferme: la miniatura è già grande quanto la cornice */
+.tgc-card.still .tgc-pic img { inset: 0; width: 100%; height: 100%; border-radius: 4.5% / 3.2%; }
+.tgc-cap b { font-family: var(--font-head); font-size: 13px; }
+.tgc-still { position: absolute; inset: 0; margin: auto; width: auto; height: auto; max-width: min(84%, 460px); max-height: 88%; cursor: zoom-out; transition: transform .15s ease-out; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .7)); animation: tgc-in .45s cubic-bezier(.2, 1.4, .4, 1); }
+.tgc-luci { width: min(84%, 460px, calc((100vh - 70px) * .62)); height: fit-content; }
+.tgc-luci img { display: block; width: 100%; height: auto; }
+.tgc-luci img + img { position: absolute; inset: 0; height: 100%; mix-blend-mode: screen; animation: tgc-luci 3.6s ease-in-out infinite; }
+.tgc-luci i { position: absolute; inset: 0; border-radius: 4.5% / 3.2%; mix-blend-mode: soft-light; background: linear-gradient(108deg, transparent 40%, rgba(255, 255, 255, .85) 50%, transparent 60%) var(--gx, 70%) 0 / 260% 100%; }
+@keyframes tgc-luci { 0%, 100% { opacity: .1; } 45% { opacity: .85; } 52% { opacity: .5; } 58% { opacity: .9; } }
+@keyframes tgc-in { from { opacity: 0; scale: .7; } }
+.tgc-cap { display: grid; justify-items: center; gap: 3px; margin-top: 22px; }
+.tgc-cap small { font-size: 14px; color: var(--muted); }
+.tgc-rar { --rc: #c9cedd; font-family: var(--font-mono); font-size: 12px; padding: 1px 7px; color: var(--rc); border: 1px solid var(--rc); white-space: nowrap; }
+.tgc-rar.uc { --rc: #f0b88a; }
+.tgc-rar.ra { --rc: var(--cyan); }
+.tgc-rar.sr { --rc: #ffc24a; }
+.tgc-rar.ssr { --rc: #ff9ad5; }
+.tgc-rar.bd { --rc: var(--red); }
+.tgc-view { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(5, 3, 12, .93); color: var(--text); overflow: hidden; }
+.tgc-view[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.tgc-view::backdrop { background: none; }
+.tgc-stage { position: relative; min-height: 0; }
+.tgc-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: none; color-scheme: dark; }
+.tgc-wait { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-mono); color: var(--cyan); }
+.tgc-bar { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 16px; background: rgba(7, 7, 11, .9); border-top: 1px solid var(--line); }
+.tgc-bar .icon-btn { flex: none; width: 42px; height: 42px; }
+.tgc-info { min-width: min(400px, 46vw); text-align: center; line-height: 1.5; }
+.tgc-info b { font-family: var(--font-head); font-size: 15px; letter-spacing: .08em; }
+.tgc-info small { display: block; color: var(--muted); }
+@media (max-width: 680px) { .tgc-set { margin: 0 -16px 36px; padding: 0 16px; } }
+@media (max-width: 1000px) { .tgc-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 34px; } }
+@media (max-width: 560px) { .tgc-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 30px; padding: 0 10px; } .tgc-info { flex: 1; min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .tgc-pic, .tgc-still, .tgc-luci img + img { transition: none; animation: none; } }

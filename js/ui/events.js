@@ -428,6 +428,8 @@ document.addEventListener("click", async ev => {
     case "dice-toggle": if (drawer && !drawer.hidden) closeDrawer(); else openDrawer(); break;
     case "dice-open": openDrawer(); break;
     case "dice-close": closeDrawer(); break;
+    case "tgc-open": tgcOpen(+el.dataset.i); break;
+    case "tgc-jump": { const t = document.getElementById(el.dataset.id); if (t) t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); break; }
     case "menu-toggle": if ($("#side-menu").hidden) openMenu(); else closeMenu(); break;
     case "menu-close": closeMenu(); break;
     case "dice-min": minDrawer(); break;
