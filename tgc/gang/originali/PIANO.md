@@ -12,7 +12,7 @@ Set di espansione da 42 carte. Qui ci sono le immagini di partenza, le bozze e g
 | 29–33 | Rare alternativa: Puma Girls infiltrate | fatte | `index.html?carta=8…12`, `mini-9…13` |
 | 34–38 | Super Rare: «La via di fuga» | fatte | `index.html?carta=13…17`, `super-rare/`, `mini-14…18` |
 | 39–41 | Special Super Rare: il ritrovo, trittico che si unisce in una scena | solo l'idea, da confermare | |
-| 42 | Braindance: dopo la guerra, scena quieta | solo l'idea, da confermare | |
+| 42 | Braindance: le cinque a tavola con i quattro PG della crew | idea decisa, mancano le immagini dei PG | |
 
 Gang: Maelstrom, Tyger Claws, Bozos, Scavvers, Inquisitors, Philharmonic Vampyres, Piranhas, Prime Time Players.
 
@@ -31,8 +31,11 @@ La fuga è già raccontata qui: per il trittico 39–41 la proposta è **il ritr
 
 | % | Common | Uncommon | Rare | Rare alt. | Super Rare | Special SR | Braindance |
 |---|---|---|---|---|---|---|---|
-| Carta libera | 50 | 30 | 10 | 4,5 | 3,5 | 1,6 | 0,4 |
-| Carta garantita | – | 60 | 20 | 9 | 7 | 3,2 | 0,8 |
+| Carta libera | 55 | 32 | 8 | 2,8 | 1,5 | 0,55 | 0,15 |
+| Carta garantita | – | 72 | 17,5 | 5,8 | 3,2 | 1,2 | 0,3 |
+| Almeno una in una bustina | 90,9 | 91,2 | 35,8 | 13,5 | 7,5 | 2,8 | 0,75 |
+
+Ogni carta si estrae per conto suo: nella stessa bustina può uscire un doppione. In media una Braindance ogni 134 bustine.
 
 ## Da fare dopo le carte
 - Grafica della bustina.
