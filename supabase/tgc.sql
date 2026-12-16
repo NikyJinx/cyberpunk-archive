@@ -94,7 +94,8 @@ begin
   return jsonb_build_object('cards', got, 'fresh', fresh, 'god', god, 'packs', p.packs - 1);
 end $$;
 
--- compra bustine per chi è collegato e le fa pagare a un suo PG (il GM può usare qualsiasi PG): prezzo, soldi e storico
+-- compra bustine per chi è collegato e le fa pagare a un suo PG. Il GM può comprare per qualsiasi PG: le bustine
+-- vanno al giocatore della scheda (al GM se la scheda non ne ha uno). Prezzo, soldi e storico
 -- degli acquisti li sistema il database, tutto insieme o niente
 create or replace function public.tgc_buy(p_entry text, p_packs integer) returns jsonb
   language plpgsql security definer set search_path = public as $$
@@ -105,12 +106,14 @@ declare
   money  numeric;
   stamp  text := to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
   left_  integer;
+  owner_ text;
 begin
   if me = '' then raise exception 'Per comprare devi accedere'; end if;
   if price is null then raise exception 'Dati non validi'; end if;
   select data into d from public.records where id = p_entry and collection = 'entries' for update;
   if not found or d ->> 'kind' is distinct from 'pg' then raise exception 'Personaggio non trovato'; end if;
-  if not public.is_gm() and lower(trim(coalesce(d #>> '{sheet,owner}', ''))) <> me then raise exception 'Questo personaggio non è tuo'; end if;
+  owner_ := lower(trim(coalesce(d #>> '{sheet,owner}', '')));
+  if not public.is_gm() and owner_ <> me then raise exception 'Questo personaggio non è tuo'; end if;
   money := case when trim(d #>> '{gear,money}') ~ '^-?[0-9]+([.][0-9]+)?$' then trim(d #>> '{gear,money}')::numeric else 0 end;
   if money is null or money < price then raise exception 'Non ci sono abbastanza eddies'; end if;
   d := jsonb_set(d, '{gear,money}', to_jsonb(money - price));
@@ -119,7 +122,7 @@ begin
          'name', case when p_packs = 1 then 'Bustina TGC' else 'Box di bustine TGC' end)));
   d := jsonb_set(d, '{updatedAt}', to_jsonb(stamp));
   update public.records set data = d, updated_at = now() where id = p_entry;
-  insert into public.tgc_players (email, packs) values (me, p_packs)
+  insert into public.tgc_players (email, packs) values (coalesce(nullif(owner_, ''), me), p_packs)
   on conflict (email) do update set packs = tgc_players.packs + p_packs, updated_at = now()
   returning packs into left_;
   return jsonb_build_object('packs', left_, 'cost', price);

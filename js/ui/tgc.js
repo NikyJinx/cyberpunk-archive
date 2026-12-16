@@ -166,18 +166,21 @@ function tgcMyView(me) {
       <input class="search" id="tgc-q" type="search" placeholder="> cerca fra le tue carte…" aria-label="Cerca fra le tue carte" value="${esc(tgcUi.q)}"></div>
     ${body || `<div class="empty"><div class="big">// NESSUNA CARTA</div>${own ? "Nessuna carta corrisponde." : `La tua collezione è ancora vuota.<br><a class="btn" href="#/tgc/sbusta">Vai alle bustine</a>`}</div>`}`;
 }
-// chi può pagare: i PG del giocatore; il GM può usare qualsiasi PG, con i suoi per primi
+// chi può pagare: il giocatore solo con i suoi PG (campo «Giocatore» della scheda); il GM compra per qualsiasi PG, con i suoi per primi
 function tgcPayers() {
   const pcs = state.entries.filter(e => e.kind === "pg"), mine = e => ownerOf(e) === norm(Store.tgcUser());
-  return Store.mode === "local" ? pcs : isGm() ? [...pcs.filter(mine), ...pcs.filter(e => !mine(e))] : pcs.filter(mine);
+  return isGm() ? [...pcs.filter(mine), ...pcs.filter(e => !mine(e))] : pcs.filter(mine);
 }
 const tgcPayer = () => { const l = tgcPayers(); return l.find(e => e.id === tgcUi.payer) || l[0] || null; };
+// le bustine vanno all'account del giocatore del PG; se la scheda non ne ha uno, a chi compra (solo il GM può)
+const tgcFor = e => { const o = ownerOf(e); return o && o !== norm(Store.tgcUser()) ? o.split("@")[0] : ""; };
 function tgcShop() {
   const l = tgcPayers(), who = tgcPayer();
   if (!who) return `<div class="tgc-shop"><h3>Compra bustine</h3><p class="hint">Per comprarle serve un personaggio collegato al tuo account: chiedi al GM di compilare il campo «Giocatore» della scheda.</p></div>`;
-  const money = moneyOf(who);
+  const money = moneyOf(who), to = tgcFor(who);
   return `<div class="tgc-shop"><h3>Compra bustine</h3>
       <div class="tgc-payer">${l.length > 1 ? `<label for="tgc-payer">Paga</label><select id="tgc-payer">${l.map(e => `<option value="${esc(e.id)}" ${e === who ? "selected" : ""}>${esc(titleOf(e))}</option>`).join("")}</select>` : `<span>Paga <b>${esc(titleOf(who))}</b></span>`}<b class="eb">${fmtEb(money)}</b></div>
+      ${isGm() ? `<p class="hint">Le bustine vanno ${to ? `a <b>${esc(to)}</b>, il giocatore di ${esc(titleOf(who))}` : "al tuo account"}.</p>` : ""}
       <div class="tgc-buy">${TGC_PACK.prices.map(([n, eb]) => `<button type="button" class="btn ghost" data-action="tgc-buy" data-n="${n}" ${money < eb ? "disabled" : ""}><span>${n === 1 ? "1 bustina" : `Box da ${n}`}</span><b>${fmtEb(eb)}</b></button>`).join("")}</div>
       ${money < TGC_PACK.prices[0][1] ? `<p class="hint">${esc(titleOf(who))} non ha abbastanza eddies.</p>` : ""}</div>`;
 }
@@ -187,12 +190,12 @@ async function tgcBuy(n) {
   if (tgcBuying || !who || !price) return;
   tgcBuying = true;
   try {
-    if (n > 1 && !(await askConfirm(`${titleOf(who)} paga ${fmtEb(price)} per un box da ${n} bustine. Le bustine non si possono restituire.`, "Compra il box"))) return;
+    if (n > 1 && !(await askConfirm(`${titleOf(who)} paga ${fmtEb(price)} per un box da ${n} bustine${tgcFor(who) ? `, che vanno a ${tgcFor(who)}` : ""}. Le bustine non si possono restituire.`, "Compra il box"))) return;
     await Store.tgcCall("tgc_buy", { p_entry: who.id, p_packs: n }, price);
     const saved = await Store.get("entries", who.id);   // i soldi li ha scalati il database: rileggo la scheda
     if (saved) { upsert(state.entries, saved); liveSend("entries", saved); refreshParty(); }
     Store.send({ t: "tgc" });
-    toast(`${n === 1 ? "Bustina comprata" : `${n} bustine comprate`} (−${fmtEb(price)})`, "ok");
+    toast(`${n === 1 ? "Bustina comprata" : `${n} bustine comprate`}${tgcFor(who) ? ` per ${tgcFor(who)}` : ""} (−${fmtEb(price)})`, "ok");
     await tgcLoad(); if (tgcOnPage()) tgcRefresh();
   } catch (e) { fail(e); }
   finally { tgcBuying = false; }

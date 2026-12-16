@@ -309,7 +309,9 @@ window.Store = (() => {
       if (error) throw error;
       return data;
     }
-    const email = fn === "tgc_open" || fn === "tgc_buy" ? tgcUser() : args.p_email, key = "tgc:" + email;
+    const pc = fn === "tgc_buy" ? await get("entries", args.p_entry) : null, owner = String(pc && pc.sheet && pc.sheet.owner || "").trim().toLowerCase();
+    if (pc && !gm && owner !== tgcUser()) throw new Error("Questo personaggio non è tuo");
+    const email = fn === "tgc_open" ? tgcUser() : fn === "tgc_buy" ? owner || tgcUser() : args.p_email, key = "tgc:" + email;
     const p = (await tx("records", "readonly", s => s.get(key))) || { _key: key, _col: "tgc", email, packs: 0, opened: 0, cards: {}, last: [] };
     let out = null;
     if (fn === "tgc_open") {
@@ -319,7 +321,7 @@ window.Store = (() => {
       p.packs--; p.opened++; p.last = [{ at: new Date().toISOString(), cards, fresh, ...(god ? { god } : {}) }, ...p.last].slice(0, 10);
       out = { cards, fresh, god, packs: p.packs };
     } else if (fn === "tgc_buy") {
-      const e = await get("entries", args.p_entry), money = Number(e && e.gear && e.gear.money) || 0;
+      const e = pc, money = Number(e && e.gear && e.gear.money) || 0;
       if (!e || e.kind !== "pg") throw new Error("Personaggio non trovato");
       if (money < extra) throw new Error("Non ci sono abbastanza eddies");
       e.gear.money = money - extra;
