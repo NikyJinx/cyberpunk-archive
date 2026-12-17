@@ -60,7 +60,7 @@ Il branch si pubblica (unione su `main`) solo quando lo dice l'utente.
 ### Prompt della Braindance
 Stile: locandina anime d'azione, linee grezze a pennello, colori piatti e accesi con una sola ombra netta; ogni gruppo sta su una macchia di colore diversa. Carta **orizzontale**, l'unica del set: di lato nell'album, dritta quando si apre.
 
-Gruppi: Mouse con Echo e Pantera che le guarda gelosa, John con Doc Mittens, Kaide con Tigress, Nana con Lynx.
+Gruppi: Mouse con Echo e Pantera che le guarda gelosa, John con Doc Mittens che gli spiega un cyberware, Kaide con Tigress, Nana con Lynx.
 
 Da allegare: `fogli/cinque-ragazze.png` (Image 1) e `fogli/quattro-pg.png` (Image 2: A Kaide, B John, C Nana, D Echo).
 
@@ -79,7 +79,7 @@ FOREGROUND LEFT, biggest figures, on the MAGENTA splash: 1 (purple hair, cat ear
 
 CENTER, on the BLOOD ORANGE splash: 2 (blue cat helmet, face never visible) alone, arms crossed, helmet turned straight toward 1 and D, furious with jealousy: helmet lights burning red, a can crushed in one fist, soda exploding, a jagged flame shaped aura behind.
 
-FOREGROUND RIGHT, big figures, on the ACID YELLOW splash: B (short black hair with magenta tips, yellow glasses, goatee, black and yellow jacket) sitting on a crate, stiff and embarrassed, while 4 (short dark hair, orange tabby ears, metal arms, orange backpack) pulls a bandage tight around his fist and scolds him.
+FOREGROUND RIGHT, big figures, on the ACID YELLOW splash: B (short black hair with magenta tips, yellow glasses, goatee, black and yellow jacket) leans in with raised eyebrows, fascinated, yellow glasses sliding down his nose, looking at an opened cybernetic forearm on a crate, its plates lifted to show pistons and colored wires; 4 (short dark hair, orange tabby ears, metal arms, orange backpack) explains it with enthusiasm, pointing at the mechanism with a small screwdriver. Nobody is injured, no bandages.
 
 BACK LEFT, on the TOXIC GREEN splash: A (messy green hair, purple paint around the eyes, black leather jacket with skull patches) and 3 (auburn hair, black leather jacket) arm wrestling, teeth clenched in huge grins, the table cracking, noodles flying.
 
