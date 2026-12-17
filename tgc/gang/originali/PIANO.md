@@ -54,7 +54,7 @@ Un ricordo da esplorare, diverso da tutte le altre carte: niente livelli, il dis
 - Come nel set base, la stessa carta non esce due volte nella stessa bustina.
 
 ## Da fare dopo le carte
-- Grafica della bustina.
+- Grafica della bustina: fatta (`bustina.webp`, 780×1300 come quella del set base; si rifà con `strumenti/bustina.html`, che usa i livelli delle Rare alternativa).
 - Collegamento a `js/ui/tgc.js`, nuovo `supabase/tgc.sql` (da rieseguire a mano su Supabase), README, `?v=` in `index.html`.
 - Idea per il futuro: scambiare i doppioni con una carta nuova della stessa rarità.
 
