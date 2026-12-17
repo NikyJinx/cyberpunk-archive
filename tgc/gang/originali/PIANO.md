@@ -12,7 +12,7 @@ Set di espansione da 42 carte, più 4 Glitched segrete fuori numerazione (come n
 | 29–33 | Rare alternativa: Puma Girls infiltrate | fatte | `index.html?carta=8…12`, `mini-9…13` |
 | 34–38 | Super Rare: «La via di fuga» | fatte | `index.html?carta=13…17`, `super-rare/`, `mini-14…18` |
 | 39–41 | Special Super Rare: il ritrovo, trittico che si unisce in una scena | solo l'idea, da confermare | |
-| 42 | Braindance: le cinque a tavola con i quattro PG della crew | fogli e prompt pronti, manca l'immagine | |
+| 42 | Braindance: le cinque e i quattro PG della crew a una festa nella base, orizzontale | fogli e prompt pronti, manca l'immagine | |
 | segrete | 4 Glitched: NPC importanti della campagna | da scegliere gli NPC | |
 
 Gang: Maelstrom, Tyger Claws, Bozos, Scavvers, Inquisitors, Philharmonic Vampyres, Piranhas, Prime Time Players.
@@ -58,26 +58,32 @@ Le probabilità della bustina sono definitive. Mancano 8 carte:
 Il branch si pubblica (unione su `main`) solo quando lo dice l'utente.
 
 ### Prompt della Braindance
-Stile: un ricordo registrato, realistico al centro e che si sgretola in punti di luce verso i bordi.
+Stile: anime cyberpunk molto colorato e contrastato; ai bordi il ricordo si rompe in blocchi di colore. Carta **orizzontale**, l'unica del set: di lato nell'album, dritta quando si apre.
+
+Gruppi: Mouse con Echo e Pantera che le guarda gelosa, John con Doc Mittens, Kaide con Tigress, Nana con Lynx.
 
 Da allegare: `fogli/cinque-ragazze.png` (Image 1) e `fogli/quattro-pg.png` (Image 2: A Kaide, B John, C Nana, D Echo).
 
 ```text
-Image 1 is a CHARACTER SHEET with five women, numbered 1 to 5. Image 2 is a CHARACTER SHEET with four people, lettered A to D. Keep all nine recognizable: faces, hair, ears, helmet, clothes, cybernetic arms. Do not mix features, do not add or remove anyone. Ignore the drawing styles, the glitches, the numbers, the letters and the plain backgrounds of the sheets: redraw everyone in the same realistic style.
+Image 1 is a CHARACTER SHEET with five women, numbered 1 to 5. Image 2 is a CHARACTER SHEET with four people, lettered A to D. Keep all nine recognizable: faces, hair, ears, helmet, clothes, cybernetic arms. Do not mix features, do not add or remove anyone. Ignore the drawing styles, numbers, letters and backgrounds of the sheets: redraw everyone in one single style.
 
-Vertical 3:4. A frame from a recorded memory: realistic, cinematic, warm, like a candid movie still. In the center everything is solid and detailed; toward the edges the scene breaks apart into thousands of floating points of light, like an unfinished 3D scan.
+Horizontal 3:2, wide shot. STYLE: modern cyberpunk ANIME key visual, hand drawn. Bold angular ink lines, hard two tone cel shading, big flat shapes of pure saturated color, deep black shadows. Extreme color contrast: acid yellow against violet, hot magenta against cyan, toxic green against red. Expressive faces, energetic poses, slightly tilted camera, strong depth. Not photorealistic, not 3D, no soft gradients.
 
-SCENE: late night in a cyberpunk crew's hideout. Exactly nine friends around a big round table, seen from slightly above, every face clearly visible and not covered. They are talking and laughing, nobody is posing or looking at us.
+SCENE: a loud party night in a cyberpunk crew's hideout. Exactly nine friends, mixed in small groups at different distances, everyone busy, nobody posing or looking at us. Every face clearly visible, no one covering anyone else.
 
-BACK OF THE TABLE, from left to right: 1 (purple hair, cat ears, green jacket) telling a story with big gestures; 2 (blue cat helmet, face never visible) with crossed arms, listening; 3 (auburn hair, black leather jacket) standing and leaning over the table; 4 (short dark hair, orange tabby ears, metal arms) laughing; 5 (orange and green hair, green cat headphones) half asleep, chin on her hand.
+FOREGROUND LEFT, the biggest figures: 1 (purple hair, cat ears, green jacket) and D (long pink and blue hair, black tank top, mechanical right hand) sit side by side on the back of a sofa, laughing shoulder to shoulder, sharing one pair of headphones; D sings into a fork like a microphone.
 
-LEFT SIDE OF THE TABLE, in three quarter view: A (messy green hair, purple paint around the eyes, tattooed neck, black leather jacket with skull patches) leaning back on his chair with a crooked grin; next to him B (short black hair with magenta tips, yellow glasses, small goatee, black and yellow jacket with a high collar, normal human hands) sitting straight, serious, almost smiling.
+CENTER, behind them: 2 (blue cat helmet, face never visible) stands alone, stiff, arms crossed, helmet turned straight toward 1 and D, clearly jealous: the lights of the helmet burn red instead of cyan and a can is crushed in one fist, soda spraying out.
 
-RIGHT SIDE OF THE TABLE, in three quarter view: C (blue and pink bob hair, black vest, butterfly tattoo, one mechanical arm with a normal hand) with a tiny mechanical butterfly on her finger; next to her D (long pink and blue hair, black tank top, choker, tattooed arms, mechanical right hand) laughing out loud, using a fork as a microphone.
+FOREGROUND RIGHT: B (short black hair with magenta tips, yellow glasses, goatee, black and yellow jacket) sits on a crate, serious and embarrassed, while 4 (short dark hair, orange tabby ears, metal arms, orange backpack) bandages his knuckles and scolds him with a smile.
 
-ON THE TABLE: noodle boxes, cans, a glowing chip, a red clown nose, a blank price tag, plastic vampire fangs.
+BACKGROUND LEFT: A (messy green hair, purple paint around the eyes, black leather jacket with skull patches) and 3 (auburn hair, black leather jacket) arm wrestle across a table, both grinning, noodle boxes flying into the air.
 
-LIGHT: one warm lamp above the table, cyan and magenta neon from a rainy window behind.
+BACKGROUND RIGHT: C (blue and pink bob hair, black vest, butterfly tattoo, one mechanical arm) sends tiny glowing mechanical butterflies toward 5 (orange and green hair, green cat headphones), who lies upside down on an armchair and touches one with her finger.
+
+SMALL DETAILS: a glowing chip, a red clown nose, a blank price tag and plastic vampire fangs on the table.
+
+LIGHT: magenta neon from the left, cyan neon from a rainy window on the right, one acid yellow lamp in the middle. It is a recorded memory: only at the outer edges the drawing breaks into sharp colored blocks and scan lines.
 
 No text, no border, no signature, no weapons, no extra people.
 ```
