@@ -44,7 +44,7 @@ void main(){
   vec2 j=(vec2(n(u*70.+bt*7.1),n(u*70.+40.+bt*3.3))-.5)*.0018*vv;
   j+=vec2(n(vec2(u.x*9.,u.y*7.+T*.8))-.5,(n(vec2(u.x*11.,u.y*6.+T*1.1+9.))-.5)*1.4)*.013*m*vv;
   vec2 dm=(u-O[0])*vec2(1.43,1.);float d=length(dm);
-  j+=dm/max(d,.01)*sin(d*55.-T*17.)*.0065*exp(-d*1.6)*e0*viva;
+  j+=dm/max(d,.01)*sin(d*26.-T*3.)*.0016*exp(-d*1.6)*e0*viva;
   vec2 x=u+j;vec3 c=texture2D(I,x).rgb;float m2;mappa(x,w,m2);
   // fiamme piatte sullo sfondo: due toni, niente sfumature
   float sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)),fl=n(vec2(x.x*13.+n(x*9.)*1.5,x.y*7.+T*.8)),z=smoothstep(.45,.6,m)*smoothstep(.45,.6,sat)*viva;
@@ -73,8 +73,8 @@ void main(){
   }
   if(e0>.01){
   // microfono: onde d'inchiostro
-  float on0=fract(d*5.2-T*1.9+(n(x*22.)-.5)*.16);
-  c=mix(c,mix(vec3(1.),P[0],step(.5,fract(d*2.6))),step(.9,on0)*step(.06,d)*step(n(x*30.+bt),.62)*e0*(1.-smoothstep(.2,.95,d)));
+  float on0=fract(d*2.8-T*.32+(n(x*14.)-.5)*.1);
+  c=mix(c,mix(vec3(1.),P[0],step(.5,fract(d*1.4))),step(.955,on0)*step(.12,d)*step(n(x*24.),.66)*e0*.6*(1.-smoothstep(.25,.75,d))*max(step(.5,m2),1.-smoothstep(.4,.6,w[0])));
   }
   // il braccio sulla cassa: una luce lo attraversa e mostra i circuiti
   if(e2>.01){
@@ -154,7 +154,7 @@ async function monta(el, ferma) {
   };
   el.querySelectorAll(".hs").forEach(b => { const k = +b.dataset.g; b.onclick = () => entra(k); b.onpointerenter = e => { if (e.pointerType === "mouse") sopra = k; }; b.onpointerleave = () => { if (sopra === k) sopra = -1; }; b.onfocus = () => { if (b.matches(":focus-visible")) sopra = k; }; b.onblur = () => { if (sopra === k) sopra = -1; }; });
   el.querySelector(".esci").onclick = () => { const k = g; entra(-1); const b = el.querySelector(`.hs[data-g="${k}"]`); b && b.focus({ preventScroll: true, focusVisible: false }); sopra = -1; };
-  el.onpointermove = e => { const r = el.getBoundingClientRect(), a = (e.clientX - r.left) / r.width, b = (e.clientY - r.top) / r.height; punta = r.height > r.width ? [b, 1 - a] : [a, b]; };
+  el.onpointermove = e => { const r = el.getBoundingClientRect(), a = (e.clientX - r.left) / r.width, b = (e.clientY - r.top) / r.height; punta = [a, b]; };
   el.onpointerleave = () => { punta = null; };
 
   const t0 = performance.now(); let prima = t0, ultimo = 0;
@@ -178,7 +178,7 @@ async function monta(el, ferma) {
     const spinta = calmo ? 0 : Math.sin(t * 2.2) * 4.5 + Math.sin(t * 31) * .35; s.rz = spinta * s.e[3];
     dentro.style.transform = `perspective(220cqw) rotateX(${s.rx.toFixed(2)}deg) rotateY(${s.ry.toFixed(2)}deg) rotate(${s.rz.toFixed(2)}deg)`;
     // il disegno si muove a scatti: a riposo bastano 10 fotogrammi al secondo, 30 solo quando cambia l'inquadratura
-    const firma = [s.x * 900, s.y * 900, s.z * 200, s.f * 60, s.h * 60, Math.max(s.fin, scoppio) * 60, ...s.e.map(e => e * 60)].map(Math.round).join(), veloce = firma !== s.firma || t < 3.2 || s.e[0] > .5 || s.e[2] > .5;
+    const firma = [s.x * 900, s.y * 900, s.z * 200, s.f * 60, s.h * 60, Math.max(s.fin, scoppio) * 60, ...s.e.map(e => e * 60)].map(Math.round).join(), veloce = firma !== s.firma || t < 3.2 || s.e[2] > .5;
     if (!rifai && !veloce && (calmo || ora - s.disegnato < 95)) return;
     rifai = false; s.firma = firma; s.disegnato = ora;
     far.style.transform = `translate(${((.5 - s.x * s.z) * 100).toFixed(3)}%,${((.5 - s.y * s.z) * 100).toFixed(3)}%) scale(${s.z.toFixed(4)})`;

@@ -66,7 +66,7 @@ Le probabilità della bustina sono definitive. Mancano 7 carte:
 Il branch si pubblica (unione su `main`) solo quando lo dice l'utente.
 
 ### Prompt della Braindance
-Stile: locandina anime d'azione, linee grezze a pennello, colori piatti e accesi con una sola ombra netta; ogni gruppo sta su una macchia di colore diversa. Carta **orizzontale**, l'unica del set: di lato nell'album, dritta quando si apre.
+Stile: locandina anime d'azione, linee grezze a pennello, colori piatti e accesi con una sola ombra netta; ogni gruppo sta su una macchia di colore diversa. Carta **orizzontale**, l'unica del set: di lato nell'album, sempre dritta quando si apre, anche sul telefono.
 
 Gruppi: Mouse ed Echo che cantano insieme allo stesso microfono, Pantera che le guarda gelosa, John con Doc Mittens che gli spiega un cyberware, Kaide con Tigress, Nana con Lynx.
 
