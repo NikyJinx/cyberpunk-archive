@@ -13,7 +13,7 @@ Set di espansione da 42 carte, più 4 Glitched segrete fuori numerazione (come n
 | 34–38 | Super Rare: «La via di fuga» | fatte | `index.html?carta=13…17`, `super-rare/`, `mini-14…18` |
 | 39–41 | Special Super Rare: «Il volo del drago», trittico di origami | fatte | `index.html?carta=19…21`, `trittico/`, `mini-20…22` |
 | 42 | Braindance: «Nove vite», le cinque e i quattro PG a una festa nella base, orizzontale | fatta | `index.html?carta=18`, `braindance/`, `mini-19` |
-| segrete | 4 Glitched: Ndo'vai, Aiken, Reef, Mai | Ndo'vai fatta, tre da generare | `index.html?carta=22`, `glitched/`, `mini-23` |
+| segrete | 4 Glitched: Ndo'vai, Aiken, Reef, Mai | Ndo'vai e Aiken fatte, due da generare | `index.html?carta=22…23`, `glitched/`, `mini-23…24` |
 
 Gang: Maelstrom, Tyger Claws, Bozos, Scavvers, Inquisitors, Philharmonic Vampyres, Piranhas, Prime Time Players.
 
@@ -62,10 +62,10 @@ Un ricordo da esplorare, diverso da tutte le altre carte: niente livelli, il dis
 In `strumenti/` gli script usati per ritagliare i livelli e montare le carte (Python con numpy ed Edge). Vanno copiati in una cartella fuori dal repository, con le immagini in `src/` e una cartella `out/`. `comfyui-super-rare.json` è il workflow di prova per Qwen Image Edit.
 
 ## Riprendere il lavoro
-Le probabilità della bustina sono definitive. Mancano solo 3 Glitched:
+Le probabilità della bustina sono definitive. Mancano solo 2 Glitched:
 - **39–41**: montate.
 - **42**: montata. Prima di pubblicarla, chiedere l'ok ai giocatori dei PG.
-- **Glitched**: Ndo'vai montata. Aiken, Reef e Mai: prompt pronti qui sotto, da generare.
+- **Glitched**: Ndo'vai e Aiken montate. Reef e Mai: prompt pronti qui sotto, da generare.
 
 Il branch si pubblica (unione su `main`) solo quando lo dice l'utente.
 
@@ -106,7 +106,7 @@ Foglio delle cinque ragazze: `fogli/cinque-ragazze.png` (1 Mouse, 2 Pantera, 3 T
 **Glitched** (deciso): Ndo'vai, Aiken, Reef e Mai, con la stessa idea del set base («Questa carta non esiste», cornice rotta a scacchi magenta e neri) e un guasto diverso per ognuno. Servono le immagini. Il repository è pubblico: niente segreti del GM nelle immagini, nei nomi o nelle frasi.
 
 ### Le quattro Glitched
-Motore comune in `glitched/gl.js`; ogni carta è una voce di `GL.C` con il suo shader (esempio: `glitched/ndovai.js`). Ritaglio `strumenti/l_nd.py`, prova a istanti precisi `glprova.py`, miniatura `glfoto.py`.
+Motore comune in `glitched/gl.js`; ogni carta è una voce di `GL.C` con il suo shader (esempio: `glitched/ndovai.js`). Ritagli `strumenti/l_nd.py` e `l_ai.py`, prova a istanti precisi `glprova.py`, miniatura `glfoto.py`.
 Cornice rotta, scritte, cuori e scacchi del glitch si aggiungono nel montaggio, animati. Riferimenti in `fogli/png-*.jpg`; quello di Ndo'vai non è nel repository perché sembra un'illustrazione già pubblicata altrove.
 
 | | Guasto | Nella carta | Frase |
