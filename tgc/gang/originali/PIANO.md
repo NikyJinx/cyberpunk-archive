@@ -13,7 +13,7 @@ Set di espansione da 42 carte, più 4 Glitched segrete fuori numerazione (come n
 | 34–38 | Super Rare: «La via di fuga» | fatte | `index.html?carta=13…17`, `super-rare/`, `mini-14…18` |
 | 39–41 | Special Super Rare: il ritrovo, trittico che si unisce in una scena | solo l'idea, da confermare | |
 | 42 | Braindance: le cinque a tavola con i quattro PG della crew | idea decisa, mancano le immagini dei PG | |
-| segrete | 4 Glitched | da inventare | |
+| segrete | 4 Glitched: NPC importanti della campagna | da scegliere gli NPC | |
 
 Gang: Maelstrom, Tyger Claws, Bozos, Scavvers, Inquisitors, Philharmonic Vampyres, Piranhas, Prime Time Players.
 
@@ -53,7 +53,7 @@ In `strumenti/` gli script usati per ritagliare i livelli e montare le carte (Py
 Le probabilità della bustina sono definitive. Mancano 8 carte:
 - **39–41**: serve l'ok al ritrovo all'alba e uno stile di riferimento.
 - **42**: servono le immagini dei quattro PG con una riga sul carattere. Poi si preparano due fogli dei personaggi (le cinque ragazze, i quattro PG) e si completa il prompt qui sotto. Prima di pubblicarla, chiedere l'ok ai giocatori dei PG.
-- **Glitched**: da scegliere i quattro soggetti.
+- **Glitched**: da scegliere i quattro NPC importanti della campagna.
 
 Il branch si pubblica (unione su `main`) solo quando lo dice l'utente.
 
@@ -84,5 +84,4 @@ Foglio delle cinque ragazze: `fogli/cinque-ragazze.png` (1 Mouse, 2 Pantera, 3 T
 **Trittico 39–41, «Il ritrovo»**: una sola immagine 21:9 tagliata in tre, Art Nouveau con foglia d'oro. Alba su un cavalcavia abbandonato, con il pickup di Tigress al centro.
 - 39 Mouse e Pantera, 40 Tigress, 41 Doc Mittens e Lynx.
 
-**Glitched, «Gang sbagliata»**: un errore ha assegnato i PG alle gang. Da confermare che siano gli stessi quattro del set base.
-- Kaide nei Piranhas, John negli Inquisitors (che odiano il cromo), Echo nei Prime Time Players, Nana in una nona gang che non esiste.
+**Glitched** (deciso): quattro NPC importanti della campagna, da scegliere. Il repository è pubblico: niente segreti del GM nelle immagini, nei nomi o nelle frasi.
