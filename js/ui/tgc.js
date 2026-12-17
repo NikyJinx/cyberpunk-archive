@@ -32,10 +32,21 @@ const TGC_OVERLOAD = tgcList("Special Super Rare", ["Mouse", "Pantera", "Doc Mit
 // carte segrete, senza numero: non compaiono da nessuna parte finché non si trovano (solo il GM le vede nel database carte).
 // Non hanno numero e non contano nel totale del set.
 const TGC_GLITCHED = tgcList("Glitched", ["Kaide|Colpo fuori campo", "John|Vista esplosa", "Nana|Sciame", "Echo|Feedback"]);
+// Guerra tra Gang: tgc/gang/ (l'ordine è quello di ?carta=N: rarità mescolate, il numero lo dà la rarità)
+const TGC_GANG = [...tgcList("Rare", ["Più cromo|Maelstrom", "Il tatuaggio morde|Tyger Claws", "Lo scherzo|Bozos", "Pezzi di ricambio|Scavvers", "Caccia al cromo|Inquisitors", "Spettacolo a sorpresa|Vampyres", "Piranha Smash|Piranhas", "In onda|Prime Time Players"]),
+  ...tgcList("Rare alternativa", ["Mouse|Faccia di ricambio", "Pantera|Strisce", "Doc Mittens|Circo di carta", "Tigress|Saldi", "Lynx|Ultimo spettacolo"]),
+  ...tgcList("Super Rare", ["Mouse|Presa al volo", "Pantera|Nell’occhio della tigre", "Doc Mittens|In apnea", "Tigress|Fuori catalogo", "Lynx|Prima luce"]),
+  ["Braindance", "Nove vite", "La festa nella base"],
+  ...tgcList("Special Super Rare", ["Coda|Mouse e Pantera", "Filo|Tigress", "Scintilla|Lynx e Doc Mittens"]),
+  ...tgcList("Glitched", ["Ndo’vai|Fuori strada", "Aiken|Scacco", "Reef|Fuori scala", "Mei|In diretta"])];
+const TGC_GANG_COMMON = tgcList("Common", ["Ottica strappata|Maelstrom", "Casco da moto|Tyger Claws", "Naso rosso|Bozos", "Sega da macello|Scavvers", "Tenaglie sacre|Inquisitors", "Canini finti|Vampyres", "Bicchiere fluo|Piranhas", "Ciak rotto|Prime Time Players"]);
+const TGC_GANG_UNCOMMON = tgcList("Uncommon", ["Teschio cromato|Stemma dei Maelstrom", "Fauci di tigre|Stemma dei Tyger Claws", "Faccia da circo|Stemma dei Bozos", "Ganci e maschera|Stemma degli Scavvers", "Vetrata infranta|Stemma degli Inquisitors", "Maschera e rosa|Stemma dei Vampyres", "Insegna sul tetto|Stemma dei Piranhas", "Segnale di prova|Stemma dei Prime Time Players",
+  "Vicolo dei cavi|Maelstrom contro Tyger Claws", "Lungomare abbandonato|Bozos contro Piranhas", "Cimitero delle insegne|Inquisitors contro Vampyres", "Teatro di posa saccheggiato|Prime Time Players contro Scavvers"]);
 const TGC_SETS = [
   { name: "Set base", sub: "", chars: [["mouse", "Mouse", "#c6f01a"], ["pantera", "Pantera", "#39c6f0"], ["doc-mittens", "Doc Mittens", "#ff8a3d"], ["tigress", "Tigress", "#ffe600"], ["lynx", "Lynx", "#39ff14"]]
     .map(([dir, name, color]) => ({ dir, name, color, cards: TGC_BASE })).concat({ dir: "demoni", name: "Demoni della NET", color: "#e6eaff", named: true, cards: TGC_DEMONS }, { dir: "sovraccarico", name: "Sovraccarico", color: "#ff9ad5", named: true, cards: TGC_OVERLOAD }, { dir: "glitched", name: "Glitched", color: "#ff00dc", named: true, cards: TGC_GLITCHED }, { dir: "coppie", name: "Carte di coppia", color: "#ffc24a", named: true, cards: [...TGC_DUOS, ["Braindance", "Puma Girls", "La crew al completo"]] }, { dir: "ice", name: "Black ICE", color: "#f0b88a", still: true, cards: TGC_ICE }, { dir: "esotiche", name: "Armi esotiche", color: "#f0b88a", still: true, cards: TGC_EXOTIC }, { dir: "luoghi", name: "Luoghi di Night City", color: "#f0b88a", still: true, luci: true, cards: TGC_PLACES }, { dir: "quartieri", name: "Quartieri di Night City", color: "#f0b88a", still: true, luci: true, cards: TGC_DISTRICTS }, { dir: "common", name: "Oggetti di Night City", color: "#c9cedd", still: true, cards: TGC_COMMON }, { dir: "net", name: "Programmi della NET", color: "#c9cedd", still: true, cards: TGC_NET }) },
-  { name: "Variant", sub: "Stili speciali, escono dalle stesse bustine", chars: [{ dir: "set-2-mouse", name: "Mouse", color: "#c6f01a", cards: [["Super Rare", "Graffiti"], ["Special Super Rare", "Acquerello"], ["Braindance", "Mosaico"]] }] },
+  { name: "Variant", sub: "Stili speciali, escono dalle bustine del Set base", chars: [{ dir: "set-2-mouse", name: "Mouse", color: "#c6f01a", cards: [["Super Rare", "Graffiti"], ["Special Super Rare", "Acquerello"], ["Braindance", "Mosaico"]] }] },
+  { name: "Guerra tra Gang", sub: "", chars: [{ dir: "gang", name: "Guerra tra Gang", color: "#ff5f8f", named: true, cards: TGC_GANG }, { dir: "gang/uncommon", name: "Stemmi e territori", color: "#f0b88a", still: true, luci: true, cards: TGC_GANG_UNCOMMON }, { dir: "gang/common", name: "Oggetti delle gang", color: "#c9cedd", still: true, cards: TGC_GANG_COMMON }] },
 ];
 // le rarità, dalla più comune alla più rara: [classe CSS, sigla]
 const TGC_RARITY = { "Common": ["c"], "Uncommon": ["uc"], "Rare": ["r"], "Rare alternativa": ["ra"], "Super Rare": ["sr", "SR"], "Special Super Rare": ["ssr", "SSR"], "Braindance": ["bd"], "Glitched": ["gl"] };
@@ -53,42 +64,57 @@ const TGC_COLORS = { c: "#c9cedd", uc: "#f0b88a", r: "#7fb2ff", ra: "#00f0ff", s
 const tgcPublic = () => TGC_CARDS.filter(c => !c.secret);   // le carte contate e mostrate a tutti
 const tgcNum = c => c.secret ? "n. ???" : `${c.num}/${c.of}`;
 
-// ---------- bustina ----------
+// ---------- bustine ----------
 // Queste probabilità valgono in modalità locale e per la tabella mostrata ai giocatori. Nel sito pubblicato estrae il
-// database: se le cambi, rilancia tools/tgc-sql.js e riesegui supabase/tgc.sql su Supabase.
-const TGC_PACK = {
-  sets: ["Set base", "Variant"],   // le Variant escono con la loro rarità, insieme alle altre carte
-  prices: [[1, 25], [10, 225]],   // quante bustine e quanti eb (il box da 10 ne regala una): valgono anche per il database
-  fixed: [["Common", 3], ["Uncommon", 1]],
-  // la Glitched è segreta: nella tabella dei giocatori il suo 0,5% risulta dentro le Uncommon
-  special: [[["Uncommon"], 34.5], [["Rare", "Rare alternativa"], 38], [["Super Rare"], 17], [["Special Super Rare"], 7], [["Braindance"], 3], [["Glitched"], 0.5]],
-  second: 15,   // % di bustine in cui una Common lascia il posto a una seconda carta estratta da «special»
-  // Glitched Pack (segreto): % di bustine con sole carte da Special Super Rare in su e l'ultima sempre Glitched.
-  // Finché non c'è nessuna Glitched non esce
-  god: 1, godOdds: [[["Special Super Rare"], 60], [["Braindance"], 40]],
-};
+// database: se le cambi, rilancia tools/tgc-sql.js e riesegui supabase/tgc.sql su Supabase (finiscono nella tabella tgc_packs).
+// slots: [quante carte, probabilità in %, titolo della tabella]. Somma sempre 100.
+const tgcOnly = (...rar) => [[rar, 100]];
+const TGC_PACKS = [
+  { id: "base", name: "Set base", img: "tgc/bustina.webp", sets: ["Set base", "Variant"],   // le Variant escono con la loro rarità, insieme alle altre carte
+    prices: [[1, 25], [10, 225]],   // quante bustine e quanti eb (il box da 10 ne regala una)
+    // la Glitched è segreta: nella tabella dei giocatori la sua percentuale risulta dentro le Uncommon
+    slots: [[3, tgcOnly("Common")], [1, tgcOnly("Uncommon")],
+      [1, [[["Uncommon"], 34.5], [["Rare", "Rare alternativa"], 38], [["Super Rare"], 17], [["Special Super Rare"], 7], [["Braindance"], 3], [["Glitched"], 0.5]], "L'ultima carta può essere"]],
+    second: 15,   // % di bustine in cui una carta del primo gruppo lascia il posto a una in più dell'ultimo
+    // Glitched Pack (segreto): % di bustine speciali, e cosa contengono. Finché non c'è nessuna Glitched non esce
+    god: 1, godSlots: [[4, [[["Special Super Rare"], 60], [["Braindance"], 40]]], [1, tgcOnly("Glitched")]] },
+  { id: "gang", name: "Guerra tra Gang", img: "tgc/gang/bustina.webp", sets: ["Guerra tra Gang"],
+    prices: [[1, 50], [10, 450]],
+    slots: [[3, [[["Common"], 53], [["Uncommon"], 31.4], [["Rare"], 9], [["Rare alternativa"], 3.5], [["Super Rare"], 2], [["Special Super Rare"], 0.8], [["Braindance"], 0.2], [["Glitched"], 0.1]], "Ognuna delle prime tre carte"],
+      [1, [[["Uncommon"], 68.4], [["Rare"], 18], [["Rare alternativa"], 7], [["Super Rare"], 4.4], [["Special Super Rare"], 1.6], [["Braindance"], 0.4], [["Glitched"], 0.2]], "La quarta, sempre da Uncommon in su"]],
+    second: 0,
+    god: 1, godSlots: [[3, [[["Rare"], 15], [["Rare alternativa"], 20], [["Super Rare"], 30], [["Special Super Rare"], 25], [["Braindance"], 10]]], [1, tgcOnly("Glitched")]] },
+];
+const tgcPackOf = id => TGC_PACKS.find(p => p.id === id) || TGC_PACKS[0];
+const tgcSize = pk => pk.slots.reduce((n, s) => n + s[0], 0);
 const tgcPick = t => { let x = Math.random() * 100; return (t.find(([, p]) => (x -= p) < 0) || t[0])[0]; };
-// una bustina: { cards: [id…], god }, con le carte speciali in fondo, dalla meno alla più rara
-function tgcDraw() {
-  const out = [], free = rar => TGC_CARDS.filter(c => TGC_PACK.sets.includes(c.set) && rar.includes(c.rarity) && !out.includes(c.id));
+// una bustina: { cards: [id…], god }, dalla carta meno rara alla più rara. Le stesse regole sono nel database (tgc_open)
+function tgcDraw(id) {
+  const pk = tgcPackOf(id), out = [], free = rar => TGC_CARDS.filter(c => pk.sets.includes(c.set) && rar.includes(c.rarity) && !out.includes(c.id));
+  // rarità finita (la Braindance di un set piccolo può essere una sola): al suo posto una Uncommon, o una Special Super Rare nel Glitched Pack
   const take = (rar, alt) => { const l = free(rar).length ? free(rar) : free(alt); out.push(l[Math.floor(Math.random() * l.length)].id); };
-  const god = free(["Glitched"]).length > 0 && Math.random() * 100 < TGC_PACK.god, two = !god && Math.random() * 100 < TGC_PACK.second, tot = TGC_PACK.fixed.reduce((n, f) => n + f[1], 1);
-  if (!god) TGC_PACK.fixed.forEach(([r, n], i) => { for (let k = two && !i ? 1 : 0; k < n; k++) take([r]); });
-  const base = out.length, rank = id => Object.keys(TGC_RARITY).indexOf(tgcById(id).rarity);
-  while (out.length < tot) take(god && out.length === tot - 1 ? ["Glitched"] : tgcPick(god ? TGC_PACK.godOdds : TGC_PACK.special), god ? ["Special Super Rare"] : ["Uncommon"]);
-  return { cards: [...out.slice(0, base), ...out.slice(base).sort((a, b) => rank(a) - rank(b))], god };
+  const god = free(["Glitched"]).length > 0 && Math.random() * 100 < pk.god, two = !god && Math.random() * 100 < pk.second, slots = god ? pk.godSlots : pk.slots;
+  slots.forEach(([n, odds], i) => { if (two) n += i === slots.length - 1 ? 1 : i ? 0 : -1; while (n-- > 0) take(tgcPick(odds), [god ? "Special Super Rare" : "Uncommon"]); });
+  const rank = id => Object.keys(TGC_RARITY).indexOf(tgcById(id).rarity);
+  return { cards: out.sort((a, b) => rank(a) - rank(b)), god };
 }
 
 // ---------- dati: bustine e collezioni ----------
-const tgcData = { rows: [], gms: [], error: "" };
-const tgcUi = { filter: "all", q: "", who: "", rar: "all", gq: "", payer: "" };
+const tgcData = { rows: [], gms: [], error: "", old: false };   // old: sul database manca ancora il nuovo tgc.sql, c'è solo la bustina del Set base
+const tgcUi = { filter: "all", q: "", who: "", rar: "all", gq: "", payer: "", pack: "", set: "all" };
 const tgcById = id => TGC_CARDS.find(c => c.id === id);
-const tgcRow = email => tgcData.rows.find(r => r.email === email) || { email, packs: 0, opened: 0, cards: {}, last: [] };
+const tgcRow = email => tgcData.rows.find(r => r.email === email) || { email, packs: 0, stock: {}, opened: 0, cards: {}, last: [] };
+// bustine da aprire: quelle del Set base sono in packs, le altre in stock { tipo: quante }
+const tgcStock = (row, id) => id === "base" ? row.packs : +(row.stock || {})[id] || 0;
+const tgcKinds = () => tgcData.old ? TGC_PACKS.slice(0, 1) : TGC_PACKS;
+const tgcAll = row => tgcKinds().reduce((n, p) => n + tgcStock(row, p.id), 0);
+// la bustina scelta nella pagina; senza scelta, la prima che si può aprire
+const tgcKind = row => tgcKinds().find(p => p.id === tgcUi.pack) || tgcKinds().find(p => tgcStock(row, p.id)) || TGC_PACKS[0];
 const tgcMine = () => tgcRow(Store.tgcUser());
 const tgcOwned = row => tgcPublic().filter(c => row.cards[c.id]).length;
 async function tgcLoad() {
   try {
-    tgcData.rows = await Store.tgcRows(); tgcData.error = "";
+    tgcData.rows = await Store.tgcRows(); tgcData.old = !!tgcData.rows.old; tgcData.error = "";
     tgcData.gms = isGm() && Store.mode === "cloud" ? (await Store.listGms()).map(g => norm(g.email)) : [];
   } catch (e) { tgcData.rows = []; tgcData.error = /PGRST205|42P01/.test(e.code || "") ? "setup" : String(e.message || e); console.warn("tgc", e); }
 }
@@ -96,8 +122,8 @@ const tgcOnPage = () => /^#\/tgc/.test(location.hash);
 // qualcuno ha aperto o ricevuto qualcosa: sul canale (pubblico) viaggia solo l'avviso, i dati li dà il database
 async function tgcLive() {
   if (!Store.tgcUser()) return;
-  const before = tgcMine().packs; await tgcLoad();
-  const n = tgcMine().packs - before;
+  const before = tgcAll(tgcMine()); await tgcLoad();
+  const n = tgcAll(tgcMine()) - before;
   if (n > 0) toast(n === 1 ? "Hai ricevuto una bustina TGC!" : `Hai ricevuto ${n} bustine TGC!`, "ok");
   if (tgcOnPage() && !tgcPull && !tgcView) tgcRefresh();
 }
@@ -138,11 +164,13 @@ function tgcSections(keep, tile, count) {
   }).join("");
 }
 const tgcMatch = (c, q) => !q || [c.name, c.style, c.group, c.num, c.rarity].some(v => norm(v).includes(norm(q)));
+const tgcInSet = c => tgcUi.set === "all" || c.set === tgcUi.set;
+const tgcSetChips = () => tgcFilters("set", tgcUi.set, [["all", "Tutti i set"], ...TGC_SETS.map(s => [s.name, s.name])]);
 const tgcFilters = (key, cur, list) => `<div class="chips">${list.map(([v, l, n]) => `<button type="button" class="chip ${cur === v ? "active" : ""}" aria-pressed="${cur === v}" data-action="tgc-filter" data-k="${key}" data-v="${esc(v)}">${esc(l)}${n == null ? "" : `<span class="count">${n}</span>`}</button>`).join("")}</div>`;
 
 function viewTgc(arg) {
   const tab = arg === "sbusta" ? "sbusta" : arg === "gm" && isGm() ? "gm" : "", me = tgcMine();
-  const tabs = [["", "La mia collezione"], ["sbusta", `Sbusta${me.packs ? ` (${me.packs})` : ""}`], ...(isGm() ? [["gm", "🔒 Database carte"]] : [])];
+  const tabs = [["", "La mia collezione"], ["sbusta", `Sbusta${tgcAll(me) ? ` (${tgcAll(me)})` : ""}`], ...(isGm() ? [["gm", "🔒 Database carte"]] : [])];
   const intro = { "": "Le carte che hai ottenuto. Quelle che ti mancano restano coperte finché non le trovi.", sbusta: "Strappa la bustina e scopri le carte una alla volta.", gm: "Tutte le carte, chi le ha e le bustine dei giocatori. Attenzione: qui vedi anche quelle che non hai trovato." }[tab];
   const head = `<div class="page-head">
       <div><div class="kicker">// TRADING_CARD_FEED</div><h1>Cyberpunk TGC</h1><p>${intro}</p></div>
@@ -159,10 +187,10 @@ function tgcMyView(me) {
   const f = tgcUi.filter, own = tgcOwned(me), dup = TGC_CARDS.filter(c => me.cards[c.id] > 1).length, tot = tgcPublic().length;
   const keep = c => {
     const n = me.cards[c.id] || 0, ok = f === "own" ? n > 0 : f === "dup" ? n > 1 : f === "no" ? !n : true;
-    return ok && (n > 0 || !c.secret) && (!tgcUi.q || (n > 0 && tgcMatch(c, tgcUi.q)));   // la ricerca non tradisce le carte coperte
+    return ok && tgcInSet(c) && (n > 0 || !c.secret) && (!tgcUi.q || (n > 0 && tgcMatch(c, tgcUi.q)));   // la ricerca non tradisce le carte coperte
   };
   const body = tgcSections(keep, c => me.cards[c.id] ? tgcTile(c, { qty: me.cards[c.id] }) : tgcBack(c), l => `${l.filter(c => me.cards[c.id]).length}/${l.length}`);
-  return `<div class="toolbar tgc-tools">${tgcFilters("filter", f, [["all", "Tutte", tot], ["own", "Ottenute", own], ["dup", "Doppioni", dup], ["no", "Mancanti", tot - own]])}
+  return `<div class="toolbar tgc-tools">${tgcSetChips()}${tgcFilters("filter", f, [["all", "Tutte", tot], ["own", "Ottenute", own], ["dup", "Doppioni", dup], ["no", "Mancanti", tot - own]])}
       <input class="search" id="tgc-q" type="search" placeholder="> cerca fra le tue carte…" aria-label="Cerca fra le tue carte" value="${esc(tgcUi.q)}"></div>
     ${body || `<div class="empty"><div class="big">// NESSUNA CARTA</div>${own ? "Nessuna carta corrisponde." : `La tua collezione è ancora vuota.<br><a class="btn" href="#/tgc/sbusta">Vai alle bustine</a>`}</div>`}`;
 }
@@ -174,44 +202,54 @@ function tgcPayers() {
 const tgcPayer = () => { const l = tgcPayers(); return l.find(e => e.id === tgcUi.payer) || l[0] || null; };
 // le bustine vanno all'account del giocatore del PG; se la scheda non ne ha uno, a chi compra (solo il GM può)
 const tgcFor = e => { const o = ownerOf(e); return o && o !== norm(Store.tgcUser()) ? o.split("@")[0] : ""; };
-function tgcShop() {
+function tgcShop(pk) {
   const l = tgcPayers(), who = tgcPayer();
-  if (!who) return `<div class="tgc-shop"><h3>Compra bustine</h3><p class="hint">Per comprarle serve un personaggio collegato al tuo account: chiedi al GM di compilare il campo «Giocatore» della scheda.</p></div>`;
+  if (!who) return `<div class="tgc-shop"><h3>Compra bustine · ${esc(pk.name)}</h3><p class="hint">Per comprarle serve un personaggio collegato al tuo account: chiedi al GM di compilare il campo «Giocatore» della scheda.</p></div>`;
   const money = moneyOf(who), to = tgcFor(who);
-  return `<div class="tgc-shop"><h3>Compra bustine</h3>
+  return `<div class="tgc-shop"><h3>Compra bustine · ${esc(pk.name)}</h3>
       <div class="tgc-payer">${l.length > 1 ? `<label for="tgc-payer">Paga</label><select id="tgc-payer">${l.map(e => `<option value="${esc(e.id)}" ${e === who ? "selected" : ""}>${esc(titleOf(e))}</option>`).join("")}</select>` : `<span>Paga <b>${esc(titleOf(who))}</b></span>`}<b class="eb">${fmtEb(money)}</b></div>
       ${isGm() ? `<p class="hint">Le bustine vanno ${to ? `a <b>${esc(to)}</b>, il giocatore di ${esc(titleOf(who))}` : "al tuo account"}.</p>` : ""}
-      <div class="tgc-buy">${TGC_PACK.prices.map(([n, eb]) => `<button type="button" class="btn ghost" data-action="tgc-buy" data-n="${n}" ${money < eb ? "disabled" : ""}><span>${n === 1 ? "1 bustina" : `Box da ${n}`}</span><b>${fmtEb(eb)}</b></button>`).join("")}</div>
-      ${money < TGC_PACK.prices[0][1] ? `<p class="hint">${esc(titleOf(who))} non ha abbastanza eddies.</p>` : ""}</div>`;
+      <div class="tgc-buy">${pk.prices.map(([n, eb]) => `<button type="button" class="btn ghost" data-action="tgc-buy" data-pack="${pk.id}" data-n="${n}" ${money < eb ? "disabled" : ""}><span>${n === 1 ? "1 bustina" : `Box da ${n}`}</span><b>${fmtEb(eb)}</b></button>`).join("")}</div>
+      ${money < pk.prices[0][1] ? `<p class="hint">${esc(titleOf(who))} non ha abbastanza eddies.</p>` : ""}</div>`;
 }
+const tgcArg = id => id === "base" ? {} : { p_pack: id };   // senza tipo vale Set base: funziona anche con il tgc.sql di prima
 let tgcBuying = false;
-async function tgcBuy(n) {
-  const who = tgcPayer(), price = (TGC_PACK.prices.find(p => p[0] === n) || [])[1];
+async function tgcBuy(n, kind) {
+  const pk = tgcPackOf(kind), who = tgcPayer(), price = (pk.prices.find(p => p[0] === n) || [])[1];
   if (tgcBuying || !who || !price) return;
   tgcBuying = true;
   try {
-    if (n > 1 && !(await askConfirm(`${titleOf(who)} paga ${fmtEb(price)} per un box da ${n} bustine${tgcFor(who) ? `, che vanno a ${tgcFor(who)}` : ""}. Le bustine non si possono restituire.`, "Compra il box"))) return;
-    await Store.tgcCall("tgc_buy", { p_entry: who.id, p_packs: n }, price);
+    if (n > 1 && !(await askConfirm(`${titleOf(who)} paga ${fmtEb(price)} per un box da ${n} bustine «${pk.name}»${tgcFor(who) ? `, che vanno a ${tgcFor(who)}` : ""}. Le bustine non si possono restituire.`, "Compra il box"))) return;
+    await Store.tgcCall("tgc_buy", { p_entry: who.id, p_packs: n, ...tgcArg(pk.id) }, { price, name: (n === 1 ? "Bustina TGC" : "Box di bustine TGC") + (pk.id === "base" ? "" : ` · ${pk.name}`) });
     const saved = await Store.get("entries", who.id);   // i soldi li ha scalati il database: rileggo la scheda
     if (saved) { upsert(state.entries, saved); liveSend("entries", saved); refreshParty(); }
     Store.send({ t: "tgc" });
-    toast(`${n === 1 ? "Bustina comprata" : `${n} bustine comprate`}${tgcFor(who) ? ` per ${tgcFor(who)}` : ""} (−${fmtEb(price)})`, "ok");
+    toast(`${n === 1 ? "Bustina comprata" : `${n} bustine comprate`}: ${pk.name}${tgcFor(who) ? ` per ${tgcFor(who)}` : ""} (−${fmtEb(price)})`, "ok");
     await tgcLoad(); if (tgcOnPage()) tgcRefresh();
   } catch (e) { fail(e); }
   finally { tgcBuying = false; }
 }
+// le probabilità mostrate ai giocatori: la quota della Glitched, segreta, sta dentro le Uncommon
+function tgcOdds(pk) {
+  const line = (r, v) => `<li>${tgcBadge(r)}<b>${v}</b></li>`, fixed = pk.slots.filter(s => !s[2]), pct = x => (Math.round(x * 10) / 10).toLocaleString("it-IT") + "%";
+  return `<div class="tgc-odds"><h3>Cosa c'è dentro</h3>${fixed.length ? `<ul>${fixed.map(([n, t]) => line(t[0][0][0], n === 1 ? "1 carta" : `${n} carte`)).join("")}</ul>` : ""}
+    ${pk.slots.filter(s => s[2]).map(([, t, h]) => { const gl = (t.find(([r]) => r[0] === "Glitched") || [0, 0])[1]; return `<h4>${h}</h4><ul>${t.filter(([r]) => r[0] !== "Glitched").map(([r, p]) => line(r[0], pct(p + (r[0] === "Uncommon" ? gl : 0)))).join("")}</ul>`; }).join("")}
+    ${pk.second ? `<h4>${pk.second}% delle bustine: una Common diventa una seconda carta così</h4>` : ""}</div>`;
+}
 function tgcPackView(me) {
-  const line = ([r, v]) => `<li>${tgcBadge(r)}<b>${v}</b></li>`;
-  return `<div class="tgc-open">
-      <button type="button" class="tgc-pack${me.packs ? "" : " empty-pack"}" data-action="tgc-pack" ${me.packs ? "" : "disabled"} aria-label="Apri una bustina"><img src="tgc/bustina.webp" alt="Bustina Cyberpunk TGC, Set base" width="780" height="1300"></button>
+  const pk = tgcKind(me), n = tgcStock(me, pk.id), kinds = tgcKinds();
+  return `${tgcData.old && isGm() ? `<div class="gm-warn">⚠ Le bustine «Guerra tra Gang» non sono ancora attive: esegui il nuovo <b>supabase/tgc.sql</b> nell'editor SQL di Supabase, poi ricarica la pagina.</div>` : ""}
+    ${kinds.length > 1 ? `<div class="tgc-kinds" role="group" aria-label="Tipo di bustina">${kinds.map(p => `<button type="button" class="tgc-kind ${p === pk ? "on" : ""}" aria-pressed="${p === pk}" data-action="tgc-filter" data-k="pack" data-v="${p.id}"><img src="${p.img}" alt="" width="780" height="1300"><span><b>${esc(p.name)}</b><small>${tgcSize(p)} carte · ${fmtEb(p.prices[0][1])}</small><small class="n">${tgcStock(me, p.id)} da aprire</small></span></button>`).join("")}</div>` : ""}
+    <div class="tgc-open">
+      <button type="button" class="tgc-pack${n ? "" : " empty-pack"}" data-action="tgc-pack" data-pack="${pk.id}" ${n ? "" : "disabled"} aria-label="Apri una bustina ${esc(pk.name)}"><img src="${pk.img}" alt="Bustina Cyberpunk TGC, ${esc(pk.name)}" width="780" height="1300"></button>
       <div class="tgc-open-side">
-        <div class="tgc-packs"><b>${me.packs}</b> ${me.packs === 1 ? "bustina da aprire" : "bustine da aprire"}</div>
-        ${me.packs ? `<button type="button" class="btn yellow" data-action="tgc-pack">Sbusta</button>` : ""}
-        ${tgcShop()}
-        <div class="tgc-odds"><h3>Cosa c'è dentro</h3><ul>${TGC_PACK.fixed.map(([r, n]) => line([r, n === 1 ? "1 carta" : `${n} carte`])).join("")}</ul><h4>L'ultima carta può essere</h4><ul>${TGC_PACK.special.filter(([r]) => r[0] !== "Glitched").map(([r, p]) => line([r[0], `${Math.round(p)}%`])).join("")}</ul><h4>${TGC_PACK.second}% delle bustine: una Common diventa una seconda carta così</h4></div>
-        <p class="hint">Bustine aperte finora: ${me.opened}</p>
+        <div class="tgc-packs"><b>${n}</b> ${n === 1 ? "bustina da aprire" : "bustine da aprire"}</div>
+        ${n ? `<button type="button" class="btn yellow" data-action="tgc-pack" data-pack="${pk.id}">Sbusta</button>` : ""}
+        ${tgcShop(pk)}
+        ${tgcOdds(pk)}
+        <p class="hint">Bustine aperte finora, di ogni tipo: ${me.opened}</p>
       </div></div>
-    ${me.last.length ? `<div class="section-title"><h2>Ultime bustine</h2></div>${me.last.map(l => `<div class="tgc-set tgc-last"><h4>${fmtStamp(l.at)}${l.god ? ` <span class="tgc-rar gl">Glitched Pack</span>` : ""}</h4><div class="tgc-row">${l.cards.map(tgcById).filter(c => c && me.cards[c.id]).map(c => tgcTile(c, { badge: true, fresh: (l.fresh || []).includes(c.id) })).join("")}</div></div>`).join("")}` : ""}`;
+    ${me.last.length ? `<div class="section-title"><h2>Ultime bustine</h2></div>${me.last.map(l => `<div class="tgc-set tgc-last"><h4>${fmtStamp(l.at)} · ${esc(tgcPackOf(l.pack).name)}${l.god ? ` <span class="tgc-rar gl">Glitched Pack</span>` : ""}</h4><div class="tgc-row">${l.cards.map(tgcById).filter(c => c && me.cards[c.id]).map(c => tgcTile(c, { badge: true, fresh: (l.fresh || []).includes(c.id) })).join("")}</div></div>`).join("")}` : ""}`;
 }
 
 // ---------- database carte (GM) ----------
@@ -230,19 +268,19 @@ function tgcGmView() {
   const note = c => rows.filter(([, k]) => k[c.id]).map(([n, k]) => n + (k[c.id] > 1 ? ` ×${k[c.id]}` : "")).join(", ") || "nessuno";
   const btn = (c, n) => `<button type="button" class="icon-btn" data-action="tgc-give" data-card="${esc(c.id)}" data-n="${n}" ${n < 0 && !row.cards[c.id] ? "disabled" : ""} aria-label="${n < 0 ? "Togli" : "Dai"} una copia di ${esc(c.name)}${c.secret ? "" : " " + c.num}">${n < 0 ? "−" : "+"}</button>`;
   const edit = c => `<div class="tgc-edit">${btn(c, -1)}<b>${row.cards[c.id] || 0}</b>${btn(c, 1)}</div>`;
-  const keep = c => (tgcUi.rar === "all" || c.rarity === tgcUi.rar) && tgcMatch(c, tgcUi.gq);
+  const keep = c => tgcInSet(c) && (tgcUi.rar === "all" || c.rarity === tgcUi.rar) && tgcMatch(c, tgcUi.gq);
   const person = p => {
     const r = tgcRow(p.email), on = who === p;
     return `<div class="tgc-person ${on ? "on" : ""}">
       <div class="tgc-who"><b>${esc(p.name)}</b>${p.gm ? ` <span class="badge gm">GM</span>` : ""}<small>${esc(p.email)}</small></div>
-      <div class="tgc-pn"><b>${r.packs}</b> ${r.packs === 1 ? "bustina" : "bustine"}<small>${r.opened} aperte · ${tgcOwned(r)}/${tgcPublic().length} carte</small></div>
-      <div class="row-btns">${[-1, 1, 5].map(n => `<button type="button" class="btn ghost small ${n > 0 ? "yellow" : ""}" data-action="tgc-grant" data-email="${esc(p.email)}" data-n="${n}" ${n < 0 && !r.packs ? "disabled" : ""} aria-label="${n < 0 ? "Togli 1 bustina" : `Dai ${n} ${n === 1 ? "bustina" : "bustine"}`} a ${esc(p.name)}">${n < 0 ? "−1" : "+" + n}</button>`).join("")}
+      <div class="tgc-pn"><b>${tgcAll(r)}</b> ${tgcAll(r) === 1 ? "bustina" : "bustine"}<small>${r.opened} aperte · ${tgcOwned(r)}/${tgcPublic().length} carte</small></div>
+      <div class="row-btns">${tgcKinds().map(k => { const have = tgcStock(r, k.id); return `<span class="tgc-give"><small>${esc(k.name)} <b>${have}</b></small>${[-1, 1, 5].map(n => `<button type="button" class="btn ghost small ${n > 0 ? "yellow" : ""}" data-action="tgc-grant" data-email="${esc(p.email)}" data-pack="${k.id}" data-n="${n}" ${n < 0 && !have ? "disabled" : ""} aria-label="${n < 0 ? "Togli 1 bustina" : `Dai ${n} ${n === 1 ? "bustina" : "bustine"}`} ${esc(k.name)} a ${esc(p.name)}">${n < 0 ? "−1" : "+" + n}</button>`).join("")}</span>`; }).join("")}
       <button type="button" class="btn ghost small cyan" data-action="tgc-filter" data-k="who" data-v="${on ? "" : esc(p.email)}">${on ? "Chiudi" : "Collezione"}</button></div></div>`;
   };
-  return `<div class="section-title"><h2>Giocatori e bustine</h2><span class="en-actions"><button type="button" class="btn small yellow" data-action="tgc-grant" data-email="*" data-n="1">+1 a tutti i giocatori</button></span></div>
+  return `<div class="section-title"><h2>Giocatori e bustine</h2><span class="en-actions">${tgcKinds().map(k => `<button type="button" class="btn small yellow" data-action="tgc-grant" data-email="*" data-pack="${k.id}" data-n="1">+1 a tutti · ${esc(k.name)}</button>`).join("")}</span></div>
     <div class="tgc-people">${people.map(person).join("") || `<p class="hint">Nessun account: collega i PG ai giocatori dal campo «Giocatore» della scheda.</p>`}</div>
     <div class="section-title"><h2>${who ? `Collezione di ${esc(who.name)}` : "Tutte le carte"} <span class="hint">${who ? "con − e + togli o dai una copia" : "sotto ogni carta c'è chi la possiede"}</span></h2></div>
-    <div class="toolbar tgc-tools">${tgcFilters("rar", tgcUi.rar, [["all", "Tutte"], ...Object.keys(TGC_RARITY).map(r => [r, r])])}
+    <div class="toolbar tgc-tools">${tgcSetChips()}${tgcFilters("rar", tgcUi.rar, [["all", "Tutte"], ...Object.keys(TGC_RARITY).map(r => [r, r])])}
       <input class="search" id="tgc-gq" type="search" placeholder="> cerca nome, numero, gruppo…" aria-label="Cerca nel database carte" value="${esc(tgcUi.gq)}"></div>
     ${tgcSections(keep, c => who ? tgcTile(c, { qty: row.cards[c.id], edit: edit(c), off: !row.cards[c.id] }) : tgcTile(c, { note: note(c) }), l => who ? `${l.filter(c => row.cards[c.id]).length}/${l.length}` : `${l.length} carte`) || `<div class="empty">Nessuna carta corrisponde.</div>`}`;
 }
@@ -260,7 +298,7 @@ async function tgcSaveGm(el, calls) {
 function tgcGrant(el) {
   const n = +el.dataset.n, to = el.dataset.email === "*" ? tgcPeople().filter(p => p.pg && !p.gm).map(p => p.email) : [el.dataset.email];
   if (!to.length) { toast("Nessun giocatore collegato a un PG", "err"); return; }
-  return tgcSaveGm(el, to.map(p_email => ["tgc_grant", { p_email, p_packs: n }]));
+  return tgcSaveGm(el, to.map(p_email => ["tgc_grant", { p_email, p_packs: n, ...tgcArg(el.dataset.pack) }]));
 }
 const tgcGive = el => tgcSaveGm(el, [["tgc_give", { p_email: tgcUi.who, p_card: el.dataset.card, p_delta: +el.dataset.n }]]);
 
@@ -268,21 +306,21 @@ const tgcGive = el => tgcSaveGm(el, [["tgc_give", { p_email: tgcUi.who, p_card: 
 // Le carte sono già nella collezione quando la bustina si apre: chiudendo a metà non si perde niente.
 let tgcPull = null;   // { el, cards, fresh, packs, n, busy, done, ready }
 let tgcDrawing = false;
-async function tgcPackOpen() {
+async function tgcPackOpen(btn) {
   if (tgcDrawing) return;
   tgcDrawing = true;
   try {
-    const r = await Store.tgcCall("tgc_open", {}, tgcDraw);
+    const pk = tgcPackOf(btn.dataset.pack), r = await Store.tgcCall("tgc_open", tgcArg(pk.id), () => tgcDraw(pk.id));
     await tgcLoad(); Store.send({ t: "tgc" });
-    tgcPullStart(r);
+    tgcPullStart(r, pk);
   } catch (e) { fail(e); await tgcLoad(); if (tgcOnPage()) tgcRefresh(); }
   finally { tgcDrawing = false; }
 }
 const tgcCalm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tgcWait = ms => new Promise(r => setTimeout(r, ms));
-function tgcPullStart(r) {
+function tgcPullStart(r, pk) {
   if (tgcPull) tgcPullEnd(true);
-  const el = document.createElement("dialog"), img = `<img src="tgc/bustina.webp" alt="">`;
+  const el = document.createElement("dialog"), img = `<img src="${pk.img}" alt="">`;
   el.className = "tgc-view tgp"; el.setAttribute("aria-label", "Apertura della bustina");
   el.innerHTML = `<button type="button" class="tgp-stage" aria-label="Strappa la bustina"><span class="tgp-pack"><span class="top">${img}</span><span class="rest">${img}</span><span class="luce"></span></span></button>
     <div class="tgc-bar"><div class="tgp-dots" aria-hidden="true">${r.cards.map(() => "<i></i>").join("")}</div><div class="tgc-info" aria-live="polite"><b>Tocca la bustina per strapparla</b></div><button type="button" class="btn ghost small yellow tgp-skip">Salta</button></div>`;
@@ -290,7 +328,7 @@ function tgcPullStart(r) {
   $(".tgp-skip", el).addEventListener("click", tgcPullAll);
   el.addEventListener("close", () => tgcPullEnd());
   document.body.appendChild(el);
-  tgcPull = { el, cards: r.cards.map(tgcById).filter(Boolean), fresh: r.fresh, packs: r.packs, god: !!r.god, n: -1, busy: false };
+  tgcPull = { el, cards: r.cards.map(tgcById).filter(Boolean), fresh: r.fresh, packs: r.packs, pack: pk.id, god: !!r.god, n: -1, busy: false };
   tgcPull.cards.filter(c => c.still).forEach(c => { new Image().src = `tgc/${c.dir}/${c.i + 1}.webp`; });
   el.showModal(); $(".tgp-stage", el).focus();
 }
@@ -342,7 +380,7 @@ function tgcPullAll() {
   p.el.setAttribute("aria-label", "Resoconto della bustina");
   p.el.innerHTML = `<div class="tgp-sum"><h2>${p.god ? `<span class="tgp-err">Glitched Pack</span>` : "Resoconto della bustina"}</h2><p>${nuove ? `${nuove} ${nuove === 1 ? "carta nuova" : "carte nuove"} su ${p.cards.length}` : "Tutti doppioni, stavolta"}. Tocca una carta per ingrandirla.</p>
       <div class="tgc-row">${p.cards.map((c, i) => tgcTile(c, { badge: true, fresh: p.fresh.includes(c.id), d: i * 90 })).join("")}</div></div>
-    <div class="tgc-bar">${p.packs ? `<button type="button" class="btn small yellow" data-action="tgc-pack">Sbusta ancora (${p.packs})</button>` : ""}<button type="button" class="btn small ghost cyan tgp-close">Chiudi</button></div>`;
+    <div class="tgc-bar">${p.packs ? `<button type="button" class="btn small yellow" data-action="tgc-pack" data-pack="${p.pack}">Sbusta ancora (${p.packs})</button>` : ""}<button type="button" class="btn small ghost cyan tgp-close">Chiudi</button></div>`;
   $(".tgp-close", p.el).addEventListener("click", () => tgcPullEnd());
   ($(`[data-action="tgc-pack"]`, p.el) || $(".tgp-close", p.el)).focus();
 }

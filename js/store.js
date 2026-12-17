@@ -291,12 +291,16 @@ window.Store = (() => {
 
   // ---------- Cyberpunk TGC (bustine e collezioni, supabase/tgc.sql) ----------
   // Nel cloud le collezioni si leggono filtrate dal database e cambiano solo con le sue funzioni (tgc_open, tgc_buy, tgc_grant, tgc_give).
-  // In locale le stesse regole girano qui: extra è la funzione che estrae le carte (tgc_open) o il prezzo (tgc_buy).
+  // In locale le stesse regole girano qui: extra è la funzione che estrae le carte (tgc_open) o { price, name } per lo storico degli acquisti (tgc_buy).
   const tgcUser = () => cloud ? (session && session.user ? String(session.user.email || "").toLowerCase() : "") : (gm ? "gm@locale" : "giocatore@locale");
   async function tgcRows() {
     if (cloud) {
       if (!session) return [];
-      const { data, error } = await sb.from("tgc_players").select("email,packs,opened,cards,last");
+      let { data, error } = await sb.from("tgc_players").select("email,packs,stock,opened,cards,last");
+      if (error && error.code === "42703") {   // manca la colonna stock: sul database c'è ancora il tgc.sql con una sola bustina
+        ({ data, error } = await sb.from("tgc_players").select("email,packs,opened,cards,last"));
+        if (data) data.old = true;
+      }
       if (error) throw error;
       return data;
     }
@@ -313,23 +317,25 @@ window.Store = (() => {
     if (pc && !gm && owner !== tgcUser()) throw new Error("Questo personaggio non è tuo");
     const email = fn === "tgc_open" ? tgcUser() : fn === "tgc_buy" ? owner || tgcUser() : args.p_email, key = "tgc:" + email;
     const p = (await tx("records", "readonly", s => s.get(key))) || { _key: key, _col: "tgc", email, packs: 0, opened: 0, cards: {}, last: [] };
+    // le bustine del Set base sono in packs, quelle degli altri set in stock { tipo: quante }
+    const kind = args.p_pack || "base", have = kind === "base" ? p.packs : +(p.stock || {})[kind] || 0, put = n => { if (kind === "base") p.packs = n; else p.stock = { ...p.stock, [kind]: n }; };
     let out = null;
     if (fn === "tgc_open") {
-      if (p.packs < 1) throw new Error("Non hai bustine da aprire");
+      if (have < 1) throw new Error("Non hai bustine da aprire");
       const { cards, god } = extra(), fresh = cards.filter(c => !p.cards[c]);
       cards.forEach(c => { p.cards[c] = (p.cards[c] || 0) + 1; });
-      p.packs--; p.opened++; p.last = [{ at: new Date().toISOString(), cards, fresh, ...(god ? { god } : {}) }, ...p.last].slice(0, 10);
-      out = { cards, fresh, god, packs: p.packs };
+      put(have - 1); p.opened++; p.last = [{ at: new Date().toISOString(), pack: kind, cards, fresh, ...(god ? { god } : {}) }, ...p.last].slice(0, 10);
+      out = { cards, fresh, god, packs: have - 1 };
     } else if (fn === "tgc_buy") {
       const e = pc, money = Number(e && e.gear && e.gear.money) || 0;
       if (!e || e.kind !== "pg") throw new Error("Personaggio non trovato");
-      if (money < extra) throw new Error("Non ci sono abbastanza eddies");
-      e.gear.money = money - extra;
-      e.gear.log = [...(e.gear.log || []), { at: new Date().toISOString(), id: "tgc", name: args.p_packs === 1 ? "Bustina TGC" : "Box di bustine TGC", type: "tgc", cost: extra, qty: args.p_packs }];
+      if (money < extra.price) throw new Error("Non ci sono abbastanza eddies");
+      e.gear.money = money - extra.price;
+      e.gear.log = [...(e.gear.log || []), { at: new Date().toISOString(), id: "tgc", name: extra.name, type: "tgc", cost: extra.price, qty: args.p_packs }];
       await save("entries", e);
-      p.packs += args.p_packs;
+      put(have + args.p_packs);
     } else if (!gm) throw new Error("Solo un GM può farlo");
-    else if (fn === "tgc_grant") p.packs = Math.max(0, p.packs + args.p_packs);
+    else if (fn === "tgc_grant") put(Math.max(0, have + args.p_packs));
     else { const n = Math.max(0, (p.cards[args.p_card] || 0) + args.p_delta); if (n) p.cards[args.p_card] = n; else delete p.cards[args.p_card]; }
     await tx("records", "readwrite", s => s.put(p));
     return out;

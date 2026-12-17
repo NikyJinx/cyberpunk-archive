@@ -192,16 +192,17 @@ Le schede di tutti i PG (e degli NPC con la fazione «Party») affiancate: HP co
 
 ### 🃏 Cyberpunk TGC — `// TRADING_CARD_FEED`
 Le carte da collezione della campagna: ogni account ha la sua collezione e le sue bustine.
-- **La mia collezione**: le carte ottenute, con le copie (×2…), i filtri Ottenute / Doppioni / Mancanti e la ricerca. Le carte che mancano restano coperte, con il solo numero: vale anche per i GM.
-- **Sbusta**: una bustina ha 5 carte (3 Common, 1 Uncommon e una quinta: Uncommon 35%, Rare o Rare alternativa 38%, Super Rare 17%, Special Super Rare 7%, Braindance 3%). Nel 15% delle bustine una Common lascia il posto a una seconda carta estratta con le stesse percentuali. Si strappa con un clic, ogni clic scopre una carta, «Salta» porta al resoconto con tutte e cinque. Le carte entrano in collezione appena la bustina si apre, quindi chiudendo a metà non si perde niente. Sotto ci sono le ultime 10 bustine.
-- **Comprare bustine**: nella stessa scheda, 25 eb l'una o 225 eb il box da 10. Un giocatore compra solo con i PG collegati al suo account (campo **Giocatore** della scheda); il GM può comprare per qualsiasi PG, e le bustine vanno al giocatore di quella scheda (al GM, se la scheda non ne ha uno). Gli eddies si scalano dalla scheda e la spesa finisce nello storico degli acquisti, dove però non si può annullare. Le carte restano all'account, non al personaggio.
-- **🔒 Database carte** (solo GM): tutte le carte e chi le possiede, le bustine di ogni giocatore (−1, +1, +5, +1 a tutti) e la collezione di ciascuno, dove si può dare o togliere una singola carta. Compaiono gli account collegati a un PG (campo **Giocatore**), i GM e chi ha già ricevuto qualcosa.
-- Le **Variant** (carte di Mouse in stili speciali, cartella `tgc/set-2-mouse/`) escono dalle stesse bustine, ognuna con la sua rarità.
-- **Per attivarlo** (una volta sola, dopo `schema.sql`): su Supabase apri *SQL Editor*, incolla tutto `supabase/tgc.sql` e premi *Run*. Se si aggiungono carte o si cambiano probabilità o prezzi (`TGC_PACK`) in `js/ui/tgc.js`, si rilancia `node tools/tgc-sql.js` e si riesegue il file: collezioni e bustine restano.
+- **La mia collezione**: le carte ottenute, con le copie (×2…), i filtri per set e Ottenute / Doppioni / Mancanti e la ricerca. Le carte che mancano restano coperte, con il solo numero: vale anche per i GM.
+- **Sbusta**: ci sono due tipi di bustina, da scegliere in alto. Quella del **Set base** ha 5 carte (3 Common, 1 Uncommon e una quinta: Uncommon 35%, Rare o Rare alternativa 38%, Super Rare 17%, Special Super Rare 7%, Braindance 3%). Nel 15% delle bustine una Common lascia il posto a una seconda carta estratta con le stesse percentuali. Quella di **Guerra tra Gang** ha 4 carte: le prime tre possono essere di qualsiasi rarità (Common 53%, Uncommon 31,5%, Rare 9%, Rare alternativa 3,5%, Super Rare 2%, Special Super Rare 0,8%, Braindance 0,2%), la quarta è sempre almeno Uncommon (68,6%, 18%, 7%, 4,4%, 1,6%, 0,4%). La bustina si strappa con un clic, ogni clic scopre una carta, «Salta» porta al resoconto con tutte le carte. Le carte entrano in collezione appena la bustina si apre, quindi chiudendo a metà non si perde niente. Sotto ci sono le ultime 10 bustine.
+- **Comprare bustine**: nella stessa scheda: Set base 25 eb l'una o 225 eb il box da 10, Guerra tra Gang 50 eb o 450 eb. Un giocatore compra solo con i PG collegati al suo account (campo **Giocatore** della scheda); il GM può comprare per qualsiasi PG, e le bustine vanno al giocatore di quella scheda (al GM, se la scheda non ne ha uno). Gli eddies si scalano dalla scheda e la spesa finisce nello storico degli acquisti, dove però non si può annullare. Le carte restano all'account, non al personaggio.
+- **🔒 Database carte** (solo GM): tutte le carte e chi le possiede, le bustine di ogni giocatore (−1, +1, +5, +1 a tutti, per ogni tipo) e la collezione di ciascuno, dove si può dare o togliere una singola carta. Compaiono gli account collegati a un PG (campo **Giocatore**), i GM e chi ha già ricevuto qualcosa.
+- Le **Variant** (carte di Mouse in stili speciali, cartella `tgc/set-2-mouse/`) escono dalle bustine del Set base, ognuna con la sua rarità.
+- **Per attivarlo** (dopo `schema.sql`, e di nuovo quando il file cambia): su Supabase apri *SQL Editor*, incolla tutto `supabase/tgc.sql` e premi *Run*. Se si aggiungono carte o si cambiano probabilità o prezzi (`TGC_PACKS`) in `js/ui/tgc.js`, si rilancia `node tools/tgc-sql.js` e si riesegue il file: collezioni e bustine restano.
 - L'estrazione la fa il database e nessuno può scrivere direttamente nelle collezioni. Le immagini delle carte però sono file pubblici del sito: la pagina non le mostra, ma chi cerca nel repository le trova.
 - **Set base**: le Puma Girls (Mouse, Pantera, Doc Mittens, Tigress, Lynx), sei carte ciascuna: Rare, due Rare alternative, Super Rare (SR), Special Super Rare (SSR) e Braindance. In più 5 carte di coppia (Super Rare), 5 ritratti «Sovraccarico» (Special Super Rare), la carta di gruppo (Braindance), i 3 Demoni (Rare), i 12 Black ICE, 5 armi esotiche, 6 luoghi e 24 quartieri (Uncommon), i 15 programmi del manuale base e 30 oggetti di Night City (Common).
 - **Variant**: 3 carte di Mouse in stili speciali, numerate a parte: Graffiti (Super Rare), Acquerello (Special Super Rare) e Mosaico (Braindance).
-- Ogni pacchetto ha la sua numerazione (001/136…), in ordine di rarità: Common, Uncommon, Rare, Rare alternativa, Super Rare, Special Super Rare, Braindance. Il numero è anche stampato sulla carta.
+- **Guerra tra Gang**: 42 carte sulle gang di Night City: 8 oggetti (Common), 8 stemmi e 4 territori contesi (Uncommon), la firma di ogni gang (8 Rare), le Puma Girls infiltrate (5 Rare alternative), «La via di fuga» (5 Super Rare), il trittico di origami «Il volo del drago» (3 Special Super Rare) e «Nove vite» (Braindance). Sono in `tgc/gang/`.
+- Ogni set ha la sua numerazione (001/136…), in ordine di rarità: Common, Uncommon, Rare, Rare alternativa, Super Rare, Special Super Rare, Braindance. Il numero è anche stampato sulla carta.
 - Un clic ingrandisce una carta ottenuta: si inclina con il puntatore; dalle Rare in su è olografica ed esce dalla cornice in rilievo, e le più rare hanno animazioni proprie. Nei luoghi e nei quartieri pulsano le luci (strato `luci-N.webp`). Con le frecce si passa da una all'altra.
 
 ### 🔒 Area GM — `// GM_ONLY_CHANNEL`
@@ -300,7 +301,7 @@ Un sito **statico**, senza framework e senza fase di build: HTML, CSS e JavaScri
 | `netarch` | architetture NET del GM (sempre segrete) |
 | `netview` | copia pubblica di un'architettura: solo i piani rivelati |
 
-Fuori da `records` ci sono le tabelle di Cyberpunk TGC (`supabase/tgc.sql`): `tgc_players` (bustine e carte di ogni account, la leggono il proprietario e i GM) e `tgc_cards` (catalogo per l'estrazione). Non sono comprese nel backup JSON.
+Fuori da `records` ci sono le tabelle di Cyberpunk TGC (`supabase/tgc.sql`): `tgc_players` (bustine e carte di ogni account, la leggono il proprietario e i GM), `tgc_cards` (catalogo per l'estrazione) e `tgc_packs` (tipi di bustina con prezzi e probabilità, li leggono solo le funzioni del database). In `tgc_players` le bustine del Set base sono in `packs`, quelle degli altri set in `stock`. Non sono comprese nel backup JSON.
 
 In `meta` ci sono anche `rules` (munizioni e stati), `nethb` (Black ICE e Demoni homebrew) e `cyberhb` (cyberware custom).
 
@@ -357,7 +358,7 @@ supabase/tgc.sql        bustine e collezioni di Cyberpunk TGC (generato da tools
 tools/tgc-sql.js        riscrive supabase/tgc.sql dal catalogo di js/ui/tgc.js
 tools/suno-import.js    importa le playlist Suno come tracce
 tools/lista-import.js   converte una lista di schede in testo in un file importabile
-tgc/                    carte da collezione: miniature (mini-N.webp) e pagina animata di ogni personaggio (index.html?carta=N); in tgc/common/, tgc/net/, tgc/ice/, tgc/esotiche/, tgc/luoghi/ e tgc/quartieri/ le carte ferme (N.webp); bustina.webp e retro.webp
+tgc/                    carte da collezione: miniature (mini-N.webp) e pagina animata di ogni personaggio (index.html?carta=N); in tgc/common/, tgc/net/, tgc/ice/, tgc/esotiche/, tgc/luoghi/ e tgc/quartieri/ le carte ferme (N.webp); bustina.webp e retro.webp; tgc/gang/ è il set Guerra tra Gang, con la sua bustina
 music/                  file audio pubblicati con il sito
 ```
 

@@ -431,7 +431,7 @@ document.addEventListener("click", async ev => {
     case "dice-close": closeDrawer(); break;
     case "tgc-open": tgcOpen(+el.dataset.i, el); break;
     case "tgc-pack": tgcPackOpen(el); break;
-    case "tgc-buy": tgcBuy(+el.dataset.n); break;
+    case "tgc-buy": tgcBuy(+el.dataset.n, el.dataset.pack); break;
     case "tgc-filter": tgcUi[el.dataset.k] = el.dataset.v; route(); break;
     case "tgc-grant": tgcGrant(el); break;
     case "tgc-give": tgcGive(el); break;

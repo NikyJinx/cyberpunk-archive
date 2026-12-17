@@ -1,6 +1,6 @@
 # Guerra tra Gang: piano del set
 
-Set di espansione da 42 carte, più 4 Glitched segrete fuori numerazione (come nel set base). Qui ci sono le immagini di partenza, le bozze e gli strumenti: le carte finite stanno in `tgc/gang/`. Il set **non è ancora collegato** alla collezione del sito (`js/ui/tgc.js`).
+Set di espansione da 42 carte, più 4 Glitched segrete fuori numerazione (come nel set base). Qui ci sono le immagini di partenza, le bozze e gli strumenti: le carte finite stanno in `tgc/gang/`. Il set è collegato alla collezione del sito (`js/ui/tgc.js`); per attivare le bustine va rieseguito `supabase/tgc.sql` su Supabase.
 
 ## Carte
 | N. | Rarità | Stato | File |
@@ -55,7 +55,7 @@ Un ricordo da esplorare, diverso da tutte le altre carte: niente livelli, il dis
 
 ## Da fare dopo le carte
 - Grafica della bustina: fatta (`bustina.webp`, 780×1300 come quella del set base; si rifà con `strumenti/bustina.html`, che usa i livelli delle Rare alternativa come sagome nere: niente spoiler).
-- Collegamento a `js/ui/tgc.js`, nuovo `supabase/tgc.sql` (da rieseguire a mano su Supabase), README, `?v=` in `index.html`.
+- Collegamento al sito: fatto (`TGC_PACKS` in `js/ui/tgc.js`). **Prima** si esegue `supabase/tgc.sql` su Supabase, **poi** si pubblica. Finché il file non è eseguito il sito mostra solo la bustina del Set base.
 - Idea per il futuro: scambiare i doppioni con una carta nuova della stessa rarità.
 
 ## Strumenti
