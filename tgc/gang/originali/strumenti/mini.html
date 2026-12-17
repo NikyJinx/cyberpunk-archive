@@ -1,0 +1,1 @@
+<body><script>(async()=>{for(let i=0;i<5;i++){const b=await createImageBitmap(await(await fetch('out/m'+i+'.png')).blob());const c=new OffscreenCanvas(608,726);c.getContext('2d').drawImage(b,0,0,608,726);await fetch('/save/mini-'+(i+1)+'.webp',{method:'POST',body:await c.convertToBlob({type:'image/webp',quality:.86})})}})()</script>

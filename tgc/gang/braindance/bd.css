@@ -1,0 +1,38 @@
+/* Braindance «Nove vite»: la carta orizzontale. Tutto il disegno è in un canvas (bd.js); qui scritte, farfalle e pulsanti */
+dialog:has(.bd){--l:min(82vw,104vh,1080px);width:var(--l);height:calc(var(--l)*5/7);max-width:none;max-height:none}
+.bd{position:absolute;left:50%;top:50%;width:var(--l);aspect-ratio:7/5;transform:translate(-50%,-50%);container-type:inline-size;color:#fff;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+/* sempre orizzontale; sugli schermi stretti è larga quanto lo schermo, con le scritte più grandi */
+.bd .in{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;transition:none;animation:none!important}
+.bd canvas,.bd .ripiego{position:absolute;left:-14.2857%;top:-20%;width:128.5714%;height:140%;pointer-events:none}
+/* senza WebGL: l'immagine ferma, con le scritte già dentro */
+.bd .ripiego{left:-5.714%;top:-9%;width:111.43%;height:120%}.bd:has(.ripiego) :is(.far,.n-ttl,.n-sub,.n-mot,.nastro,.hs){display:none}
+.bd .vetro{position:absolute;inset:2.43cqw}
+.bd .hs{position:absolute;inset:0;padding:0;border:0;background:none;cursor:zoom-in;clip-path:polygon(var(--p))}
+.bd .hs:focus{outline:none}.bd.dentro .hs{visibility:hidden}
+.bd .esci{position:absolute;inset:0;border:0;padding:0;background:none;cursor:zoom-out;visibility:hidden}.bd.dentro .esci{visibility:visible}.bd .esci:focus-visible{outline:.4cqw solid #fff;outline-offset:-1cqw}
+/* farfalle: seguono la stessa inquadratura del canvas */
+.bd .far{position:absolute;inset:2.43cqw;pointer-events:none;transform-origin:0 0;transition:opacity .25s;opacity:0}.bd.acceso .far{opacity:1}.bd.dentro .far{opacity:0}.bd.dentro[data-g="4"] .far{opacity:1}
+.bd .f{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:1;margin:calc(var(--w)*-.5);transition:translate 1.6s cubic-bezier(.3,.1,.3,1),scale 1.6s}
+.bd.dentro[data-g="4"] .f,.bd.completo .f{translate:var(--vx) var(--vy);scale:1.35}
+.bd .f b{position:absolute;inset:0;animation:bd-vola var(--t) steps(14) infinite var(--d)}.bd .f i{position:absolute;inset:0;background:url(farfalle.webp) var(--c) 0/300% 100%;animation:bd-ali .6s steps(3) infinite alternate var(--d)}
+@keyframes bd-vola{0%,100%{transform:translate(0,0) rotate(-7deg)}30%{transform:translate(22%,-38%) rotate(9deg)}65%{transform:translate(-26%,-14%) rotate(-12deg)}}@keyframes bd-ali{from{transform:scaleX(1)}to{transform:scaleX(.42)}}
+/* scritte */
+.bd .n-ttl,.bd .n-sub,.bd .n-mot,.bd .voci,.bd .nastro{position:absolute;left:0;right:0;text-align:center;pointer-events:none;transition:opacity .18s}
+.bd .n-ttl{bottom:-2.6cqw;font:400 10.4cqw/1 Bungee,Orbitron,sans-serif;letter-spacing:.01em;transform:translateZ(5cqw) rotate(-2deg)}
+.bd .n-ttl span{display:inline-block;color:#fff;-webkit-text-stroke:2cqw #08060a;paint-order:stroke fill;filter:drop-shadow(.7cqw .7cqw 0 #ff0096) drop-shadow(-.5cqw -.35cqw 0 #00d0ff)}
+.bd .n-sub{top:-1.7cqw;transform:translateZ(4cqw) rotate(1deg)}.bd .n-sub span,.bd .n-mot span{display:inline-block;background:#08060a;border:.28cqw solid #fff;padding:.35cqw 1.5cqw;font:400 1.9cqw/1.2 Bungee,Orbitron,sans-serif;letter-spacing:.14em}
+.bd .n-mot{bottom:-6.9cqw;transform:translateZ(4cqw)}.bd .n-mot span{font:700 2.1cqw/1.25 Rajdhani,sans-serif;letter-spacing:.02em}
+.bd .n-ttl,.bd .n-sub,.bd .n-mot{opacity:0}.bd.acceso .n-ttl,.bd.acceso .n-sub,.bd.acceso .n-mot{opacity:1}.bd.acceso .n-ttl span{animation:bd-timbro .3s steps(5) backwards}.bd.acceso .n-sub span{animation:bd-timbro .24s .15s steps(4) backwards}.bd.acceso .n-mot span{animation:bd-timbro .24s .25s steps(4) backwards}
+.bd.dentro .n-ttl,.bd.dentro .n-sub,.bd.dentro .n-mot{opacity:0}
+@keyframes bd-timbro{from{opacity:0;transform:scale(2.1) rotate(5deg)}}
+.bd .voci{bottom:2.2cqw;display:flex;flex-direction:column;align-items:center;gap:.9cqw;transform:translateZ(6cqw);opacity:0}.bd.dentro .voci{opacity:1}
+.bd .voci span{background:#fff;color:#08060a;border:.45cqw solid #08060a;padding:.5cqw 1.8cqw;font:700 2.9cqw/1.15 Rajdhani,sans-serif;transform:rotate(-1.2deg);box-shadow:.7cqw .7cqw 0 var(--tinta);animation:bd-timbro .22s steps(4) backwards .45s}.bd .voci span+span{transform:rotate(1deg) translateX(5cqw);animation-delay:1.25s}
+.bd .nastro{left:auto;right:4.4cqw;top:4.2cqw;display:flex;align-items:center;gap:.8cqw;font:700 2cqw/1 "Share Tech Mono",monospace;background:#08060a;padding:.8cqw 1.1cqw;transform:translateZ(3cqw)}
+.bd .nastro[hidden],html.ferma .nastro{display:none}.bd[data-g="2"] .voci{top:13cqw;bottom:auto;left:5cqw;right:auto;align-items:flex-start}
+.bd .nastro i{width:1.5cqw;height:1.5cqw;border:.3cqw solid currentColor;color:var(--q)}.bd .nastro i.visto{background:currentColor}
+@media(prefers-reduced-motion:reduce){.bd *{animation:none!important;transition:none!important}}
+/* carta aperta: le altre sotto si fermano */
+html:has(#big[open]) main *,html:has(#big[open]) main *::before,html:has(#big[open]) main *::after,.lontana *,.lontana *::before,.lontana *::after{animation-play-state:paused!important}
+/* nella galleria: ferma, si apre con un tocco */
+.posa{display:block;width:min(100%,720px);margin-top:34px;padding:0;border:0;background:none;cursor:zoom-in}.posa img{display:block;width:100%;height:auto}.posa:focus-visible{outline:3px solid #e8ff2e;outline-offset:6px}
+@media(max-width:700px){dialog:has(.bd){--l:92vw}.bd .voci span{font-size:4.6cqw}.bd .nastro{font-size:3cqw}.bd .n-mot span{font-size:3.4cqw}.bd .n-mot{bottom:-9cqw}.bd .n-sub span{font-size:2.8cqw}}
