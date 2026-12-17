@@ -58,7 +58,7 @@ Le probabilità della bustina sono definitive. Mancano 8 carte:
 Il branch si pubblica (unione su `main`) solo quando lo dice l'utente.
 
 ### Prompt della Braindance
-Stile: anime cyberpunk molto colorato e contrastato; ai bordi il ricordo si rompe in blocchi di colore. Carta **orizzontale**, l'unica del set: di lato nell'album, dritta quando si apre.
+Stile: locandina anime d'azione, linee grezze a pennello, colori piatti e accesi con una sola ombra netta; ogni gruppo sta su una macchia di colore diversa. Carta **orizzontale**, l'unica del set: di lato nell'album, dritta quando si apre.
 
 Gruppi: Mouse con Echo e Pantera che le guarda gelosa, John con Doc Mittens, Kaide con Tigress, Nana con Lynx.
 
@@ -67,25 +67,25 @@ Da allegare: `fogli/cinque-ragazze.png` (Image 1) e `fogli/quattro-pg.png` (Imag
 ```text
 Image 1 is a CHARACTER SHEET with five women, numbered 1 to 5. Image 2 is a CHARACTER SHEET with four people, lettered A to D. Keep all nine recognizable: faces, hair, ears, helmet, clothes, cybernetic arms. Do not mix features, do not add or remove anyone. Ignore the drawing styles, numbers, letters and backgrounds of the sheets: redraw everyone in one single style.
 
-Horizontal 3:2, wide shot. STYLE: modern cyberpunk ANIME key visual, hand drawn. Bold angular ink lines, hard two tone cel shading, big flat shapes of pure saturated color, deep black shadows. Extreme color contrast: acid yellow against violet, hot magenta against cyan, toxic green against red. Expressive faces, energetic poses, slightly tilted camera, strong depth. Not photorealistic, not 3D, no soft gradients.
+Horizontal 3:2. STYLE: explosive hand drawn ACTION ANIME poster. ROUGH black ink lines, uneven and scratchy, very thick on the outside and broken inside, with visible sketch strokes and fast hatching. Simple angular shapes, sharp pointed hair, big expressive eyes and mouths. FLAT pure colors with only ONE hard edged shadow, no gradients on skin or clothes, no rendering, no texture, no glow blur. Exaggerated perspective: huge hands and objects close to us, small figures far away. Looks like a 2D animator's drawing, NOT a detailed digital painting, NOT semi realistic, NOT 3D.
 
-SCENE: a loud party night in a cyberpunk crew's hideout. Exactly nine friends, mixed in small groups at different distances, everyone busy, nobody posing or looking at us. Every face clearly visible, no one covering anyone else.
+COLOR: the background is not a normal room, it is made of big flat flame shaped splashes of pure color, one for each group, clashing hard against each other with ragged brush edges and some bare white paper: hot magenta, acid yellow, toxic green, electric cyan, blood orange. Black shapes cut between them.
 
-FOREGROUND LEFT, the biggest figures: 1 (purple hair, cat ears, green jacket) and D (long pink and blue hair, black tank top, mechanical right hand) sit side by side on the back of a sofa, laughing shoulder to shoulder, sharing one pair of headphones; D sings into a fork like a microphone.
+CYBERPUNK: inside the color splashes, drawn in rough line and only one or two colors, a street gang hideout: thick bundles of hanging cables, stacked broken monitors, blank neon signs, ventilation pipes, a robot arm, a motorcycle, skyscrapers behind a broken window. Chrome is drawn with hard black and white reflections.
 
-CENTER, behind them: 2 (blue cat helmet, face never visible) stands alone, stiff, arms crossed, helmet turned straight toward 1 and D, clearly jealous: the lights of the helmet burn red instead of cyan and a can is crushed in one fist, soda spraying out.
+SCENE: a wild party. Exactly nine friends in small groups at very different sizes, everyone in motion, nobody posing or looking at us. Every face clearly visible, no one covering anyone else.
 
-FOREGROUND RIGHT: B (short black hair with magenta tips, yellow glasses, goatee, black and yellow jacket) sits on a crate, serious and embarrassed, while 4 (short dark hair, orange tabby ears, metal arms, orange backpack) bandages his knuckles and scolds him with a smile.
+FOREGROUND LEFT, biggest figures, on the MAGENTA splash: 1 (purple hair, cat ears, green jacket) and D (long pink and blue hair, black tank top, mechanical right hand) laughing with mouths wide open, shoulder to shoulder; D thrusts a fork toward us like a microphone, huge in perspective.
 
-BACKGROUND LEFT: A (messy green hair, purple paint around the eyes, black leather jacket with skull patches) and 3 (auburn hair, black leather jacket) arm wrestle across a table, both grinning, noodle boxes flying into the air.
+CENTER, on the BLOOD ORANGE splash: 2 (blue cat helmet, face never visible) alone, arms crossed, helmet turned straight toward 1 and D, furious with jealousy: helmet lights burning red, a can crushed in one fist, soda exploding, a jagged flame shaped aura behind.
 
-BACKGROUND RIGHT: C (blue and pink bob hair, black vest, butterfly tattoo, one mechanical arm) sends tiny glowing mechanical butterflies toward 5 (orange and green hair, green cat headphones), who lies upside down on an armchair and touches one with her finger.
+FOREGROUND RIGHT, big figures, on the ACID YELLOW splash: B (short black hair with magenta tips, yellow glasses, goatee, black and yellow jacket) sitting on a crate, stiff and embarrassed, while 4 (short dark hair, orange tabby ears, metal arms, orange backpack) pulls a bandage tight around his fist and scolds him.
 
-SMALL DETAILS: a glowing chip, a red clown nose, a blank price tag and plastic vampire fangs on the table.
+BACK LEFT, on the TOXIC GREEN splash: A (messy green hair, purple paint around the eyes, black leather jacket with skull patches) and 3 (auburn hair, black leather jacket) arm wrestling, teeth clenched in huge grins, the table cracking, noodles flying.
 
-LIGHT: magenta neon from the left, cyan neon from a rainy window on the right, one acid yellow lamp in the middle. It is a recorded memory: only at the outer edges the drawing breaks into sharp colored blocks and scan lines.
+BACK RIGHT, on the ELECTRIC CYAN splash: C (blue and pink bob hair, black vest, butterfly tattoo, one mechanical arm) launches small mechanical butterflies at 5 (orange and green hair, green cat headphones), who hangs upside down from an armchair, bored, catching one between two fingers.
 
-No text, no border, no signature, no weapons, no extra people.
+No text, no letters on the signs, no border, no signature, no weapons, no extra people.
 ```
 
 ### Proposte da confermare
