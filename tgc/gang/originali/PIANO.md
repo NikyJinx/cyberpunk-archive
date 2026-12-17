@@ -60,7 +60,7 @@ Il branch si pubblica (unione su `main`) solo quando lo dice l'utente.
 ### Prompt della Braindance
 Stile: locandina anime d'azione, linee grezze a pennello, colori piatti e accesi con una sola ombra netta; ogni gruppo sta su una macchia di colore diversa. Carta **orizzontale**, l'unica del set: di lato nell'album, dritta quando si apre.
 
-Gruppi: Mouse con Echo e Pantera che le guarda gelosa, John con Doc Mittens che gli spiega un cyberware, Kaide con Tigress, Nana con Lynx.
+Gruppi: Mouse ed Echo che cantano insieme allo stesso microfono, Pantera che le guarda gelosa, John con Doc Mittens che gli spiega un cyberware, Kaide con Tigress, Nana con Lynx.
 
 Da allegare: `fogli/cinque-ragazze.png` (Image 1) e `fogli/quattro-pg.png` (Image 2: A Kaide, B John, C Nana, D Echo).
 
@@ -75,9 +75,9 @@ CYBERPUNK: inside the color splashes, drawn in rough line and only one or two co
 
 SCENE: a wild party. Exactly nine friends in small groups at very different sizes, everyone in motion, nobody posing or looking at us. Every face clearly visible, no one covering anyone else.
 
-FOREGROUND LEFT, biggest figures, on the MAGENTA splash: 1 (purple hair, cat ears, green jacket) and D (long pink and blue hair, black tank top, mechanical right hand) laughing with mouths wide open, shoulder to shoulder; D thrusts a fork toward us like a microphone, huge in perspective.
+FOREGROUND LEFT, biggest figures, on the MAGENTA splash: 1 (purple hair, cat ears, green jacket) and D (long pink and blue hair, black tank top, mechanical right hand) SINGING A DUET, cheek to cheek, mouths wide open, having the time of their lives. D holds one real stage microphone in her mechanical right hand, between their two mouths, and they both sing into it; 1 has one arm around D's shoulders and the other fist in the air. The microphone does not cover their faces.
 
-CENTER, on the BLOOD ORANGE splash: 2 (blue cat helmet, face never visible) alone, arms crossed, helmet turned straight toward 1 and D, furious with jealousy: helmet lights burning red, a can crushed in one fist, soda exploding, a jagged flame shaped aura behind.
+CENTER, on the BLOOD ORANGE splash: 2 (blue cat helmet, face never visible) stands alone, a few steps behind 1 and D. She is STARING AT 1 AND D: head and shoulders turned to the left, the front of the helmet pointing directly at the two singers, not at us and not at anyone else. She is furious with jealousy: helmet lights burning red, one fist on her hip, the other crushing a can, soda exploding, a jagged flame shaped aura behind.
 
 FOREGROUND RIGHT, big figures, on the ACID YELLOW splash: B (short black hair with magenta tips, yellow glasses, goatee, black and yellow jacket) leans in with raised eyebrows, fascinated, yellow glasses sliding down his nose, looking at an opened cybernetic forearm on a crate, its plates lifted to show pistons and colored wires; 4 (short dark hair, orange tabby ears, metal arms, orange backpack) explains it with enthusiasm, pointing at the mechanism with a small screwdriver. Nobody is injured, no bandages.
 
@@ -85,7 +85,7 @@ BACK LEFT, on the TOXIC GREEN splash: A (messy green hair, purple paint around t
 
 BACK RIGHT, on the ELECTRIC CYAN splash: C (blue and pink bob hair, black vest, butterfly tattoo, one mechanical arm) launches small mechanical butterflies at 5 (orange and green hair, green cat headphones), who hangs upside down from an armchair, bored, catching one between two fingers.
 
-No text, no letters on the signs, no border, no signature, no weapons, no extra people.
+Every person has exactly two arms. Only one microphone in the whole image. No text, no letters on the signs, no border, no signature, no weapons, no extra people.
 ```
 
 ### Proposte da confermare
