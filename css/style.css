@@ -3044,6 +3044,9 @@ fieldset.cy-edit.nested { margin-left: 28px; margin-top: -6px; border-left: 3px 
 .tgc-swap .ar { align-self: center; font-size: 24px; color: var(--yellow); }
 .tgc-step { margin: 22px 0 12px; font-size: 15px; }
 .tgc-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 14px; max-height: 520px; overflow-y: auto; padding: 12px; border: 1px solid var(--line); }
+.tgc-picks h4 { grid-column: 1 / -1; margin: 8px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.tgc-picks h4:first-child { margin-top: 0; }
+.tgc-picks h4.miss { color: var(--green); }
 .tgc-pick { padding: 8px; background: var(--bg-2); border: 1px solid transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .tgc-pick:hover { border-color: var(--line); }
 .tgc-pick.on { border-color: var(--yellow); box-shadow: 0 0 0 1px var(--yellow); }
