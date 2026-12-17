@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guerra tra Gang</title>
-<link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Knewave&family=Rye&family=Rubik+Dirt&family=UnifrakturCook:wght@700&family=Pirata+One&family=Bungee&family=Limelight&family=Shrikhand&family=Cinzel+Decorative:wght@900&family=Orbitron:wght@700;900&family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Knewave&family=Rye&family=Rubik+Dirt&family=UnifrakturCook:wght@700&family=Pirata+One&family=Bungee&family=Limelight&family=Shrikhand&family=Cinzel+Decorative:wght@900&family=Chango&family=Orbitron:wght@700;900&family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
 body{margin:0;background:#0d0b10;color:#f6effc;font:500 17px/1.45 Rajdhani,"Segoe UI",sans-serif;overflow-x:clip}
@@ -169,9 +169,9 @@ html.solo{color-scheme:dark;background:none!important}html.solo body{background:
 /* ferma: per le miniature */
 html.ferma .cel,html.ferma .gl{opacity:0}html.ferma *,html.ferma *::before,html.ferma *::after{animation:none!important}
 </style><link rel="stylesheet" href="braindance/bd.css"><link rel="stylesheet" href="trittico/tr.css"><link rel="stylesheet" href="glitched/gl.css"></head><body>
-<main><h1>Guerra tra Gang</h1><p>Otto gang, una sola città.</p><h3>Glitched</h3><div class="errori" id="errori"></div><h3>Braindance</h3><button type="button" class="posa" id="posa" aria-label="Nove vite, Braindance"><img src="braindance/ferma.webp" width="1560" height="1200" alt=""></button><h3>Special Super Rare</h3><div class="trio" id="trio"></div><button type="button" class="apri3" id="apri3">Apri le tre carte unite</button><h3>Super Rare</h3><div class="grid" id="super"></div><h3>Rare alternativa</h3><div class="grid" id="grid"></div><h3>Rare</h3><div class="grid" id="rare"></div><h3>Uncommon</h3><div class="grid g4" id="unc"></div><h3>Common</h3><div class="grid g4" id="com"></div></main>
+<main><h1>Guerra tra Gang</h1><p>Otto gang, una sola città.</p><h3>Glitched</h3><div class="errori" id="errori"></div><button type="button" class="apri3" id="apri2">Apri Reef e Mei unite</button><h3>Braindance</h3><button type="button" class="posa" id="posa" aria-label="Nove vite, Braindance"><img src="braindance/ferma.webp" width="1560" height="1200" alt=""></button><h3>Special Super Rare</h3><div class="trio" id="trio"></div><button type="button" class="apri3" id="apri3">Apri le tre carte unite</button><h3>Super Rare</h3><div class="grid" id="super"></div><h3>Rare alternativa</h3><div class="grid" id="grid"></div><h3>Rare</h3><div class="grid" id="rare"></div><h3>Uncommon</h3><div class="grid g4" id="unc"></div><h3>Common</h3><div class="grid g4" id="com"></div></main>
 <dialog id="big" aria-label="Carta ingrandita"></dialog>
-<script src="braindance/bd.js"></script><script src="trittico/tr.js"></script><script src="glitched/gl.js"></script><script src="glitched/ndovai.js"></script><script src="glitched/aiken.js"></script>
+<script src="braindance/bd.js"></script><script src="trittico/tr.js"></script><script src="glitched/gl.js"></script><script src="glitched/ndovai.js"></script><script src="glitched/aiken.js"></script><script src="glitched/reef.js"></script><script src="glitched/mei.js"></script>
 <script>
 {
 const C=[
@@ -227,6 +227,7 @@ const bind=c=>{c.onpointermove=e=>{c.classList.add("hand");const r=c.getBounding
 // il trittico: una carta, oppure (k non dato) tutte e tre affiancate
 const apriTr=k=>{big.innerHTML=TR.html(k,k===undefined);big.showModal();return TR.monta(big.firstChild)};
 // la Braindance: si esce dal gruppo, poi dalla carta
+// le Glitched: una carta, oppure [2,3] Reef e Mei unite dal cavo
 const apriGl=i=>{big.innerHTML=GL.html(i);big.showModal();return GL.monta(big.firstChild,i)};
 const apriBd=()=>{big.innerHTML=BD.html();const x=big.firstChild;big.showModal();return BD.monta(x)};
 big.addEventListener("cancel",e=>{const x=big.querySelector(".bd");if(x&&x.bd&&x.bd.g>=0){e.preventDefault();x.bd.entra(-1)}});
@@ -251,7 +252,7 @@ addEventListener("keydown",e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&
 }else{
 const rare=document.getElementById("rare"),posa=document.getElementById("posa"),voce=c=>`<div>${card(c)}<h2>${c.n}</h2><p>${[c.g,c.s].filter(Boolean).join(" · ")}</p></div>`;grid.innerHTML=C.filter(c=>!c.q&&!c.s3&&!c.bd&&!c.tr&&!c.gz).map(voce).join("");document.getElementById("super").innerHTML=C.filter(c=>c.s3).map(voce).join("");rare.innerHTML=C.filter(c=>c.q).map(voce).join("");
 posa.onclick=apriBd;
-const errori=document.getElementById("errori");errori.innerHTML=GL.C.map((c,i)=>`<button type="button" aria-label="${c.n}, Glitched"><img src="mini-${23+i}.webp" width="608" height="726" alt=""></button>`).join("");[...errori.children].forEach((b,i)=>b.onclick=()=>apriGl(i));
+const errori=document.getElementById("errori");errori.innerHTML=GL.C.map((c,i)=>`<button type="button" aria-label="${c.n}, Glitched"><img src="mini-${23+i}.webp" width="608" height="726" alt=""></button>`).join("");[...errori.children].forEach((b,i)=>b.onclick=()=>apriGl(i));document.getElementById("apri2").onclick=()=>apriGl([2,3]);
 const trio=document.getElementById("trio");trio.innerHTML=TR.C.map((c,i)=>`<button type="button" aria-label="${c.n}: ${c.s}, Special Super Rare"><img src="mini-${20+i}.webp" width="608" height="726" alt=""></button>`).join("");[...trio.children].forEach((b,i)=>b.onclick=()=>apriTr(i));document.getElementById("apri3").onclick=()=>apriTr();
 for(const b of document.querySelectorAll("#grid .card,#rare .card,#super .card")){bind(b);b.onclick=()=>{big.innerHTML=card(C.find(c=>c.k===b.dataset.k));const x=big.firstChild;bind(x);x.onclick=()=>big.close();big.showModal()}}
 const apre=h=>{big.innerHTML=h;const x=big.firstChild;bind(x);x.onclick=()=>big.close();big.showModal()};

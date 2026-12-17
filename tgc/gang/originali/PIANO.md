@@ -13,7 +13,7 @@ Set di espansione da 42 carte, più 4 Glitched segrete fuori numerazione (come n
 | 34–38 | Super Rare: «La via di fuga» | fatte | `index.html?carta=13…17`, `super-rare/`, `mini-14…18` |
 | 39–41 | Special Super Rare: «Il volo del drago», trittico di origami | fatte | `index.html?carta=19…21`, `trittico/`, `mini-20…22` |
 | 42 | Braindance: «Nove vite», le cinque e i quattro PG a una festa nella base, orizzontale | fatta | `index.html?carta=18`, `braindance/`, `mini-19` |
-| segrete | 4 Glitched: Ndo'vai, Aiken, Reef, Mai | Ndo'vai e Aiken fatte, due da generare | `index.html?carta=22…23`, `glitched/`, `mini-23…24` |
+| segrete | 4 Glitched: Ndo'vai, Aiken, Reef, Mei | fatte | `index.html?carta=22…25`, `glitched/`, `mini-23…26` |
 
 Gang: Maelstrom, Tyger Claws, Bozos, Scavvers, Inquisitors, Philharmonic Vampyres, Piranhas, Prime Time Players.
 
@@ -62,10 +62,10 @@ Un ricordo da esplorare, diverso da tutte le altre carte: niente livelli, il dis
 In `strumenti/` gli script usati per ritagliare i livelli e montare le carte (Python con numpy ed Edge). Vanno copiati in una cartella fuori dal repository, con le immagini in `src/` e una cartella `out/`. `comfyui-super-rare.json` è il workflow di prova per Qwen Image Edit.
 
 ## Riprendere il lavoro
-Le probabilità della bustina sono definitive. Mancano solo 2 Glitched:
+Le probabilità della bustina sono definitive. Le carte sono tutte fatte:
 - **39–41**: montate.
 - **42**: montata. Prima di pubblicarla, chiedere l'ok ai giocatori dei PG.
-- **Glitched**: Ndo'vai e Aiken montate. Reef e Mai: prompt pronti qui sotto, da generare.
+- **Glitched**: montate tutte e quattro.
 
 Il branch si pubblica (unione su `main`) solo quando lo dice l'utente.
 
@@ -103,10 +103,10 @@ Every person has exactly two arms. Only one microphone in the whole image. No te
 ### Proposte da confermare
 Foglio delle cinque ragazze: `fogli/cinque-ragazze.png` (1 Mouse, 2 Pantera, 3 Tigress, 4 Doc Mittens, 5 Lynx).
 
-**Glitched** (deciso): Ndo'vai, Aiken, Reef e Mai, con la stessa idea del set base («Questa carta non esiste», cornice rotta a scacchi magenta e neri) e un guasto diverso per ognuno. Servono le immagini. Il repository è pubblico: niente segreti del GM nelle immagini, nei nomi o nelle frasi.
+**Glitched** (deciso): Ndo'vai, Aiken, Reef e Mei, con la stessa idea del set base («Questa carta non esiste», cornice rotta a scacchi magenta e neri) e un guasto diverso per ognuno. Servono le immagini. Il repository è pubblico: niente segreti del GM nelle immagini, nei nomi o nelle frasi.
 
 ### Le quattro Glitched
-Motore comune in `glitched/gl.js`; ogni carta è una voce di `GL.C` con il suo shader (esempio: `glitched/ndovai.js`). Ritagli `strumenti/l_nd.py` e `l_ai.py`, prova a istanti precisi `glprova.py`, miniatura `glfoto.py`.
+Motore comune in `glitched/gl.js`; ogni carta è una voce di `GL.C` con il suo shader (esempio: `glitched/ndovai.js`). Ritagli `strumenti/l_nd.py`, `l_ai.py` e `l_rm.py`, prova a istanti precisi `glprova.py`, miniatura `glfoto.py`.
 Cornice rotta, scritte, cuori e scacchi del glitch si aggiungono nel montaggio, animati. Riferimenti in `fogli/png-*.jpg`; quello di Ndo'vai non è nel repository perché sembra un'illustrazione già pubblicata altrove.
 
 | | Guasto | Nella carta | Frase |
@@ -114,7 +114,7 @@ Cornice rotta, scritte, cuori e scacchi del glitch si aggiungono nel montaggio, 
 | Ndo'vai | Fuori strada | l'auto sfonda la cornice, dallo squarcio entra la sabbia | «Ndo'vai.» |
 | Aiken | Scacco | gli scacchi del glitch diventano la sua scacchiera, le pedine le sposta lei | «Non esiste. Quindi costa il doppio.» |
 | Reef | Fuori scala | l'immagine salta a colonne, come un equalizzatore; il cavo esce a destra | «Prova, prova. Si vede?» |
-| Mai | In diretta | la carta è un telefono in live, cuori e notifiche escono dalla cornice; il cavo di Reef entra da sinistra | «Siamo in diretta? SIAMO IN DIRETTA!» |
+| Mei | In diretta | la carta è un telefono in live, cuori e notifiche escono dalla cornice; il cavo di Reef entra da sinistra | «Siamo in diretta? SIAMO IN DIRETTA!» |
 
 **Ndo'vai**
 ```text
@@ -138,9 +138,9 @@ SCENE: she sits behind a chessboard seen from slightly above, leaning toward us,
 Both metal hands have five fingers. Face clearly visible. No text, no numbers, no logos, no frame, no extra people.
 ```
 
-Reef e Mai si sono scambiati la giacca: lui ha addosso quella di lei, lei quella di lui. A ogni prompt si allegano tutte e due le immagini, prima quella del personaggio della carta.
+Reef e Mei si aprono anche unite (`GL.html([2,3])`): il cavo passa da una carta all'altra. Nella sua c'è un adesivo con il viso di lei, in quella di lei un suo messaggio in chat. Si sono scambiati la giacca: lui ha addosso quella di lei, lei quella di lui. A ogni prompt si allegano tutte e due le immagini, prima quella del personaggio della carta.
 
-**Reef** (allegare prima Reef, poi Mai)
+**Reef** (allegare prima Reef, poi Mei)
 ```text
 Two attached images. IMAGE 1 is the character: same young man, dark brown skin, spiky black hair with shaved lines on the side, black stud earring, black zipped high-neck top, fingerless gloves. IMAGE 2 is used ONLY for one garment: the oversized windbreaker with black, cream and yellow patches. Do not draw the person of image 2.
 
@@ -153,7 +153,7 @@ SCENE: he stands behind a huge sound mixing desk seen from the front, laughing o
 Only one person. Clean readable outline around him, thick yellow rim light. Both hands have five fingers. Face clearly visible, natural skin tone readable. No text, no logos, no frame.
 ```
 
-**Mai** (allegare prima Mai, poi Reef)
+**Mei** (allegare prima Mei, poi Reef)
 ```text
 Two attached images. IMAGE 1 is the character: same adult woman, long straight black hair with strings of small beads, big gold hoop earrings, black t-shirt, necklaces, black nails and rings, blue jeans. IMAGE 2 is used ONLY for one garment: the black jacket with the high open collar and shoulder straps. Do not draw the person of image 2.
 
