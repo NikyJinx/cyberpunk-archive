@@ -67,7 +67,7 @@ Vertical 3:4. A frame from a recorded memory: realistic, cinematic, warm, like a
 
 SCENE: late night in a cyberpunk crew's hideout. Exactly nine people around a big round table, seen from slightly above. They are talking, relaxed, nobody is posing or looking at us.
 
-BACK ROW, from left to right: the purple haired woman with cat ears telling a story with big gestures; the one with the blue cat helmet, arms crossed, listening; the brown haired woman with one orange ear, laughing; the tall one with wild hair and leather jacket, leaning over the table; the green haired one with headphones, feet up, half asleep.
+BACK ROW, from left to right: woman 1 (purple hair, cat ears, green jacket) telling a story with big gestures; woman 2 (blue cat helmet, face never visible), arms crossed, listening; woman 4 (short dark hair, orange tabby ears, metal arms), laughing; woman 3 (auburn hair, black leather jacket), leaning over the table; woman 5 (orange and green hair, green cat headphones), feet up, half asleep.
 
 FRONT ROW, from left to right, seen from the side or three quarters so their faces are visible: [PG 1]; [PG 2]; [PG 3]; [PG 4].
 
@@ -77,3 +77,12 @@ LIGHT: one warm lamp above the table, cyan and magenta neon from a rainy window 
 
 No text, no border, no signature, no weapons pointed, no extra people.
 ```
+
+### Proposte da confermare
+Foglio delle cinque ragazze: `fogli/cinque-ragazze.png` (1 Mouse, 2 Pantera, 3 Tigress, 4 Doc Mittens, 5 Lynx).
+
+**Trittico 39–41, «Il ritrovo»**: una sola immagine 21:9 tagliata in tre, Art Nouveau con foglia d'oro. Alba su un cavalcavia abbandonato, con il pickup di Tigress al centro.
+- 39 Mouse e Pantera, 40 Tigress, 41 Doc Mittens e Lynx.
+
+**Glitched, «Gang sbagliata»**: un errore ha assegnato i PG alle gang. Da confermare che siano gli stessi quattro del set base.
+- Kaide nei Piranhas, John negli Inquisitors (che odiano il cromo), Echo nei Prime Time Players, Nana in una nona gang che non esiste.
