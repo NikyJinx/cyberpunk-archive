@@ -3,7 +3,7 @@ dialog:has(.bd){--l:min(82vw,104vh,1080px);width:var(--l);height:calc(var(--l)*5
 .bd{position:absolute;left:50%;top:50%;width:var(--l);aspect-ratio:7/5;transform:translate(-50%,-50%);container-type:inline-size;color:#fff;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 /* telefono dritto: la carta resta coricata, per vederla grande si gira il telefono */
 @media(max-aspect-ratio:1/1){dialog:has(.bd){--l:min(114vw,82vh);width:calc(var(--l)*5/7);height:var(--l)}dialog .bd{transform:translate(calc(-50% + 2.4vw),-50%) rotate(90deg)}}
-.bd .in{position:absolute;inset:0;transform-style:preserve-3d;transform:perspective(220cqw) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) rotate(var(--rz,0deg));transition:none;animation:none!important}
+.bd .in{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;transition:none;animation:none!important}
 .bd canvas,.bd .ripiego{position:absolute;left:-14.2857%;top:-20%;width:128.5714%;height:140%;pointer-events:none}
 /* senza WebGL: l'immagine ferma, con le scritte già dentro */
 .bd .ripiego{left:-5.714%;top:-9%;width:111.43%;height:120%}.bd:has(.ripiego) :is(.far,.n-ttl,.n-sub,.n-mot,.nastro,.hs){display:none}
@@ -15,7 +15,7 @@ dialog:has(.bd){--l:min(82vw,104vh,1080px);width:var(--l);height:calc(var(--l)*5
 .bd .far{position:absolute;inset:2.43cqw;pointer-events:none;transform-origin:0 0;transition:opacity .25s;opacity:0}.bd.acceso .far{opacity:1}.bd.dentro .far{opacity:0}.bd.dentro[data-g="4"] .far{opacity:1}
 .bd .f{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:1;margin:calc(var(--w)*-.5);transition:translate 1.6s cubic-bezier(.3,.1,.3,1),scale 1.6s}
 .bd.dentro[data-g="4"] .f,.bd.completo .f{translate:var(--vx) var(--vy);scale:1.35}
-.bd .f b{position:absolute;inset:0;animation:bd-vola var(--t) steps(14) infinite var(--d)}.bd .f i{position:absolute;inset:0;background:url(farfalle.webp) var(--c) 0/300% 100%;animation:bd-ali .42s steps(4) infinite alternate var(--d)}
+.bd .f b{position:absolute;inset:0;animation:bd-vola var(--t) steps(14) infinite var(--d)}.bd .f i{position:absolute;inset:0;background:url(farfalle.webp) var(--c) 0/300% 100%;animation:bd-ali .6s steps(3) infinite alternate var(--d)}
 @keyframes bd-vola{0%,100%{transform:translate(0,0) rotate(-7deg)}30%{transform:translate(22%,-38%) rotate(9deg)}65%{transform:translate(-26%,-14%) rotate(-12deg)}}@keyframes bd-ali{from{transform:scaleX(1)}to{transform:scaleX(.42)}}
 /* scritte */
 .bd .n-ttl,.bd .n-sub,.bd .n-mot,.bd .voci,.bd .nastro{position:absolute;left:0;right:0;text-align:center;pointer-events:none;transition:opacity .18s}
@@ -32,5 +32,7 @@ dialog:has(.bd){--l:min(82vw,104vh,1080px);width:var(--l);height:calc(var(--l)*5
 .bd .nastro[hidden],html.ferma .nastro{display:none}.bd[data-g="2"] .voci{top:13cqw;bottom:auto;left:5cqw;right:auto;align-items:flex-start}
 .bd .nastro i{width:1.5cqw;height:1.5cqw;border:.3cqw solid currentColor;color:var(--q)}.bd .nastro i.visto{background:currentColor}
 @media(prefers-reduced-motion:reduce){.bd *{animation:none!important;transition:none!important}}
+/* carta aperta: le altre sotto si fermano */
+html:has(#big[open]) main *,html:has(#big[open]) main *::before,html:has(#big[open]) main *::after,.lontana *,.lontana *::before,.lontana *::after{animation-play-state:paused!important}
 /* nella galleria: ferma, si apre con un tocco */
 .posa{display:block;width:min(100%,720px);margin-top:34px;padding:0;border:0;background:none;cursor:zoom-in}.posa img{display:block;width:100%;height:auto}.posa:focus-visible{outline:3px solid #e8ff2e;outline-offset:6px}

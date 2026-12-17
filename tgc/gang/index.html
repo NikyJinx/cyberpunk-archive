@@ -252,6 +252,8 @@ for(const[id,dir,n]of[["unc","uncommon",12],["com","common",8]]){
 const f=(i,g)=>`<button class="card st" data-i="${i}" style="--d:${-i*.7}s" aria-label="Carta ${(id==="unc"?8:0)+i} di 42"><span class="in"><img src="${dir}/${g?"":"mini-"}${i}.webp" alt="">${id==="unc"?`<img src="${dir}/luci-${i}.webp" alt="">`:""}</span></button>`,box=document.getElementById(id);
 box.innerHTML=Array.from({length:n},(_,i)=>f(i+1)).join("");for(const b of box.children){bind(b);b.onclick=()=>apre(f(+b.dataset.i,1))}}
 }
+// le carte fuori dallo schermo stanno ferme
+const vista=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle("lontana",!e.isIntersecting)),{rootMargin:"80px"});document.querySelectorAll("main .card").forEach(c=>vista.observe(c));
 big.onclick=e=>{if(e.target===big)big.close()};
 }
 </script></body></html>
