@@ -1,0 +1,24 @@
+/* Trittico «Il volo del drago»: carte pop-up di origami (tr.js). Si aprono da sole o tutte e tre affiancate */
+dialog:has(.tr){--l:min(80vw,56vh,620px);width:var(--l);height:calc(var(--l)*1.4);max-width:none;max-height:none}
+dialog:has(.tr.tutte){--l:min(30vw,56vh,620px);width:calc(var(--l)*3)}
+.tr{position:absolute;inset:0;color:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;border:0;padding:0;background:none;font:inherit;display:block;width:100%;height:100%}
+.tr:focus{outline:none}.tr:focus-visible{outline:3px solid #ffd35a;outline-offset:12px}
+.tr .in{position:absolute;inset:0;display:flex;transform-style:preserve-3d;will-change:transform;transition:none;animation:none!important}
+.tr .c{position:relative;flex:1;aspect-ratio:5/7;container-type:inline-size;display:block}
+.tr canvas,.tr .ripiego{position:absolute;left:-11.945%;top:-7.317%;width:123.891%;height:114.634%;pointer-events:none}
+.tr.tutte .c:nth-child(2){z-index:1}
+.tr .t-n,.tr .t-s,.tr .t-d{position:absolute;left:-10%;right:-10%;text-align:center;pointer-events:none;opacity:0}
+.tr.aperta .t-n,.tr.aperta .t-s,.tr.aperta .t-d{opacity:1}
+.tr .t-n{bottom:-6.4cqw;font:900 15cqw/1 Orbitron,sans-serif;letter-spacing:.02em}
+/* le lettere sono strisce di carta dorata piegate in diagonale */
+.tr .t-n.lungo{font-size:10.2cqw;bottom:-4.8cqw}
+.tr .t-n b{display:inline-block;background:linear-gradient(112deg,#fff3c4 0 22%,#f0a52c 22% 41%,#ffd76a 41% 63%,#d9542b 63% 82%,#ffc14a 82%);-webkit-background-clip:text;background-clip:text;color:#0000;filter:drop-shadow(0 .5cqw 0 #5c1420) drop-shadow(0 1.3cqw 1cqw #000a);transform-origin:50% 100%}
+.tr.aperta .t-n b{animation:tr-su .42s cubic-bezier(.2,1.5,.4,1) calc(var(--i)*.06s) backwards}@keyframes tr-su{from{transform:scaleY(0) skewX(-14deg)}}
+.tr .t-s{top:-2.4cqw}.tr .t-s span,.tr .t-d span{display:inline-block;background:#0b1230;border:.5cqw solid #ffd35a;padding:.9cqw 2.8cqw;font:700 4cqw/1.2 Rajdhani,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.tr .t-d{bottom:-14cqw}.tr .t-d span{font-size:4.3cqw;letter-spacing:.01em;text-transform:none}
+.tr.aperta .t-s span,.tr.aperta .t-d span{animation:tr-su .3s .35s backwards}
+.tr:has(.ripiego) :is(.t-n,.t-s,.t-d){display:none}
+@media(prefers-reduced-motion:reduce){.tr *{animation:none!important}}
+/* nella galleria: i tre quadri fermi, attaccati */
+.trio{display:flex;margin:34px 0 0;max-width:980px}.trio button{flex:1;padding:0;border:0;background:none;cursor:zoom-in;margin:0 -8.5%}.trio img{display:block;width:100%;height:auto;pointer-events:none}.trio button:nth-child(2){z-index:1}.trio button:focus-visible{outline:3px solid #ffd35a}
+.apri3{margin-top:14px;padding:10px 18px;border:1px solid #ffd35a;background:none;color:#ffd35a;font:700 16px Rajdhani,sans-serif;cursor:pointer}.apri3:hover{background:#ffd35a;color:#0d0b10}

@@ -11,7 +11,7 @@ Set di espansione da 42 carte, più 4 Glitched segrete fuori numerazione (come n
 | 21–28 | Rare: la firma di ogni gang | fatte | `index.html?carta=0…7`, `rare/`, `mini-1…8` |
 | 29–33 | Rare alternativa: Puma Girls infiltrate | fatte | `index.html?carta=8…12`, `mini-9…13` |
 | 34–38 | Super Rare: «La via di fuga» | fatte | `index.html?carta=13…17`, `super-rare/`, `mini-14…18` |
-| 39–41 | Special Super Rare: il ritrovo, trittico che si unisce in una scena | solo l'idea, da confermare | |
+| 39–41 | Special Super Rare: «Il volo del drago», trittico di origami | fatte | `index.html?carta=19…21`, `trittico/`, `mini-20…22` |
 | 42 | Braindance: «Nove vite», le cinque e i quattro PG a una festa nella base, orizzontale | fatta | `index.html?carta=18`, `braindance/`, `mini-19` |
 | segrete | 4 Glitched: NPC importanti della campagna | da scegliere gli NPC | |
 
@@ -25,7 +25,11 @@ La copertura è saltata e ognuna scappa da sola. Ogni carta ha una tecnica diver
 - **Tigress**, Fuori catalogo: olio a spatola.
 - **Lynx**, Prima luce: luce cinematografica.
 
-La fuga è già raccontata qui: per il trittico 39–41 la proposta è **il ritrovo** delle cinque all'alba. Per la Braindance serve uno stile diverso da quello di Lynx.
+
+## Special Super Rare, «Il volo del drago»
+Di notte, sul tetto della base, le cinque fanno volare un drago-aquilone di origami che attraversa le tre carte: **Coda** (Mouse e Pantera), **Filo** (Tigress), **Scintilla** (Lynx e Doc Mittens).
+- Carte pop-up: si aprono e le figure si alzano dalle pieghe. Il puntatore è la luce e sposta le ombre. Toccando la carta il drago si sveglia.
+- Si aprono da sole o unite, con il drago continuo. Motore comune in `trittico/tr.js`; i livelli si rifanno con `strumenti/l_tr.py`.
 
 ## Braindance, «Nove vite»
 Un ricordo da esplorare, diverso da tutte le altre carte: niente livelli, il disegno è uno shader WebGL (`braindance/bd.js`).
@@ -58,8 +62,8 @@ Un ricordo da esplorare, diverso da tutte le altre carte: niente livelli, il dis
 In `strumenti/` gli script usati per ritagliare i livelli e montare le carte (Python con numpy ed Edge). Vanno copiati in una cartella fuori dal repository, con le immagini in `src/` e una cartella `out/`. `comfyui-super-rare.json` è il workflow di prova per Qwen Image Edit.
 
 ## Riprendere il lavoro
-Le probabilità della bustina sono definitive. Mancano 7 carte:
-- **39–41**: serve l'ok al ritrovo all'alba e uno stile di riferimento.
+Le probabilità della bustina sono definitive. Mancano solo le 4 Glitched:
+- **39–41**: montate.
 - **42**: montata. Prima di pubblicarla, chiedere l'ok ai giocatori dei PG.
 - **Glitched**: da scegliere i quattro NPC importanti della campagna.
 
@@ -98,8 +102,5 @@ Every person has exactly two arms. Only one microphone in the whole image. No te
 
 ### Proposte da confermare
 Foglio delle cinque ragazze: `fogli/cinque-ragazze.png` (1 Mouse, 2 Pantera, 3 Tigress, 4 Doc Mittens, 5 Lynx).
-
-**Trittico 39–41, «Il ritrovo»**: una sola immagine 21:9 tagliata in tre, Art Nouveau con foglia d'oro. Alba su un cavalcavia abbandonato, con il pickup di Tigress al centro.
-- 39 Mouse e Pantera, 40 Tigress, 41 Doc Mittens e Lynx.
 
 **Glitched** (deciso): quattro NPC importanti della campagna, da scegliere. Il repository è pubblico: niente segreti del GM nelle immagini, nei nomi o nelle frasi.
