@@ -318,10 +318,12 @@ const tgcGive = el => tgcSaveGm(el, [["tgc_give", { p_email: tgcUi.who, p_card: 
 const tgcIn = () => tgcData.board ? tgcData.board.trades.filter(t => !t.mine && t.ok) : [];
 const tgcPgName = id => { const e = state.entries.find(x => x.id === id); return e ? titleOf(e) : "Un altro giocatore"; };
 const tgcMini = (c, tag = "") => `<span class="tgc-pic"><img src="tgc/${esc(c.dir)}/mini-${c.i + 1}.webp" alt="" width="608" height="726" loading="lazy" decoding="async">${tag}</span><span class="tgc-cap"><b>${esc(c.name)}</b><small>${esc(c.style)}</small>${tgcBadge(c.rarity)}</span>`;
-// i doppioni fra cui scegliere, prima quelli che mancano a chi li riceve, poi dal più raro
-function tgcPickList(key, cards, missing, tag) {
-  const rank = c => Object.keys(TGC_RARITY).indexOf(c.rarity), l = cards.map(tgcById).filter(c => c && tgcInSet(c)).sort((a, b) => missing(b) - missing(a) || rank(b) - rank(a));
-  return l.length ? `<div class="tgc-picks">${l.map(c => { const on = tgcUi[key] === c.id; return `<button type="button" class="tgc-pick ${on ? "on" : ""}" aria-pressed="${on}" data-action="tgc-filter" data-k="${key}" data-v="${on ? "" : esc(c.id)}">${tgcMini(c, missing(c) ? `<span class="tgc-new">${tag}</span>` : "")}</button>`; }).join("")}</div>`
+// i doppioni fra cui scegliere in due gruppi: prima le carte che mancano a chi le riceve, sotto quelle che ha già. Dentro ogni gruppo, dal più raro
+function tgcPickList(key, cards, missing, tag, titles) {
+  const rank = c => Object.keys(TGC_RARITY).indexOf(c.rarity), l = cards.map(tgcById).filter(c => c && tgcInSet(c)).sort((a, b) => rank(b) - rank(a));
+  const tile = c => { const on = tgcUi[key] === c.id; return `<button type="button" class="tgc-pick ${on ? "on" : ""}" aria-pressed="${on}" data-action="tgc-filter" data-k="${key}" data-v="${on ? "" : esc(c.id)}">${tgcMini(c, missing(c) ? `<span class="tgc-new">${tag}</span>` : "")}</button>`; };
+  const group = (title, g, cls) => g.length ? `<h4 class="${cls}">${title} <small>${g.length}</small></h4>${g.map(tile).join("")}` : "";
+  return l.length ? `<div class="tgc-picks">${group(titles[0], l.filter(missing), "miss")}${group(titles[1], l.filter(c => !missing(c)), "")}</div>`
     : `<p class="hint">Nessun doppione${tgcUi.set === "all" ? "" : " in questo set"}.</p>`;
 }
 function tgcTradeView(me) {
@@ -341,8 +343,8 @@ function tgcTradeView(me) {
     <div class="section-title"><h2>Proponi uno scambio</h2></div>
     ${!my.length ? `<p class="hint">Non hai doppioni da scambiare: serve una carta in almeno due copie.</p>` : !who ? `<p class="hint">Per ora nessun altro giocatore ha doppioni.</p>` : `
     <div class="toolbar tgc-tools">${tgcFilters("tWith", who.pg, others.map(p => [p.pg, tgcPgName(p.pg), p.dupes.length]))}${tgcSetChips()}</div>
-    <h3 class="tgc-step">1 · Cosa vuoi da ${nome}</h3>${tgcPickList("tWant", who.dupes, c => !me.cards[c.id], "TI MANCA")}
-    <h3 class="tgc-step">2 · Cosa dai in cambio</h3>${tgcPickList("tGive", my, c => who.miss.includes(c.id), "NON CE L'HA")}
+    <h3 class="tgc-step">1 · Cosa vuoi da ${nome}</h3>${tgcPickList("tWant", who.dupes, c => !me.cards[c.id], "TI MANCA", ["Ti mancano", "Le hai già"])}
+    <h3 class="tgc-step">2 · Cosa dai in cambio</h3>${tgcPickList("tGive", my, c => who.miss.includes(c.id), "NON CE L'HA", [`Mancano a ${nome}`, `${nome} le ha già`])}
     <div class="tgc-deal${want || give ? " on" : ""}"><span>${give ? `Dai <b>${esc(give.name)}</b> (${esc(give.rarity)})` : "Scegli la carta da dare"} · ${want ? `ricevi <b>${esc(want.name)}</b> (${esc(want.rarity)})` : "scegli la carta da ricevere"}</span>
       <button type="button" class="btn yellow" data-action="tgc-propose" ${give && want && give !== want ? "" : "disabled"}>Proponi a ${nome}</button></div>`}`;
 }
