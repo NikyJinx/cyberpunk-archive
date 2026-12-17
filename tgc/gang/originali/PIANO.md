@@ -12,7 +12,7 @@ Set di espansione da 42 carte, più 4 Glitched segrete fuori numerazione (come n
 | 29–33 | Rare alternativa: Puma Girls infiltrate | fatte | `index.html?carta=8…12`, `mini-9…13` |
 | 34–38 | Super Rare: «La via di fuga» | fatte | `index.html?carta=13…17`, `super-rare/`, `mini-14…18` |
 | 39–41 | Special Super Rare: il ritrovo, trittico che si unisce in una scena | solo l'idea, da confermare | |
-| 42 | Braindance: le cinque e i quattro PG della crew a una festa nella base, orizzontale | fogli e prompt pronti, manca l'immagine | |
+| 42 | Braindance: «Nove vite», le cinque e i quattro PG a una festa nella base, orizzontale | fatta | `index.html?carta=18`, `braindance/`, `mini-19` |
 | segrete | 4 Glitched: NPC importanti della campagna | da scegliere gli NPC | |
 
 Gang: Maelstrom, Tyger Claws, Bozos, Scavvers, Inquisitors, Philharmonic Vampyres, Piranhas, Prime Time Players.
@@ -26,6 +26,14 @@ La copertura è saltata e ognuna scappa da sola. Ogni carta ha una tecnica diver
 - **Lynx**, Prima luce: luce cinematografica.
 
 La fuga è già raccontata qui: per il trittico 39–41 la proposta è **il ritrovo** delle cinque all'alba. Per la Braindance serve uno stile diverso da quello di Lynx.
+
+## Braindance, «Nove vite»
+Un ricordo da esplorare, diverso da tutte le altre carte: niente livelli, il disegno è uno shader WebGL (`braindance/bd.js`).
+- Si accende: linee nere su bianco, poi le cinque macchie di colore esplodono una dopo l'altra. Da accesa il tratto trema e gli sfondi bruciano.
+- Si tocca un gruppo per entrarci: Mouse ed Echo mandano onde dal microfono, Pantera vede tutto rosso, il braccio di John e Doc mostra i circuiti, con Kaide e Tigress la carta si inclina, con Nana e Lynx volano le farfalle.
+- Visti tutti e cinque, il ricordo è completo: la cornice si crepa e i colori escono dalla carta.
+- `mappa.webp` dice a quale gruppo appartiene ogni punto; si rifà con `strumenti/l_bd.py`. Senza WebGL si vede `ferma.webp`.
+- Facoltativo: con una o due varianti del disegno (bocche e braccia in altra posa) si può fare una vera animazione.
 
 ## Bustina
 - 4 carte: 3 libere, la quarta almeno Uncommon. Prezzo 50 eb, box da 10 a 450 eb.
@@ -50,9 +58,9 @@ La fuga è già raccontata qui: per il trittico 39–41 la proposta è **il ritr
 In `strumenti/` gli script usati per ritagliare i livelli e montare le carte (Python con numpy ed Edge). Vanno copiati in una cartella fuori dal repository, con le immagini in `src/` e una cartella `out/`. `comfyui-super-rare.json` è il workflow di prova per Qwen Image Edit.
 
 ## Riprendere il lavoro
-Le probabilità della bustina sono definitive. Mancano 8 carte:
+Le probabilità della bustina sono definitive. Mancano 7 carte:
 - **39–41**: serve l'ok al ritrovo all'alba e uno stile di riferimento.
-- **42**: fogli e prompt pronti qui sotto, manca l'immagine. Prima di pubblicarla, chiedere l'ok ai giocatori dei PG.
+- **42**: montata. Prima di pubblicarla, chiedere l'ok ai giocatori dei PG.
 - **Glitched**: da scegliere i quattro NPC importanti della campagna.
 
 Il branch si pubblica (unione su `main`) solo quando lo dice l'utente.

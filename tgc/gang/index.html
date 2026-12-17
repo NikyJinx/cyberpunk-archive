@@ -168,9 +168,10 @@ dialog .ttl{animation:timbro .35s .95s cubic-bezier(.2,1.6,.4,1) backwards}dialo
 html.solo{color-scheme:dark;background:none!important}html.solo body{background:none!important;overflow:hidden}html.solo main{display:none}html.solo dialog::backdrop{background:none}
 /* ferma: per le miniature */
 html.ferma .cel,html.ferma .gl{opacity:0}html.ferma *,html.ferma *::before,html.ferma *::after{animation:none!important}
-</style></head><body>
-<main><h1>Guerra tra Gang</h1><p>Otto gang, una sola città.</p><h3>Super Rare</h3><div class="grid" id="super"></div><h3>Rare alternativa</h3><div class="grid" id="grid"></div><h3>Rare</h3><div class="grid" id="rare"></div><h3>Uncommon</h3><div class="grid g4" id="unc"></div><h3>Common</h3><div class="grid g4" id="com"></div></main>
+</style><link rel="stylesheet" href="braindance/bd.css"></head><body>
+<main><h1>Guerra tra Gang</h1><p>Otto gang, una sola città.</p><h3>Braindance</h3><button type="button" class="posa" id="posa" aria-label="Nove vite, Braindance"><img src="braindance/ferma.webp" width="1560" height="1200" alt=""></button><h3>Super Rare</h3><div class="grid" id="super"></div><h3>Rare alternativa</h3><div class="grid" id="grid"></div><h3>Rare</h3><div class="grid" id="rare"></div><h3>Uncommon</h3><div class="grid g4" id="unc"></div><h3>Common</h3><div class="grid g4" id="com"></div></main>
 <dialog id="big" aria-label="Carta ingrandita"></dialog>
+<script src="braindance/bd.js"></script>
 <script>
 {
 const C=[
@@ -193,6 +194,7 @@ C.push(
 {s3:1,k:"sdo",n:"Doc Mittens",s:"In apnea",d:"Finalmente un po’ di silenzio.",a:"#57c7d4",b:"#ff5348"},
 {s3:1,k:"sti",n:"Tigress",s:"Fuori catalogo",d:"Non sono più in vendita.",a:"#ff8a2a",b:"#7fe3e0"},
 {s3:1,k:"sly",n:"Lynx",s:"Prima luce",d:"La bomba? Domani.",a:"#9dff3a",b:"#ff9a6a"});
+C.push({bd:1,k:"bd",n:"Nove vite"});   // 18: la Braindance ha una pagina sua, braindance/bd.js
 const im=n=>`<img src="${n}.webp" alt="">`,lay=(z,h)=>`<span class="lay ${z}">${h}</span>`,lum=k=>`<b class="lum ${k}"></b>`;
 const sr=n=>im("super-rare/"+n),bolle=[[56,2.6,4.6,0,3],[54.5,1.6,5.4,-1.3,-2],[57,3.4,6,-2.6,4],[55.5,1.3,4.2,-3.1,-3],[58,2,5.1,-3.9,2]].map(([l,w,t,d,v])=>`<b class="bol" style="--l:${l}%;--w:${w}cqw;--t:${t}s;--d:${d}s;--v:${v}cqw"></b>`).join("");
 const rim=n=>im("rare/"+n),cel=(c,r,c2,r2,t,d)=>`<b class="cel" style="left:${4.23+c*23.26}%;top:${2.92+r*15.9}%;--p:${(4.23+c2*23.26)/.7833}% ${(2.92+r2*15.9)/.852}%;--t:${t}s;--d:${d}s"></b>`;
@@ -222,9 +224,19 @@ const grid=document.getElementById("grid"),big=document.getElementById("big"),st
 const bind=c=>{c.onpointermove=e=>{c.classList.add("hand");const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,s=(a,b)=>c.style.setProperty(a,b);
  s("--x",x*100+"%");s("--y",y*100+"%");if(!still.matches){s("--ry",(x-.5)*24+"deg");s("--rx",(.5-y)*18+"deg")}};
  c.onpointerleave=()=>{["--x","--y","--rx","--ry"].forEach(p=>c.style.removeProperty(p));c.classList.remove("hand")}};
+// la Braindance: si esce dal gruppo, poi dalla carta
+const apriBd=()=>{big.innerHTML=BD.html();const x=big.firstChild;big.showModal();return BD.monta(x)};
+big.addEventListener("cancel",e=>{const x=big.querySelector(".bd");if(x&&x.bd&&x.bd.g>=0){e.preventDefault();x.bd.entra(-1)}});
 const Q=new URLSearchParams(location.search),N=Q.get("carta"),M=Q.get("mini");
-if(M!==null&&C[+M]){   // usata solo per fotografare la miniatura 608x726
+if(M!==null&&C[+M]&&C[+M].bd){
+document.documentElement.classList.add("solo","ferma");document.body.innerHTML=`<div class="foto" style="position:relative;--l:1400px;width:1800px;height:1400px">${BD.html()}</div>`;BD.monta(document.querySelector(".bd"),true);
+}else if(M!==null&&C[+M]){   // usata solo per fotografare la miniatura 608x726
 document.documentElement.classList.add("solo","ferma");document.body.innerHTML=`<div style="width:400px;margin:78px auto 0">${card(C[+M])}</div>`;
+}else if(N!==null&&C[+N]&&C[+N].bd){
+const su=window.parent!==window?window.parent:null;document.documentElement.classList.add("solo");
+Promise.all([BD.pronte(),document.fonts.ready]).catch(()=>0).then(()=>{apriBd();su&&su.tgcReady&&su.tgcReady()});
+big.addEventListener("close",()=>su&&su.tgcClose&&su.tgcClose());
+addEventListener("keydown",e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&su&&su.tgcStep){e.preventDefault();su.tgcStep(d)}});
 }else if(N!==null&&C[+N]){
 const su=window.parent!==window?window.parent:null,c=C[+N],t=document.createElement("div");document.documentElement.classList.add("solo");t.innerHTML=card(c);
 const apri=()=>{if(big.open)return;big.innerHTML=card(c);const x=big.firstChild;bind(x);x.onclick=()=>big.close();big.showModal();su&&su.tgcReady&&su.tgcReady()};
@@ -232,7 +244,8 @@ Promise.all([...t.querySelectorAll("img")].map(i=>i.decode().catch(()=>0)).conca
 big.addEventListener("close",()=>su&&su.tgcClose&&su.tgcClose());
 addEventListener("keydown",e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&su&&su.tgcStep){e.preventDefault();su.tgcStep(d)}});
 }else{
-const rare=document.getElementById("rare"),voce=c=>`<div>${card(c)}<h2>${c.n}</h2><p>${[c.g,c.s].filter(Boolean).join(" · ")}</p></div>`;grid.innerHTML=C.filter(c=>!c.q&&!c.s3).map(voce).join("");document.getElementById("super").innerHTML=C.filter(c=>c.s3).map(voce).join("");rare.innerHTML=C.filter(c=>c.q).map(voce).join("");
+const rare=document.getElementById("rare"),posa=document.getElementById("posa"),voce=c=>`<div>${card(c)}<h2>${c.n}</h2><p>${[c.g,c.s].filter(Boolean).join(" · ")}</p></div>`;grid.innerHTML=C.filter(c=>!c.q&&!c.s3&&!c.bd).map(voce).join("");document.getElementById("super").innerHTML=C.filter(c=>c.s3).map(voce).join("");rare.innerHTML=C.filter(c=>c.q).map(voce).join("");
+posa.onclick=apriBd;
 for(const b of document.querySelectorAll("#grid .card,#rare .card,#super .card")){bind(b);b.onclick=()=>{big.innerHTML=card(C.find(c=>c.k===b.dataset.k));const x=big.firstChild;bind(x);x.onclick=()=>big.close();big.showModal()}}
 const apre=h=>{big.innerHTML=h;const x=big.firstChild;bind(x);x.onclick=()=>big.close();big.showModal()};
 for(const[id,dir,n]of[["unc","uncommon",12],["com","common",8]]){
