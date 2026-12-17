@@ -138,24 +138,30 @@ SCENE: she sits behind a chessboard seen from slightly above, leaning toward us,
 Both metal hands have five fingers. Face clearly visible. No text, no numbers, no logos, no frame, no extra people.
 ```
 
-**Reef**
-```text
-Use the attached image as the character reference: same young man, dark brown skin, spiky black hair with shaved lines on the side, black stud earring, black jacket with a high open collar over a black zipped top, fingerless gloves. Do not copy its pose.
+Reef e Mai si sono scambiati la giacca: lui ha addosso quella di lei, lei quella di lui. A ogni prompt si allegano tutte e due le immagini, prima quella del personaggio della carta.
 
-Vertical 3:4. STYLE: risograph print with only four inks, fluorescent yellow, hot coral, teal and black, big halftone dots, slightly misregistered colors. His clothes stay black but separated from the background by a thick yellow and coral rim light.
+**Reef** (allegare prima Reef, poi Mai)
+```text
+Two attached images. IMAGE 1 is the character: same young man, dark brown skin, spiky black hair with shaved lines on the side, black stud earring, black zipped high-neck top, fingerless gloves. IMAGE 2 is used ONLY for one garment: the oversized windbreaker with black, cream and yellow patches. Do not draw the person of image 2.
+
+He is NOT wearing his own black jacket: he wears the patched windbreaker of image 2, open, clearly too small for him, sleeves pushed up to the elbows. Around one wrist he has a string of small beads wrapped like a bracelet. The patches have abstract shapes, no letters. Do not copy the poses.
+
+Vertical 3:4. STYLE: risograph print with only four inks, fluorescent yellow, hot coral, teal and black, big halftone dots, slightly misregistered colors.
 
 SCENE: he stands behind a huge sound mixing desk seen from the front, laughing out loud, full of energy, one hand pushing a fader up, the other holding one headphone cup to his ear. A thick coral audio cable comes out of the desk and leaves the image on the RIGHT side, at mid height. Behind him a wall of speakers, their membranes vibrating, concentric sound waves as bold graphic shapes.
 
-Clean readable outline around him. Face clearly visible, natural skin tone readable. No text, no logos, no frame, no extra people.
+Only one person. Clean readable outline around him, thick yellow rim light. Both hands have five fingers. Face clearly visible, natural skin tone readable. No text, no logos, no frame.
 ```
 
-**Mai**
+**Mai** (allegare prima Mai, poi Reef)
 ```text
-Use the attached image as the character reference: same adult woman, long straight black hair with strings of small beads, big gold hoop earrings, oversized windbreaker with black, cream and yellow patches, black t-shirt, necklaces, black nails and rings, blue jeans. Do not copy its pose or its serious expression. The patches and the t-shirt have abstract shapes, no letters.
+Two attached images. IMAGE 1 is the character: same adult woman, long straight black hair with strings of small beads, big gold hoop earrings, black t-shirt, necklaces, black nails and rings, blue jeans. IMAGE 2 is used ONLY for one garment: the black jacket with the high open collar and shoulder straps. Do not draw the person of image 2.
+
+She is NOT wearing her own patched windbreaker: she wears the black jacket of image 2, open, much too big for her, sleeves covering half of her hands. Big studio headphones hang around her neck. The t-shirt has abstract shapes, no letters. Do not copy the poses or her serious expression.
 
 Vertical 3:4. STYLE: glossy early 2000s pop sticker art, candy colors, shiny highlights, thick white outline around the character, holographic pink and sky blue background.
 
-SCENE: selfie point of view. She stretches one arm toward us as if holding the camera, sleeve and hand very large in perspective at the edge of the image, the other hand making a peace sign. Winking, huge contagious smile, hair and beads flying, jacket open and puffed by the movement. A thick coral audio cable enters the image from the LEFT side, at mid height, and is wrapped around her wrist like a bracelet. Around her only soft bubbles and sparkles, empty space near the borders.
+SCENE: selfie point of view. She stretches one arm toward us as if holding the camera, black sleeve and hand very large in perspective at the edge of the image, the other hand making a peace sign. Winking, huge contagious smile, hair and beads flying, jacket puffed by the movement. A thick coral audio cable enters the image from the LEFT side, at mid height, and is wrapped around her wrist like a bracelet. Around her only soft bubbles and sparkles, empty space near the borders.
 
-Both hands have five fingers. Face clearly visible. No text, no icons, no interface, no logos, no frame, no extra people.
+Only one person. Both hands have five fingers. Face clearly visible. No text, no icons, no interface, no logos, no frame.
 ```
