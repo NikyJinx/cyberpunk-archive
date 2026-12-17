@@ -6,7 +6,7 @@ const im=async n=>createImageBitmap(await(await fetch(n)).blob()),W=780,H=1300,T
 const K={};for(const n of["mo0","mo1","mo2","mo3","pa0","pa1","pa2","do0","do1","do2","do3","do4","do5","ly0","ly1","ly2","ti0","ti1","ti2"])K[n]=await im("pk/"+n+".webp");const vecchia=await im("out/bz0.webp");
 let s=11;const R=()=>(s=s*16807%2147483647)/2147483647;
 const c=new OffscreenCanvas(W,H),g=c.getContext("2d");g.imageSmoothingQuality="high";
-const C=[398,590];
+const C=[398,585];
 const jag=(a,b,j=13)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.round(l/19),o=[];for(let i=1;i<n;i++){const u=i/n,k=(R()-.5)*2*j;o.push([a[0]+(b[0]-a[0])*u-(b[1]-a[1])/l*k,a[1]+(b[1]-a[1])*u+(b[0]-a[0])/l*k])}return o};
 const P=[[430,60],[820,470],[640,1260],[130,1260],[-40,530]],raggi=P.map(p=>[C,...jag(C,p),p]);
 const ang={4:[-40,60],0:[820,60],1:[820,1260],3:[-40,1260]};
@@ -14,11 +14,11 @@ const spic=i=>{const a=raggi[i],b=raggi[(i+1)%5],p=[...a];if(ang[i])p.push(ang[i
 const via=(p,x=g)=>{x.beginPath();p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q))};
 // 4 Mouse, 0 Pantera, 1 Doc, 2 Lynx, 3 Tigress
 const met=(x,y,k)=>n=>g.drawImage(K[n],x,y,1086*k,1448*k);
-const S=[{z:4,bg:()=>{g.fillStyle="#c4000a";g.fillRect(0,0,W,H);met(-150,90,.62)("mo0")},f:met(-80,188,.52),l:["mo1","mo2"],ex:[[-60,60],[440,60],[470,400],[410,640],[-60,720]]},
-{z:0,bg:()=>{g.fillStyle="#f6f2ea";g.fillRect(0,0,W,H);met(250,65,.62)("pa0")},f:met(240,158,.52),l:["pa1"],ex:[[400,60],[840,60],[840,600],[600,600],[400,640],[330,540]]},
-{z:3,bg:()=>{g.fillStyle="#0d2a22";g.fillRect(0,0,W,H);met(-210,560,.6)("ti0")},f:met(-200,515,.54),l:["ti1","ti2"],ex:[[-60,470],[230,500],[420,640],[360,880],[300,1260],[-60,1260]]},
-{z:1,bg:()=>{g.fillStyle="#ffe600";g.fillRect(0,0,W,H);g.save();g.globalAlpha=.95;met(330,420,.6)("do4");g.restore()},f:met(296,396,.56),l:["do1","do2"],ex:[[250,380],[560,430],[840,430],[840,1260],[560,1260],[470,900],[250,700]]},
-{z:2,bg:()=>{g.fillStyle="#050505";g.fillRect(0,0,W,H);met(60,600,.6)("ly0")},f:met(62,572,.52),l:["ly1","ly2"],ex:[[120,1260],[130,960],[230,790],[430,740],[590,790],[660,960],[720,1260]]}];
+const S=[{z:4,bg:()=>{g.fillStyle="#c4000a";g.fillRect(0,0,W,H)},c:"#ff5a4a",e:[[186, 332, 11.0, 5, 0.1], [238, 345, 24.0, 5, 0.12]],o:[212,338],f:met(-44,241,0.43),l:["mo1","mo2"],ex:[[-60,60],[440,60],[470,400],[410,610],[200,560],[-60,540]]},
+{z:0,bg:()=>{g.fillStyle="#f6f2ea";g.fillRect(0,0,W,H);met(250,65,.62)("pa0")},c:"#ff8fc4",e:[[564, 352, 15.0, 5, 0.45], [616, 352, 15.0, 5, -0.45]],o:[590,352],f:met(313,211,0.43),l:["pa1"],ex:[[400,60],[840,60],[840,560],[620,560],[420,600],[330,520]]},
+{z:3,bg:()=>{g.fillStyle="#0d2a22";g.fillRect(0,0,W,H);g.fillStyle="#17906f";g.fillRect(0,0,W,H)},c:"#4dffc4",e:[[118, 679, 12.0, 5, 0.35], [166, 702, 13.0, 13, 0]],o:[142,690],f:met(-134,536,0.41),l:["ti1","ti2"],ex:[[-60,400],[300,400],[420,640],[360,900],[300,1260],[-60,1260]]},
+{z:1,bg:()=>{g.fillStyle="#ffe600";g.fillRect(0,0,W,H);},c:"#fff27a",e:[[621, 703, 13.0, 5, 0.1], [676, 697, 13.0, 5, -0.15]],o:[648,700],f:met(390,435,0.42),l:["do1","do2"],ex:[[250,380],[560,400],[840,400],[840,1260],[560,1260],[470,900],[250,700]]},
+{z:2,sag:[[318,880],[304,850],[322,792],[343,814],[368,801],[398,791],[421,752],[441,781],[470,797],[566,770],[522,803],[606,797],[534,828],[618,850],[538,857],[596,902],[528,892],[544,922],[562,945],[612,968],[650,1030],[690,1260],[10,1260],[48,1035],[88,975],[120,945],[212,890],[236,855],[286,932],[322,905]],bg:()=>{g.fillStyle="#8fe01c";g.fillRect(0,0,W,H)},c:"#d2ff5e",e:[[363, 884, 14.0, 5, -0.3], [407, 852, 14.0, 5, -0.45]],o:[385,868],f:met(142,626,0.43),l:["ly1","ly2"],ex:[[-20,1260],[20,900],[190,640],[620,640],[690,900],[740,1260]]}];
 g.save();g.beginPath();g.rect(0,T,W,B-T);g.clip();
 for(const q of S){g.save();via(spic(q.z));g.clip();q.bg();g.restore()}
 // retino da stampa sui fondi
@@ -31,11 +31,17 @@ const stella=(r1,r2,n,col,ro=0)=>{g.beginPath();for(let i=0;i<n*2;i++){const a=r
 stella(230,80,17,"#0a0608");stella(185,62,17,"#fff");stella(140,48,15,"#ffe600",.1);stella(90,30,13,"#ff2a1e",.2);
 // figure: escono un po' dal loro territorio
 for(const q of S){const o=new OffscreenCanvas(W,H),x=o.getContext("2d");const t=g.getTransform;for(const n of q.l){const d=g.drawImage;x.imageSmoothingQuality="high";const m=q.f.toString;const b=new OffscreenCanvas(W,H);const old=g.drawImage.bind(g);g.drawImage=(...a)=>x.drawImage(...a);q.f(n);g.drawImage=old}
- const k=new OffscreenCanvas(W,H),y=k.getContext("2d");via(q.ex,y);y.fill();x.globalCompositeOperation="destination-in";x.filter="blur(5px)";x.drawImage(k,0,0);x.filter="none";
- g.save();g.shadowColor="rgba(0,0,0,.75)";g.shadowBlur=16;g.shadowOffsetY=6;g.drawImage(o,0,0);g.restore()}
+ // sagoma nera con un filo di luce del colore della gang; si vedono solo gli occhi
+ if(q.sag){x.globalCompositeOperation="source-over";x.filter="none";via(q.sag,x);x.fill();x.globalCompositeOperation="destination-in";via(q.sag,x);x.fill()}
+ const tinta=col=>{const n=new OffscreenCanvas(W,H),y=n.getContext("2d");y.drawImage(o,0,0);y.globalCompositeOperation="source-in";y.fillStyle=col;y.fillRect(0,0,W,H);return n};
+ const buio=g.createRadialGradient(...q.o,20,...q.o,230);buio.addColorStop(0,"#08050a");buio.addColorStop(1,`color-mix(in srgb,${q.c} 13%,#08050a)`);const nero=tinta(buio),luce=tinta(q.c),f=new OffscreenCanvas(W,H),y=f.getContext("2d");
+ for(let a=0;a<12;a++)y.drawImage(luce,Math.cos(a*Math.PI/6)*2.8,Math.sin(a*Math.PI/6)*2.8);y.drawImage(nero,0,0);
+ const k=new OffscreenCanvas(W,H),m=k.getContext("2d");via(q.ex,m);m.fill();y.globalCompositeOperation="destination-in";y.filter="blur(5px)";y.drawImage(k,0,0);y.filter="none";
+ g.save();g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=18;g.drawImage(f,0,0);g.restore();
+ for(const[x,v,a,b,ro]of q.e){g.save();g.translate(x,v);g.rotate(ro);g.shadowColor=q.c;for(const bl of[26,12]){g.shadowBlur=bl;g.fillStyle=q.c;g.beginPath();g.ellipse(0,0,a,b,0,0,7);g.fill()}g.shadowBlur=0;g.fillStyle="#fff";g.beginPath();g.ellipse(0,0,a*.62,b*.55,0,0,7);g.fill();g.restore()}}
 // buio sopra e sotto per i titoli
 let d=g.createLinearGradient(0,T,0,300);d.addColorStop(0,"rgba(8,3,10,.95)");d.addColorStop(.55,"rgba(8,3,10,.6)");d.addColorStop(1,"rgba(8,3,10,0)");g.fillStyle=d;g.fillRect(0,T,W,220);
-d=g.createLinearGradient(0,960,0,B);d.addColorStop(0,"rgba(8,3,10,0)");d.addColorStop(.35,"rgba(8,3,10,.72)");d.addColorStop(1,"rgba(8,3,10,.97)");g.fillStyle=d;g.fillRect(0,930,W,270);
+d=g.createLinearGradient(0,930,0,B);d.addColorStop(0,"rgba(8,3,10,0)");d.addColorStop(.3,"rgba(8,3,10,.85)");d.addColorStop(1,"rgba(8,3,10,.97)");g.fillStyle=d;g.fillRect(0,930,W,270);
 g.restore();
 // titoli
 g.textAlign="center";g.textBaseline="alphabetic";
