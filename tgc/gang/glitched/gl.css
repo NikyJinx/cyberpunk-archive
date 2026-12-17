@@ -1,0 +1,18 @@
+/* Le quattro Glitched (gl.js): carte che non dovrebbero esistere */
+dialog:has(.gz){--l:min(74vw,56vh,620px);width:var(--l);height:calc(var(--l)*1.4);max-width:none;max-height:none}
+.gz{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer;container-type:inline-size;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.gz:focus{outline:none}.gz:focus-visible{outline:3px solid #e8ff2e;outline-offset:12px}
+.gz .in{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;transition:none;animation:none!important}
+.gz canvas,.gz .ripiego{position:absolute;left:-20%;top:-7.143%;width:140%;height:123.81%;pointer-events:none}
+.gz .g-s,.gz .g-n,.gz .g-d{position:absolute;pointer-events:none;opacity:0;white-space:nowrap}
+.gz .g-s{opacity:1;right:3cqw;top:-1.4cqw;padding:1.3cqw 2.4cqw 1.1cqw;background:#08000a;border:.6cqw solid #ff00dc;font:700 3.7cqw/1 "Share Tech Mono",monospace;text-shadow:-.35cqw 0 #ff00dc,.35cqw 0 #00f0ff}
+.gz .g-n{left:-10cqw;right:-10cqw;bottom:7.5cqw;text-align:center}.gz .g-n b{display:inline-block;font-weight:400}
+.gz .g-d{left:50%;bottom:-5.4cqw;transform:translateX(-50%);padding:1.2cqw 3.4cqw 1.3cqw;background:#08000a;border:.6cqw solid var(--a);font:700 4.6cqw/1.1 Rajdhani,sans-serif}
+.gz.nome .g-n,.gz.frase .g-d{opacity:1}
+.gz.nome .g-n b{animation:gl-su .38s cubic-bezier(.2,1.4,.4,1) calc(var(--i)*.05s) backwards}@keyframes gl-su{from{opacity:0;transform:translate(26cqw,7cqw) scale(2.4) skewX(-22deg)}}
+.gz.frase .g-d{animation:gl-frase .5s steps(4) backwards}@keyframes gl-frase{from{opacity:0}}
+.gz:has(.ripiego) :is(.g-s,.g-n,.g-d){display:none}
+@media(prefers-reduced-motion:reduce){.gz *{animation:none!important}}
+/* Ndo'vai: scritta da furgone anni '70 */
+.gz.ndovai{--a:#ff8a2b}.gz.ndovai .g-n{font:400 18.5cqw/1 Shrikhand,Orbitron,sans-serif;color:#ffe9bd;text-shadow:.4cqw .4cqw 0 #3a1010,-.4cqw -.4cqw 0 #3a1010,.4cqw -.4cqw 0 #3a1010,-.4cqw .4cqw 0 #3a1010,1cqw 1cqw 0 #ff7a1f,1.8cqw 1.8cqw 0 #12a3a0,2.3cqw 2.3cqw 0 #3a1010}
+.errori{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:20px;margin-top:20px}.errori button{padding:0;border:0;background:none;cursor:zoom-in;max-width:340px}.errori img{display:block;width:100%;height:auto;pointer-events:none}.errori button:focus-visible{outline:3px solid #e8ff2e}
