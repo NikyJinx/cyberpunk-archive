@@ -13,7 +13,7 @@ Set di espansione da 42 carte, più 4 Glitched segrete fuori numerazione (come n
 | 34–38 | Super Rare: «La via di fuga» | fatte | `index.html?carta=13…17`, `super-rare/`, `mini-14…18` |
 | 39–41 | Special Super Rare: «Il volo del drago», trittico di origami | fatte | `index.html?carta=19…21`, `trittico/`, `mini-20…22` |
 | 42 | Braindance: «Nove vite», le cinque e i quattro PG a una festa nella base, orizzontale | fatta | `index.html?carta=18`, `braindance/`, `mini-19` |
-| segrete | 4 Glitched: Ndovai, Aiken, Reef, Mai | prompt pronti, da generare | |
+| segrete | 4 Glitched: Ndo'vai, Aiken, Reef, Mai | prompt pronti, da generare | |
 
 Gang: Maelstrom, Tyger Claws, Bozos, Scavvers, Inquisitors, Philharmonic Vampyres, Piranhas, Prime Time Players.
 
@@ -65,7 +65,7 @@ In `strumenti/` gli script usati per ritagliare i livelli e montare le carte (Py
 Le probabilità della bustina sono definitive. Mancano solo le 4 Glitched:
 - **39–41**: montate.
 - **42**: montata. Prima di pubblicarla, chiedere l'ok ai giocatori dei PG.
-- **Glitched**: Ndovai, Aiken, Reef, Mai. Prompt pronti qui sotto, da generare.
+- **Glitched**: Ndo'vai, Aiken, Reef, Mai. Prompt pronti qui sotto, da generare.
 
 Il branch si pubblica (unione su `main`) solo quando lo dice l'utente.
 
@@ -103,19 +103,19 @@ Every person has exactly two arms. Only one microphone in the whole image. No te
 ### Proposte da confermare
 Foglio delle cinque ragazze: `fogli/cinque-ragazze.png` (1 Mouse, 2 Pantera, 3 Tigress, 4 Doc Mittens, 5 Lynx).
 
-**Glitched** (deciso): Ndovai, Aiken, Reef e Mai, con la stessa idea del set base («Questa carta non esiste», cornice rotta a scacchi magenta e neri) e un guasto diverso per ognuno. Servono le immagini. Il repository è pubblico: niente segreti del GM nelle immagini, nei nomi o nelle frasi.
+**Glitched** (deciso): Ndo'vai, Aiken, Reef e Mai, con la stessa idea del set base («Questa carta non esiste», cornice rotta a scacchi magenta e neri) e un guasto diverso per ognuno. Servono le immagini. Il repository è pubblico: niente segreti del GM nelle immagini, nei nomi o nelle frasi.
 
 ### Le quattro Glitched
-Cornice rotta, scritte, cuori e scacchi del glitch si aggiungono nel montaggio, animati. Riferimenti in `fogli/png-*.jpg`; quello di Ndovai non è nel repository perché sembra un'illustrazione già pubblicata altrove.
+Cornice rotta, scritte, cuori e scacchi del glitch si aggiungono nel montaggio, animati. Riferimenti in `fogli/png-*.jpg`; quello di Ndo'vai non è nel repository perché sembra un'illustrazione già pubblicata altrove.
 
 | | Guasto | Nella carta | Frase |
 |---|---|---|---|
-| Ndovai | Fuori strada | l'auto sfonda la cornice, dallo squarcio entra la sabbia | «…» |
+| Ndo'vai | Fuori strada | l'auto sfonda la cornice, dallo squarcio entra la sabbia | «Ndo'vai.» |
 | Aiken | Scacco | gli scacchi del glitch diventano la sua scacchiera, le pedine le sposta lei | «Non esiste. Quindi costa il doppio.» |
 | Reef | Fuori scala | l'immagine salta a colonne, come un equalizzatore; il cavo esce a destra | «Prova, prova. Si vede?» |
 | Mai | In diretta | la carta è un telefono in live, cuori e notifiche escono dalla cornice; il cavo di Reef entra da sinistra | «Siamo in diretta? SIAMO IN DIRETTA!» |
 
-**Ndovai**
+**Ndo'vai**
 ```text
 Use the attached image ONLY as the character reference: same weathered face of an old man, red paint on the upper face and shaved head, thin black mohawk strip, dark hair behind the neck, small metal implants on the cheek, olive green bomber jacket with turquoise collar, goggles hanging around his neck. Do not copy its pose or its painting style. No rifle, no traffic cone.
 
