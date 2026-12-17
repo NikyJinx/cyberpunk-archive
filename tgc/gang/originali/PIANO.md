@@ -48,3 +48,32 @@ La fuga è già raccontata qui: per il trittico 39–41 la proposta è **il ritr
 
 ## Strumenti
 In `strumenti/` gli script usati per ritagliare i livelli e montare le carte (Python con numpy ed Edge). Vanno copiati in una cartella fuori dal repository, con le immagini in `src/` e una cartella `out/`. `comfyui-super-rare.json` è il workflow di prova per Qwen Image Edit.
+
+## Riprendere il lavoro
+Le probabilità della bustina sono definitive. Mancano 8 carte:
+- **39–41**: serve l'ok al ritrovo all'alba e uno stile di riferimento.
+- **42**: servono le immagini dei quattro PG con una riga sul carattere. Poi si preparano due fogli dei personaggi (le cinque ragazze, i quattro PG) e si completa il prompt qui sotto. Prima di pubblicarla, chiedere l'ok ai giocatori dei PG.
+- **Glitched**: da scegliere i quattro soggetti.
+
+Il branch si pubblica (unione su `main`) solo quando lo dice l'utente.
+
+### Prompt della Braindance
+Stile: un ricordo registrato, realistico al centro e che si sgretola in punti di luce verso i bordi.
+
+```text
+Image 1 is a CHARACTER SHEET with five women. Image 2 is a CHARACTER SHEET with four people. Keep all nine recognizable: faces, hair, ears, helmets, clothes. Do not mix features, do not add or remove anyone. Ignore the drawing style of the sheets.
+
+Vertical 3:4. A frame from a recorded memory: realistic, cinematic, warm, like a candid movie still. In the center everything is solid and detailed; toward the edges the scene breaks apart into thousands of floating points of light, like an unfinished 3D scan.
+
+SCENE: late night in a cyberpunk crew's hideout. Exactly nine people around a big round table, seen from slightly above. They are talking, relaxed, nobody is posing or looking at us.
+
+BACK ROW, from left to right: the purple haired woman with cat ears telling a story with big gestures; the one with the blue cat helmet, arms crossed, listening; the brown haired woman with one orange ear, laughing; the tall one with wild hair and leather jacket, leaning over the table; the green haired one with headphones, feet up, half asleep.
+
+FRONT ROW, from left to right, seen from the side or three quarters so their faces are visible: [PG 1]; [PG 2]; [PG 3]; [PG 4].
+
+ON THE TABLE: noodle boxes, cans, a glowing chip, a red clown nose, a blank price tag, plastic vampire fangs.
+
+LIGHT: one warm lamp above the table, cyan and magenta neon from a rainy window behind.
+
+No text, no border, no signature, no weapons pointed, no extra people.
+```
