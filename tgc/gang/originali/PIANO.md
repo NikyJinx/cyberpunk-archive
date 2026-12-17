@@ -56,7 +56,7 @@ Un ricordo da esplorare, diverso da tutte le altre carte: niente livelli, il dis
 ## Da fare dopo le carte
 - Grafica della bustina: fatta (`bustina.webp`, 780×1300 come quella del set base; si rifà con `strumenti/bustina.html`, che usa i livelli delle Rare alternativa come sagome nere: niente spoiler).
 - Collegamento al sito: fatto (`TGC_PACKS` in `js/ui/tgc.js`). **Prima** si esegue `supabase/tgc.sql` su Supabase, **poi** si pubblica. Finché il file non è eseguito il sito mostra solo la bustina del Set base.
-- Idea per il futuro: scambiare i doppioni con una carta nuova della stessa rarità.
+- Scambi: solo un doppione per un doppione tra giocatori (deciso dall'utente e fatto). Niente conversione dei doppioni in carte nuove. Senza scambi servono in media circa 160 bustine per le 42 carte.
 
 ## Strumenti
 In `strumenti/` gli script usati per ritagliare i livelli e montare le carte (Python con numpy ed Edge). Vanno copiati in una cartella fuori dal repository, con le immagini in `src/` e una cartella `out/`. `comfyui-super-rare.json` è il workflow di prova per Qwen Image Edit.

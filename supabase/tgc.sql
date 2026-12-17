@@ -210,9 +210,104 @@ begin
   update public.tgc_players set cards = case when n = 0 then p.cards - p_card else jsonb_set(p.cards, array[p_card], to_jsonb(n)) end, updated_at = now() where email = who;
 end $$;
 
--- tgc_stock e tgc_add servono solo alle funzioni qui sopra: dal sito non si possono chiamare
-revoke all on function public.tgc_open(text), public.tgc_buy(text, integer, text), public.tgc_grant(text, integer, text), public.tgc_give(text, text, integer), public.tgc_stock(public.tgc_players, text), public.tgc_add(text, text, integer) from public, anon, authenticated;
-grant execute on function public.tgc_open(text), public.tgc_buy(text, integer, text), public.tgc_grant(text, integer, text), public.tgc_give(text, text, integer) to authenticated;
+-- ---------- scambi: un doppione per un doppione, tra giocatori ----------
+-- le proposte in attesa. Nessuno le legge da qui: passano dalle funzioni, che al posto delle email danno l'id di un PG
+create table if not exists public.tgc_trades (
+  id          uuid primary key default gen_random_uuid(),
+  from_email  text not null,
+  to_email    text not null,
+  give        text not null,      -- carta di chi propone
+  want        text not null,      -- carta di chi riceve la proposta
+  at          timestamptz not null default now(),
+  unique (from_email, to_email, give, want)
+);
+alter table public.tgc_trades enable row level security;
+revoke all on public.tgc_trades from anon, authenticated;
+
+-- un PG per ogni account, per indicare il giocatore senza dirne l'email
+create or replace function public.tgc_pgs() returns table (who text, pg text)
+  language sql stable security definer set search_path = public as $$
+  select distinct on (1) lower(trim(r.data #>> '{sheet,owner}')), r.id from public.records r
+  where r.collection = 'entries' and not r.gm_only and r.data ->> 'kind' = 'pg' and trim(coalesce(r.data #>> '{sheet,owner}', '')) <> ''
+  order by 1, 2
+$$;
+-- le carte scambiabili di una collezione: almeno due copie. Le Glitched sono segrete e restano fuori
+create or replace function public.tgc_dupes(p_cards jsonb) returns jsonb
+  language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(c.id order by c.id), '[]'::jsonb) from jsonb_each_text(p_cards) k(card, qty)
+  join public.tgc_cards c on c.id = k.card where k.qty::integer > 1 and c.rarity <> 'Glitched'
+$$;
+
+-- la pagina Scambi: i doppioni degli altri (miss = quali dei miei non hanno) e le proposte che mi riguardano.
+-- ok = le due carte sono ancora doppioni
+create or replace function public.tgc_board() returns jsonb
+  language plpgsql stable security definer set search_path = public as $$
+declare
+  me    text := lower(coalesce(auth.jwt() ->> 'email', ''));
+  mine  jsonb;
+begin
+  if me = '' then raise exception 'Per scambiare devi accedere'; end if;
+  select public.tgc_dupes(w.cards) into mine from public.tgc_players w where w.email = me;
+  mine := coalesce(mine, '[]'::jsonb);
+  return jsonb_build_object(
+    'players', (select coalesce(jsonb_agg(jsonb_build_object('pg', g.pg, 'dupes', public.tgc_dupes(w.cards),
+        'miss', (select coalesce(jsonb_agg(d.card), '[]'::jsonb) from jsonb_array_elements_text(mine) d(card) where not w.cards ? d.card)) order by g.pg), '[]'::jsonb)
+      from public.tgc_pgs() g join public.tgc_players w on w.email = g.who where g.who <> me),
+    'trades', (select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'mine', t.from_email = me, 'pg', g.pg, 'give', t.give, 'want', t.want, 'at', t.at,
+        'ok', public.tgc_dupes(a.cards) ? t.give and public.tgc_dupes(b.cards) ? t.want) order by t.at desc), '[]'::jsonb)
+      from public.tgc_trades t
+      join public.tgc_players a on a.email = t.from_email
+      join public.tgc_players b on b.email = t.to_email
+      left join public.tgc_pgs() g on g.who = case when t.from_email = me then t.to_email else t.from_email end
+      where me in (t.from_email, t.to_email)));
+end $$;
+
+-- propone al giocatore di un PG un mio doppione per un suo doppione
+create or replace function public.tgc_propose(p_entry text, p_give text, p_want text) returns void
+  language plpgsql security definer set search_path = public as $$
+declare
+  me    text := lower(coalesce(auth.jwt() ->> 'email', ''));
+  dest  text;
+begin
+  if me = '' then raise exception 'Per scambiare devi accedere'; end if;
+  select g.who into dest from public.tgc_pgs() g where g.pg = p_entry;
+  if dest is null or dest = me then raise exception 'Giocatore non trovato'; end if;
+  if p_give is null or p_want is null or p_give = p_want then raise exception 'Scegli due carte diverse'; end if;
+  if not exists (select 1 from public.tgc_players w where w.email = me and public.tgc_dupes(w.cards) ? p_give) then raise exception 'La tua carta non è un doppione'; end if;
+  if not exists (select 1 from public.tgc_players w where w.email = dest and public.tgc_dupes(w.cards) ? p_want) then raise exception 'L''altro giocatore non ha più quel doppione'; end if;
+  if (select count(*) from public.tgc_trades t where t.from_email = me) >= 20 then raise exception 'Hai già 20 proposte in attesa: annullane qualcuna'; end if;
+  insert into public.tgc_trades (from_email, to_email, give, want) values (me, dest, p_give, p_want) on conflict (from_email, to_email, give, want) do nothing;
+  if not found then raise exception 'Hai già fatto questa proposta'; end if;
+end $$;
+
+-- risponde a una proposta: chi la riceve accetta o rifiuta, chi l'ha fatta può solo annullarla.
+-- Le due collezioni cambiano insieme o per niente, e a tutti resta almeno una copia
+create or replace function public.tgc_answer(p_trade uuid, p_ok boolean) returns void
+  language plpgsql security definer set search_path = public as $$
+declare
+  me  text := lower(coalesce(auth.jwt() ->> 'email', ''));
+  t   public.tgc_trades;
+begin
+  select * into t from public.tgc_trades x where x.id = p_trade and me in (x.from_email, x.to_email) for update;
+  if me = '' or not found then raise exception 'Questa proposta non c''è più'; end if;
+  if p_ok is true then
+    if t.to_email <> me then raise exception 'Deve accettare l''altro giocatore'; end if;
+    perform 1 from public.tgc_players w where w.email in (t.from_email, t.to_email) order by w.email for update;
+    if not exists (select 1 from public.tgc_players w where w.email = t.from_email and public.tgc_dupes(w.cards) ? t.give)
+      or not exists (select 1 from public.tgc_players w where w.email = t.to_email and public.tgc_dupes(w.cards) ? t.want) then
+      raise exception 'Una delle due carte non è più un doppione';
+    end if;
+    update public.tgc_players w set updated_at = now(), cards = w.cards || jsonb_build_object(
+      t.give, (w.cards ->> t.give)::integer - 1, t.want, coalesce((w.cards ->> t.want)::integer, 0) + 1) where w.email = t.from_email;
+    update public.tgc_players w set updated_at = now(), cards = w.cards || jsonb_build_object(
+      t.want, (w.cards ->> t.want)::integer - 1, t.give, coalesce((w.cards ->> t.give)::integer, 0) + 1) where w.email = t.to_email;
+  end if;
+  delete from public.tgc_trades x where x.id = t.id;
+end $$;
+
+-- tgc_stock, tgc_add, tgc_pgs e tgc_dupes servono solo alle funzioni qui sopra: dal sito non si possono chiamare
+revoke all on function public.tgc_open(text), public.tgc_buy(text, integer, text), public.tgc_grant(text, integer, text), public.tgc_give(text, text, integer), public.tgc_board(), public.tgc_propose(text, text, text), public.tgc_answer(uuid, boolean), public.tgc_pgs(), public.tgc_dupes(jsonb), public.tgc_stock(public.tgc_players, text), public.tgc_add(text, text, integer) from public, anon, authenticated;
+grant execute on function public.tgc_open(text), public.tgc_buy(text, integer, text), public.tgc_grant(text, integer, text), public.tgc_give(text, text, integer), public.tgc_board(), public.tgc_propose(text, text, text), public.tgc_answer(uuid, boolean) to authenticated;
 
 -- il catalogo (189 carte)
 insert into public.tgc_cards (id, set_name, rarity) values

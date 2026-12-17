@@ -290,7 +290,7 @@ window.Store = (() => {
   }
 
   // ---------- Cyberpunk TGC (bustine e collezioni, supabase/tgc.sql) ----------
-  // Nel cloud le collezioni si leggono filtrate dal database e cambiano solo con le sue funzioni (tgc_open, tgc_buy, tgc_grant, tgc_give).
+  // Nel cloud le collezioni si leggono filtrate dal database e cambiano solo con le sue funzioni (tgc_open, tgc_buy, tgc_grant, tgc_give, tgc_propose, tgc_answer).
   // In locale le stesse regole girano qui: extra è la funzione che estrae le carte (tgc_open) o { price, name } per lo storico degli acquisti (tgc_buy).
   const tgcUser = () => cloud ? (session && session.user ? String(session.user.email || "").toLowerCase() : "") : (gm ? "gm@locale" : "giocatore@locale");
   async function tgcRows() {
@@ -307,12 +307,53 @@ window.Store = (() => {
     const all = await tx("records", "readonly", s => s.getAll());
     return all.filter(r => r._col === "tgc" && (gm || r.email === tgcUser())).map(({ _key, _col, ...r }) => r);
   }
+  // scambi di doppioni: chi ha cosa e le proposte che mi riguardano. null = sul database manca ancora la parte degli scambi.
+  // secret(id) dice quali carte non si scambiano: serve solo in locale, nel cloud lo sa il database
+  async function tgcBoard(secret) {
+    if (cloud) {
+      if (!session) return null;
+      const { data, error } = await sb.rpc("tgc_board");
+      if (error && error.code === "PGRST202") return null;
+      if (error) throw error;
+      return data;
+    }
+    const { rows, trades, pgs } = await tgcLocal(), me = tgcUser(), cards = e => (rows.find(r => r.email === e) || { cards: {} }).cards;
+    const dupes = e => Object.keys(cards(e)).filter(c => cards(e)[c] > 1 && !secret(c));
+    return {
+      players: [...pgs].filter(([e]) => e !== me && rows.some(r => r.email === e)).map(([e, pg]) => ({ pg, dupes: dupes(e), miss: dupes(me).filter(c => !cards(e)[c]) })),
+      trades: trades.filter(t => t.from === me || t.to === me).map(t => ({ id: t._key, mine: t.from === me, pg: pgs.get(t.from === me ? t.to : t.from), give: t.give, want: t.want, at: t.at, ok: dupes(t.from).includes(t.give) && dupes(t.to).includes(t.want) })),
+    };
+  }
+  async function tgcLocal() {
+    const all = await tx("records", "readonly", s => s.getAll()), pgs = new Map();
+    all.filter(r => r._col === "entries" && r.kind === "pg" && r.sheet && r.sheet.owner).forEach(r => { const e = r.sheet.owner.trim().toLowerCase(); if (!pgs.has(e)) pgs.set(e, r.id); });
+    return { rows: all.filter(r => r._col === "tgc"), trades: all.filter(r => r._col === "tgctrades"), pgs };
+  }
+  async function tgcLocalTrade(fn, args) {
+    const { rows, trades, pgs } = await tgcLocal(), me = tgcUser(), put = r => tx("records", "readwrite", s => s.put(r)), row = e => rows.find(r => r.email === e);
+    if (fn === "tgc_propose") {
+      const to = ([...pgs].find(([, pg]) => pg === args.p_entry) || [])[0];
+      if (!to || to === me) throw new Error("Giocatore non trovato");
+      if (trades.some(t => t.from === me && t.to === to && t.give === args.p_give && t.want === args.p_want)) throw new Error("Hai già fatto questa proposta");
+      return put({ _key: "tgctrade:" + crypto.randomUUID(), _col: "tgctrades", from: me, to, give: args.p_give, want: args.p_want, at: new Date().toISOString() });
+    }
+    const t = trades.find(t => t._key === args.p_trade && (t.from === me || t.to === me)); if (!t) throw new Error("Questa proposta non c'è più");
+    if (args.p_ok) {
+      if (t.to !== me) throw new Error("Deve accettare l'altro giocatore");
+      const a = row(t.from), b = row(t.to);
+      if (!(a.cards[t.give] > 1 && b.cards[t.want] > 1)) throw new Error("Una delle due carte non è più un doppione");
+      const move = (x, y, c) => { x.cards[c]--; y.cards[c] = (y.cards[c] || 0) + 1; };
+      move(a, b, t.give); move(b, a, t.want); await put(a); await put(b);
+    }
+    await tx("records", "readwrite", s => s.delete(t._key));
+  }
   async function tgcCall(fn, args = {}, extra) {
     if (cloud) {
       const { data, error } = await sb.rpc(fn, args);
       if (error) throw error;
       return data;
     }
+    if (fn === "tgc_propose" || fn === "tgc_answer") return tgcLocalTrade(fn, args);
     const pc = fn === "tgc_buy" ? await get("entries", args.p_entry) : null, owner = String(pc && pc.sheet && pc.sheet.owner || "").trim().toLowerCase();
     if (pc && !gm && owner !== tgcUser()) throw new Error("Questo personaggio non è tuo");
     const email = fn === "tgc_open" ? tgcUser() : fn === "tgc_buy" ? owner || tgcUser() : args.p_email, key = "tgc:" + email;
@@ -350,7 +391,7 @@ window.Store = (() => {
 
   return {
     init, list, save, remove, uploadFile, deleteFiles, resolve, exportAll, importAll,
-    signIn, signOut, live, send, get, listGms, addGm, removeGm, tgcUser, tgcRows, tgcCall,
+    signIn, signOut, live, send, get, listGms, addGm, removeGm, tgcUser, tgcRows, tgcBoard, tgcCall,
     get liveOk() { return liveOk; },
     get isGm() { return gm; },
     get gmReady() { return !cloud || gmSchema; },

@@ -100,8 +100,8 @@ function tgcDraw(id) {
 }
 
 // ---------- dati: bustine e collezioni ----------
-const tgcData = { rows: [], gms: [], error: "", old: false };   // old: sul database manca ancora il nuovo tgc.sql, c'è solo la bustina del Set base
-const tgcUi = { filter: "all", q: "", who: "", rar: "all", gq: "", payer: "", pack: "", set: "all" };
+const tgcData = { rows: [], gms: [], error: "", old: false, board: null };   // old: sul database manca ancora il nuovo tgc.sql, c'è solo la bustina del Set base
+const tgcUi = { filter: "all", q: "", who: "", rar: "all", gq: "", payer: "", pack: "", set: "all", tWith: "", tWant: "", tGive: "" };
 const tgcById = id => TGC_CARDS.find(c => c.id === id);
 const tgcRow = email => tgcData.rows.find(r => r.email === email) || { email, packs: 0, stock: {}, opened: 0, cards: {}, last: [] };
 // bustine da aprire: quelle del Set base sono in packs, le altre in stock { tipo: quante }
@@ -115,22 +115,33 @@ const tgcOwned = row => tgcPublic().filter(c => row.cards[c.id]).length;
 async function tgcLoad() {
   try {
     tgcData.rows = await Store.tgcRows(); tgcData.old = !!tgcData.rows.old; tgcData.error = "";
+    tgcData.board = Store.tgcUser() ? await Store.tgcBoard(id => (tgcById(id) || { secret: true }).secret) : null;
     tgcData.gms = isGm() && Store.mode === "cloud" ? (await Store.listGms()).map(g => norm(g.email)) : [];
-  } catch (e) { tgcData.rows = []; tgcData.error = /PGRST205|42P01/.test(e.code || "") ? "setup" : String(e.message || e); console.warn("tgc", e); }
+  } catch (e) { tgcData.rows = []; tgcData.board = null; tgcData.error = /PGRST205|42P01/.test(e.code || "") ? "setup" : String(e.message || e); console.warn("tgc", e); }
 }
 const tgcOnPage = () => /^#\/tgc/.test(location.hash);
 // qualcuno ha aperto o ricevuto qualcosa: sul canale (pubblico) viaggia solo l'avviso, i dati li dà il database
 async function tgcLive() {
   if (!Store.tgcUser()) return;
-  const before = tgcAll(tgcMine()); await tgcLoad();
+  const before = tgcAll(tgcMine()), had = tgcData.board, cards = tgcMine().cards; await tgcLoad();
   const n = tgcAll(tgcMine()) - before;
   if (n > 0) toast(n === 1 ? "Hai ricevuto una bustina TGC!" : `Hai ricevuto ${n} bustine TGC!`, "ok");
+  if (had && tgcData.board) {
+    const now = tgcData.board.trades;
+    if (now.some(t => !t.mine && !had.trades.some(h => h.id === t.id))) toast("Hai ricevuto una proposta di scambio TGC!", "ok");
+    had.trades.filter(h => h.mine && !now.some(t => t.id === h.id)).forEach(h => {
+      const ok = (tgcMine().cards[h.want] || 0) > (cards[h.want] || 0);
+      toast(ok ? `Scambio accettato: ora hai «${tgcById(h.want).name}»` : "Una tua proposta di scambio è stata rifiutata", ok ? "ok" : "err");
+    });
+  }
   if (tgcOnPage() && !tgcPull && !tgcView) tgcRefresh();
 }
 // ridisegna la pagina senza perdere il campo di ricerca in uso
 function tgcRefresh() {
   const a = document.activeElement, id = a && a.id && /^tgc-/.test(a.id) ? a.id : "", pos = id && a.selectionStart;
+  const tops = [...document.querySelectorAll(".tgc-picks")].map(x => x.scrollTop);
   route();
+  document.querySelectorAll(".tgc-picks").forEach((x, i) => { x.scrollTop = tops[i] || 0; });
   const n = id && document.getElementById(id);
   if (n) { n.focus({ preventScroll: true }); if (pos != null && n.setSelectionRange) n.setSelectionRange(pos, pos); }
 }
@@ -169,9 +180,9 @@ const tgcSetChips = () => tgcFilters("set", tgcUi.set, [["all", "Tutti i set"], 
 const tgcFilters = (key, cur, list) => `<div class="chips">${list.map(([v, l, n]) => `<button type="button" class="chip ${cur === v ? "active" : ""}" aria-pressed="${cur === v}" data-action="tgc-filter" data-k="${key}" data-v="${esc(v)}">${esc(l)}${n == null ? "" : `<span class="count">${n}</span>`}</button>`).join("")}</div>`;
 
 function viewTgc(arg) {
-  const tab = arg === "sbusta" ? "sbusta" : arg === "gm" && isGm() ? "gm" : "", me = tgcMine();
-  const tabs = [["", "La mia collezione"], ["sbusta", `Sbusta${tgcAll(me) ? ` (${tgcAll(me)})` : ""}`], ...(isGm() ? [["gm", "🔒 Database carte"]] : [])];
-  const intro = { "": "Le carte che hai ottenuto. Quelle che ti mancano restano coperte finché non le trovi.", sbusta: "Strappa la bustina e scopri le carte una alla volta.", gm: "Tutte le carte, chi le ha e le bustine dei giocatori. Attenzione: qui vedi anche quelle che non hai trovato." }[tab];
+  const tab = arg === "sbusta" ? "sbusta" : arg === "scambi" && tgcData.board ? "scambi" : arg === "gm" && isGm() ? "gm" : "", me = tgcMine();
+  const tabs = [["", "La mia collezione"], ["sbusta", `Sbusta${tgcAll(me) ? ` (${tgcAll(me)})` : ""}`], ...(tgcData.board ? [["scambi", `Scambi${tgcIn().length ? ` (${tgcIn().length})` : ""}`]] : []), ...(isGm() ? [["gm", "🔒 Database carte"]] : [])];
+  const intro = { "": "Le carte che hai ottenuto. Quelle che ti mancano restano coperte finché non le trovi.", sbusta: "Strappa la bustina e scopri le carte una alla volta.", scambi: "Un doppione per un doppione, con gli altri giocatori. A ognuno resta sempre almeno una copia.", gm: "Tutte le carte, chi le ha e le bustine dei giocatori. Attenzione: qui vedi anche quelle che non hai trovato." }[tab];
   const head = `<div class="page-head">
       <div><div class="kicker">// TRADING_CARD_FEED</div><h1>Cyberpunk TGC</h1><p>${intro}</p></div>
       ${Store.tgcUser() && !tgcData.error && tab !== "gm" ? `<div class="tgc-count"><b>${tgcOwned(me)}</b> / ${tgcPublic().length} carte</div>` : ""}
@@ -181,7 +192,7 @@ function viewTgc(arg) {
     ? `<div class="gm-warn">⚠ ${isGm() ? "Le bustine non sono ancora attive: esegui <b>supabase/tgc.sql</b> nell'editor SQL di Supabase, poi ricarica la pagina." : "Le bustine non sono ancora attive: manca un passaggio del GM."}</div>`
     : `<div class="gm-warn">⚠ Non riesco a leggere le carte: ${esc(tgcData.error)}</div>`);
   return `${head}<nav class="chips tgc-tabs" aria-label="Sezioni TGC">${tabs.map(([id, l]) => `<a class="chip ${tab === id ? "active" : ""}" ${tab === id ? `aria-current="page"` : ""} href="#/tgc${id ? "/" + id : ""}">${esc(l)}</a>`).join("")}</nav>
-    ${tab === "sbusta" ? tgcPackView(me) : tab === "gm" ? tgcGmView() : tgcMyView(me)}`;
+    ${tab === "sbusta" ? tgcPackView(me) : tab === "scambi" ? tgcTradeView(me) : tab === "gm" ? tgcGmView() : tgcMyView(me)}`;
 }
 function tgcMyView(me) {
   const f = tgcUi.filter, own = tgcOwned(me), dup = TGC_CARDS.filter(c => me.cards[c.id] > 1).length, tot = tgcPublic().length;
@@ -301,6 +312,60 @@ function tgcGrant(el) {
   return tgcSaveGm(el, to.map(p_email => ["tgc_grant", { p_email, p_packs: n, ...tgcArg(el.dataset.pack) }]));
 }
 const tgcGive = el => tgcSaveGm(el, [["tgc_give", { p_email: tgcUi.who, p_card: el.dataset.card, p_delta: +el.dataset.n }]]);
+
+// ---------- scambi ----------
+// Un doppione per un doppione, qualsiasi rarità. Gli altri giocatori arrivano dal database come id di un loro PG, mai come email.
+const tgcIn = () => tgcData.board ? tgcData.board.trades.filter(t => !t.mine && t.ok) : [];
+const tgcPgName = id => { const e = state.entries.find(x => x.id === id); return e ? titleOf(e) : "Un altro giocatore"; };
+const tgcMini = (c, tag = "") => `<span class="tgc-pic"><img src="tgc/${esc(c.dir)}/mini-${c.i + 1}.webp" alt="" width="608" height="726" loading="lazy" decoding="async">${tag}</span><span class="tgc-cap"><b>${esc(c.name)}</b><small>${esc(c.style)}</small>${tgcBadge(c.rarity)}</span>`;
+// i doppioni fra cui scegliere, prima quelli che mancano a chi li riceve, poi dal più raro
+function tgcPickList(key, cards, missing, tag) {
+  const rank = c => Object.keys(TGC_RARITY).indexOf(c.rarity), l = cards.map(tgcById).filter(c => c && tgcInSet(c)).sort((a, b) => missing(b) - missing(a) || rank(b) - rank(a));
+  return l.length ? `<div class="tgc-picks">${l.map(c => { const on = tgcUi[key] === c.id; return `<button type="button" class="tgc-pick ${on ? "on" : ""}" aria-pressed="${on}" data-action="tgc-filter" data-k="${key}" data-v="${on ? "" : esc(c.id)}">${tgcMini(c, missing(c) ? `<span class="tgc-new">${tag}</span>` : "")}</button>`; }).join("")}</div>`
+    : `<p class="hint">Nessun doppione${tgcUi.set === "all" ? "" : " in questo set"}.</p>`;
+}
+function tgcTradeView(me) {
+  const b = tgcData.board, others = b.players.filter(p => p.dupes.length), who = others.find(p => p.pg === tgcUi.tWith) || others[0];
+  const my = TGC_CARDS.filter(c => !c.secret && me.cards[c.id] > 1).map(c => c.id);
+  const trade = t => {
+    const give = tgcById(t.mine ? t.give : t.want), get = tgcById(t.mine ? t.want : t.give); if (!give || !get) return "";
+    const btn = (ok, l, cls) => `<button type="button" class="btn small ${cls}" data-action="tgc-answer" data-id="${esc(t.id)}" data-ok="${ok}">${l}</button>`;
+    return `<div class="tgc-trade ${t.ok ? "" : "ko"}"><h3>${t.mine ? "A" : "Da"} ${esc(tgcPgName(t.pg))} <small>${fmtStamp(t.at)}</small></h3>
+      <div class="tgc-swap"><div><h4>Dai</h4>${tgcMini(give)}</div><span class="ar" aria-hidden="true">⇄</span><div><h4>Ricevi</h4>${tgcMini(get, me.cards[get.id] ? "" : `<span class="tgc-new">TI MANCA</span>`)}</div></div>
+      ${t.ok ? "" : `<p class="hint">Una delle due carte non è più un doppione: lo scambio non si può fare.</p>`}
+      <div class="row-btns">${t.mine ? btn(0, "Annulla la proposta", "ghost") : (t.ok ? btn(1, "Accetta", "yellow") : "") + btn(0, "Rifiuta", "ghost")}</div></div>`;
+  };
+  const list = (title, l, none) => l.length || none ? `<div class="section-title"><h2>${title} <span class="hint">${l.length || ""}</span></h2></div>${l.length ? `<div class="tgc-trades">${l.map(trade).join("")}</div>` : `<p class="hint">${none}</p>`}` : "";
+  const { want, give } = tgcDeal(), nome = who && esc(tgcPgName(who.pg));
+  return `${list("Proposte ricevute", b.trades.filter(t => !t.mine), "Nessuna proposta da valutare.")}${list("Proposte inviate", b.trades.filter(t => t.mine), "")}
+    <div class="section-title"><h2>Proponi uno scambio</h2></div>
+    ${!my.length ? `<p class="hint">Non hai doppioni da scambiare: serve una carta in almeno due copie.</p>` : !who ? `<p class="hint">Per ora nessun altro giocatore ha doppioni.</p>` : `
+    <div class="toolbar tgc-tools">${tgcFilters("tWith", who.pg, others.map(p => [p.pg, tgcPgName(p.pg), p.dupes.length]))}${tgcSetChips()}</div>
+    <h3 class="tgc-step">1 · Cosa vuoi da ${nome}</h3>${tgcPickList("tWant", who.dupes, c => !me.cards[c.id], "TI MANCA")}
+    <h3 class="tgc-step">2 · Cosa dai in cambio</h3>${tgcPickList("tGive", my, c => who.miss.includes(c.id), "NON CE L'HA")}
+    <div class="tgc-deal${want || give ? " on" : ""}"><span>${give ? `Dai <b>${esc(give.name)}</b> (${esc(give.rarity)})` : "Scegli la carta da dare"} · ${want ? `ricevi <b>${esc(want.name)}</b> (${esc(want.rarity)})` : "scegli la carta da ricevere"}</span>
+      <button type="button" class="btn yellow" data-action="tgc-propose" ${give && want && give !== want ? "" : "disabled"}>Proponi a ${nome}</button></div>`}`;
+}
+// la coppia scelta, solo se è ancora scambiabile
+function tgcDeal() {
+  const others = tgcData.board.players.filter(p => p.dupes.length), who = others.find(p => p.pg === tgcUi.tWith) || others[0];
+  return { who, want: who && who.dupes.includes(tgcUi.tWant) ? tgcById(tgcUi.tWant) : null, give: tgcMine().cards[tgcUi.tGive] > 1 ? tgcById(tgcUi.tGive) : null };
+}
+async function tgcTradeCall(el, fn, args, msg) {
+  el.disabled = true;
+  try { await Store.tgcCall(fn, args); Store.send({ t: "tgc" }); toast(msg, "ok"); tgcUi.tWant = tgcUi.tGive = ""; }
+  catch (e) { fail(e); }
+  await tgcLoad(); if (tgcOnPage()) tgcRefresh();
+}
+function tgcPropose(el) {
+  const { who, want, give } = tgcDeal(); if (!who || !want || !give || el.disabled) return;
+  return tgcTradeCall(el, "tgc_propose", { p_entry: who.pg, p_give: give.id, p_want: want.id }, `Proposta inviata a ${tgcPgName(who.pg)}`);
+}
+async function tgcAnswer(el) {
+  const t = tgcData.board.trades.find(x => x.id === el.dataset.id), ok = el.dataset.ok === "1"; if (!t || el.disabled) return;
+  if (ok) { const g = tgcById(t.want), r = tgcById(t.give); if (!await askConfirm(`Dai una copia di «${g.name}» (${g.rarity}) e ricevi «${r.name}» (${r.rarity})?`, "Scambia")) return; }
+  return tgcTradeCall(el, "tgc_answer", { p_trade: t.id, p_ok: ok }, ok ? `Scambio fatto: hai ricevuto «${tgcById(t.give).name}»` : t.mine ? "Proposta annullata" : "Proposta rifiutata");
+}
 
 // ---------- sbustamento ----------
 // Le carte sono già nella collezione quando la bustina si apre: chiudendo a metà non si perde niente.

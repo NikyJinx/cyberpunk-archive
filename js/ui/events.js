@@ -432,9 +432,11 @@ document.addEventListener("click", async ev => {
     case "tgc-open": tgcOpen(+el.dataset.i, el); break;
     case "tgc-pack": tgcPackOpen(el); break;
     case "tgc-buy": tgcBuy(+el.dataset.n, el.dataset.pack); break;
-    case "tgc-filter": tgcUi[el.dataset.k] = el.dataset.v; route(); break;
+    case "tgc-filter": tgcUi[el.dataset.k] = el.dataset.v; tgcRefresh(); break;
     case "tgc-grant": tgcGrant(el); break;
     case "tgc-give": tgcGive(el); break;
+    case "tgc-propose": tgcPropose(el); break;
+    case "tgc-answer": tgcAnswer(el); break;
     case "tgc-jump": { const t = document.getElementById(el.dataset.id); if (t) t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); break; }
     case "menu-toggle": if ($("#side-menu").hidden) openMenu(); else closeMenu(); break;
     case "menu-close": closeMenu(); break;
