@@ -13,7 +13,7 @@ Set di espansione da 42 carte, più 4 Glitched segrete fuori numerazione (come n
 | 34–38 | Super Rare: «La via di fuga» | fatte | `index.html?carta=13…17`, `super-rare/`, `mini-14…18` |
 | 39–41 | Special Super Rare: «Il volo del drago», trittico di origami | fatte | `index.html?carta=19…21`, `trittico/`, `mini-20…22` |
 | 42 | Braindance: «Nove vite», le cinque e i quattro PG a una festa nella base, orizzontale | fatta | `index.html?carta=18`, `braindance/`, `mini-19` |
-| segrete | 4 Glitched: Ndovai, Aiken, Reef, Mei | mancano le immagini | |
+| segrete | 4 Glitched: Ndovai, Aiken, Reef, Mai | prompt pronti, da generare | |
 
 Gang: Maelstrom, Tyger Claws, Bozos, Scavvers, Inquisitors, Philharmonic Vampyres, Piranhas, Prime Time Players.
 
@@ -65,7 +65,7 @@ In `strumenti/` gli script usati per ritagliare i livelli e montare le carte (Py
 Le probabilità della bustina sono definitive. Mancano solo le 4 Glitched:
 - **39–41**: montate.
 - **42**: montata. Prima di pubblicarla, chiedere l'ok ai giocatori dei PG.
-- **Glitched**: Ndovai, Aiken, Reef, Mei. Servono le immagini e una riga su ognuno.
+- **Glitched**: Ndovai, Aiken, Reef, Mai. Prompt pronti qui sotto, da generare.
 
 Il branch si pubblica (unione su `main`) solo quando lo dice l'utente.
 
@@ -103,4 +103,58 @@ Every person has exactly two arms. Only one microphone in the whole image. No te
 ### Proposte da confermare
 Foglio delle cinque ragazze: `fogli/cinque-ragazze.png` (1 Mouse, 2 Pantera, 3 Tigress, 4 Doc Mittens, 5 Lynx).
 
-**Glitched** (deciso): Ndovai, Aiken, Reef e Mei, con la stessa idea del set base («Questa carta non esiste», cornice rotta a scacchi magenta e neri) e un guasto diverso per ognuno. Servono le immagini. Il repository è pubblico: niente segreti del GM nelle immagini, nei nomi o nelle frasi.
+**Glitched** (deciso): Ndovai, Aiken, Reef e Mai, con la stessa idea del set base («Questa carta non esiste», cornice rotta a scacchi magenta e neri) e un guasto diverso per ognuno. Servono le immagini. Il repository è pubblico: niente segreti del GM nelle immagini, nei nomi o nelle frasi.
+
+### Le quattro Glitched
+Cornice rotta, scritte, cuori e scacchi del glitch si aggiungono nel montaggio, animati. Riferimenti in `fogli/png-*.jpg`; quello di Ndovai non è nel repository perché sembra un'illustrazione già pubblicata altrove.
+
+| | Guasto | Nella carta | Frase |
+|---|---|---|---|
+| Ndovai | Fuori strada | l'auto sfonda la cornice, dallo squarcio entra la sabbia | «…» |
+| Aiken | Scacco | gli scacchi del glitch diventano la sua scacchiera, le pedine le sposta lei | «Non esiste. Quindi costa il doppio.» |
+| Reef | Fuori scala | l'immagine salta a colonne, come un equalizzatore; il cavo esce a destra | «Prova, prova. Si vede?» |
+| Mai | In diretta | la carta è un telefono in live, cuori e notifiche escono dalla cornice; il cavo di Reef entra da sinistra | «Siamo in diretta? SIAMO IN DIRETTA!» |
+
+**Ndovai**
+```text
+Use the attached image ONLY as the character reference: same weathered face of an old man, red paint on the upper face and shaved head, thin black mohawk strip, dark hair behind the neck, small metal implants on the cheek, olive green bomber jacket with turquoise collar, goggles hanging around his neck. Do not copy its pose or its painting style. No rifle, no traffic cone.
+
+Vertical 3:4. STYLE: sun bleached airbrush poster of the 1970s, grainy paper, warm orange, dusty pink and turquoise, hard desert light.
+
+SCENE: extreme low angle, wide lens. A battered, armored nomad muscle car bursts straight TOWARD us out of a sandstorm, huge front grille and one front wheel almost touching the viewer, sand and small stones exploding forward. There is no windshield: the old man is clearly visible at the wheel, both hands on it, completely calm and silent, not smiling, looking straight at us. A cold beer bottle stands on the dashboard. Behind: endless desert road, low sun, broken highway signs without text.
+
+The car is complete, with a clean readable outline against the dust. His face is well lit and large enough to be recognized. No text, no logos, no frame, no extra people.
+```
+
+**Aiken**
+```text
+Use the attached image as the character reference: same woman, short black hair with crimson tips and a small spiky ponytail, red eyes, armored metal neck, both arms fully cybernetic in glossy black metal with blades on the forearms, elegant black and crimson outfit. Do not copy its pose.
+
+Vertical 3:4, framed from the waist up. STYLE: dark luxury oil portrait, strong chiaroscuro, deep black, crimson and gold, one cold magenta rim light.
+
+SCENE: she sits behind a chessboard seen from slightly above, leaning toward us, elegant, powerful and dangerous, a small amused smile, like a queen who already won. One black metal hand comes forward, large in perspective, holding a chess pawn between two fingers just above the board, about to place it. The pawns are tiny glossy human figurines, anonymous, no recognizable faces. Around the board: neat stacks of plain gold coins. Thin golden threads go from the fingers of her other hand to the pieces, like puppet strings. Background almost black, blurred city lights far below.
+
+Both metal hands have five fingers. Face clearly visible. No text, no numbers, no logos, no frame, no extra people.
+```
+
+**Reef**
+```text
+Use the attached image as the character reference: same young man, dark brown skin, spiky black hair with shaved lines on the side, black stud earring, black jacket with a high open collar over a black zipped top, fingerless gloves. Do not copy its pose.
+
+Vertical 3:4. STYLE: risograph print with only four inks, fluorescent yellow, hot coral, teal and black, big halftone dots, slightly misregistered colors. His clothes stay black but separated from the background by a thick yellow and coral rim light.
+
+SCENE: he stands behind a huge sound mixing desk seen from the front, laughing out loud, full of energy, one hand pushing a fader up, the other holding one headphone cup to his ear. A thick coral audio cable comes out of the desk and leaves the image on the RIGHT side, at mid height. Behind him a wall of speakers, their membranes vibrating, concentric sound waves as bold graphic shapes.
+
+Clean readable outline around him. Face clearly visible, natural skin tone readable. No text, no logos, no frame, no extra people.
+```
+
+**Mai**
+```text
+Use the attached image as the character reference: same adult woman, long straight black hair with strings of small beads, big gold hoop earrings, oversized windbreaker with black, cream and yellow patches, black t-shirt, necklaces, black nails and rings, blue jeans. Do not copy its pose or its serious expression. The patches and the t-shirt have abstract shapes, no letters.
+
+Vertical 3:4. STYLE: glossy early 2000s pop sticker art, candy colors, shiny highlights, thick white outline around the character, holographic pink and sky blue background.
+
+SCENE: selfie point of view. She stretches one arm toward us as if holding the camera, sleeve and hand very large in perspective at the edge of the image, the other hand making a peace sign. Winking, huge contagious smile, hair and beads flying, jacket open and puffed by the movement. A thick coral audio cable enters the image from the LEFT side, at mid height, and is wrapped around her wrist like a bracelet. Around her only soft bubbles and sparkles, empty space near the borders.
+
+Both hands have five fingers. Face clearly visible. No text, no icons, no interface, no logos, no frame, no extra people.
+```
