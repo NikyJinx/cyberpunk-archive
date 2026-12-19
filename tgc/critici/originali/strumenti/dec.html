@@ -1,0 +1,1 @@
+<body><script>(async()=>{const n=new URLSearchParams(location.search).get("n"),b=await createImageBitmap(await(await fetch("src/"+n+".jpg")).blob()),c=new OffscreenCanvas(b.width,b.height),g=c.getContext("2d");g.drawImage(b,0,0);await fetch("/save/"+n+"_"+b.width+"x"+b.height+".raw",{method:"POST",body:g.getImageData(0,0,b.width,b.height).data})})()</script>

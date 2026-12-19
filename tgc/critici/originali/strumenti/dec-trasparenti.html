@@ -1,0 +1,1 @@
+<script>(async()=>{const b=await createImageBitmap(await(await fetch("src/k14d.webp")).blob(),{premultiplyAlpha:"none"}),c=new OffscreenCanvas(b.width,b.height),g=c.getContext("2d");g.drawImage(b,0,0);await fetch("/save/k14d.raw",{method:"POST",body:g.getImageData(0,0,b.width,b.height).data});await fetch("/save/k14d.txt",{method:"POST",body:b.width+","+b.height})})()</script>
