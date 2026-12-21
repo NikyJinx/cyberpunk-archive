@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Momenti Critici</title>
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat+Brush&family=Metal+Mania&family=Tilt+Neon&family=Chewy&family=Rock+Salt&family=Cinzel:wght@700&family=Bangers&family=Bungee&family=Monoton&family=VT323&family=Luckiest+Guy&family=Audiowide&family=Limelight&family=Pinyon+Script&family=Bowlby+One&family=Shojumaru&family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat+Brush&family=Metal+Mania&family=Tilt+Neon&family=Chewy&family=Rock+Salt&family=Cinzel:wght@700&family=Bangers&family=Bungee&family=Monoton&family=VT323&family=Luckiest+Guy&family=Audiowide&family=Limelight&family=Pinyon+Script&family=Bowlby+One&family=Shojumaru&family=Gloria+Hallelujah&family=Nanum+Pen+Script&family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
 body{margin:0;background:#0b0910;color:#f6effc;font:500 17px/1.45 Rajdhani,"Segoe UI",sans-serif;overflow-x:clip}
@@ -192,6 +192,23 @@ dialog .mc17 .c5{animation:m-timbro .35s 4.9s backwards}
 @keyframes m-timbro{from{opacity:0;scale:2.4;rotate:-14deg}}
 dialog .mc17 .ttl{animation-delay:5.3s}
 @media(prefers-reduced-motion:reduce){dialog .mc17 .n1,dialog .mc17 .n2,dialog .mc17 .conta>span:not(.c5){opacity:0}}
+/* MC-18, Scelte sbagliate: un foglio di disegni da bambino (si colorano uno alla volta e la maestra li corregge); al primo tocco il foglio vola via e sotto c'è il covo degli Scav, poi ogni tocco è un'altra correzione */
+.mc18 .ttl{bottom:14.6cqw;font:400 10cqw/1 "Gloria Hallelujah",cursive;color:#ffd21f;text-shadow:.4cqw .5cqw 0 #d0201a,0 0 2.4cqw #000}.mc18 .ttl span{transform:rotate(-3deg)}
+.mc18 .foglio{opacity:0;background:#f6f2ea;box-shadow:0 0 0 30cqw #f6f2ea;mask:none!important;-webkit-mask:none!important}
+.mc18 .appeso{position:absolute;inset:0;transform-origin:50% 0;animation:m18-dondola 2.6s ease-in-out infinite alternate}.mc18 .e2 .appeso{animation-duration:3.3s;animation-delay:-1s}
+.mc18 .appeso i{position:absolute;left:calc(50% - .2cqw);bottom:100%;width:.4cqw;height:40cqw;background:#2b2418}
+@keyframes m18-dondola{from{rotate:-7deg}to{rotate:7deg}}
+.rossa{position:absolute;translate:-50% -50%;rotate:var(--r);padding:.4cqw 2.2cqw .9cqw;background:#fdf6dc;box-shadow:0 .7cqw 1.6cqw #000a;font:400 10cqw/1 "Nanum Pen Script",cursive;color:#d90f14;white-space:nowrap;animation:m18-penna .45s steps(9) backwards}
+/* le correzioni del covo restano 3 secondi */.p-maestra .rossa{animation:m18-penna .45s steps(9) backwards,m18-sparisce .4s 3s forwards}@keyframes m18-sparisce{to{opacity:0;translate:-50% -60%}}
+@keyframes m18-penna{from{clip-path:inset(-30% 100% -30% 0)}to{clip-path:inset(-30% 0 -30% 0)}}
+dialog .mc18 .foglio{opacity:1}dialog .mc18.girata .foglio{animation:m18-via .7s cubic-bezier(.5,0,.8,.4) forwards}@keyframes m18-via{to{translate:-24cqw -160cqw;rotate:-28deg;opacity:0}}
+dialog .mc18 .foglio .f1{animation-delay:1.9s}dialog .mc18 .foglio .f2{animation-delay:3.1s}dialog .mc18 .foglio .f3{animation-delay:4.5s}
+.orecchio{position:absolute;right:0;bottom:0;width:9cqw;aspect-ratio:1;background:linear-gradient(135deg,#0000 50%,#d9d1bd 50%);box-shadow:-.6cqw -.6cqw 1cqw #0003;opacity:0}dialog .mc18 .orecchio{animation:m18-gira 1.2s 5.2s ease-in-out infinite alternate}@keyframes m18-gira{from{opacity:1;scale:1}to{opacity:1;scale:1.6;transform-origin:100% 100%}}
+dialog .mc18 .foglio img{animation:m18-disegna 3.1s 1.3s linear backwards}
+@keyframes m18-disegna{0%{clip-path:inset(0 0 100% 0)}12%,33%{clip-path:inset(0 0 68% 0)}45%,66%{clip-path:inset(0 0 36% 0)}78%,100%{clip-path:inset(0 0 0 0)}}
+dialog .mc18:not(.girata) :is(.cade,.app,.targa,.riga,.ttl){opacity:0}dialog .mc18 .ttl{animation:none}
+dialog .mc18.girata .cade{animation:m18-cade .6s .35s cubic-bezier(.3,1.4,.5,1) backwards}dialog .mc18.girata .app{animation:j-poi .4s .6s backwards}@keyframes m18-cade{from{opacity:0;translate:0 -70cqw}}
+dialog .mc18.girata :is(.targa,.riga){animation:j-poi .4s .5s backwards}dialog .mc18.girata .ttl{animation:scrive .7s 1s linear backwards}
 /* ---- carta aperta: il dado gira, esce 10, la cornice si spacca ---- */
 dialog{border:0;padding:0;background:none;margin:auto;width:min(76vw,54vh,600px);overflow:visible}dialog::backdrop{background:#0b0910ee}dialog .card{cursor:pointer}dialog .card:focus-visible{outline:none}
 dialog .in{animation:sway 7s ease-in-out infinite}dialog .hand .in{animation:none}@keyframes sway{0%,100%{transform:perspective(300cqw) rotateX(3deg) rotateY(-9deg)}50%{transform:perspective(300cqw) rotateX(-3deg) rotateY(9deg)}}
@@ -297,6 +314,13 @@ const C=[
   {f:"mc17-4",z:8,s:.1,l:-1.2,t:-8,k:"n3",solo:1},{f:"mc17-5",z:12,s:.1,l:-1.2,t:-8,k:"r2",solo:1},{f:"mc17-6",z:18,s:.1,l:-1.2,t:-8,k:"r3",solo:1,fa:110},
   {f:"mc17-7",z:22,s:.1,l:-1.2,t:-8,k:"r4",solo:1,fa:110}]),
   piu:pi("p-rinforzi",24,"")+pi("p-voli",34,"")+pi("",40,`<b class="clic">click.</b><b class="conta"><span class="c1">×1</span><span class="c2">×6</span><span class="c3">×10</span><span class="c4">×47</span><span class="c5">TROPPI!</span><i class="num"></i></b>`)},
+ {k:"mc18",fallo:true,n:"Scelte sbagliate",chi:"John",tocco:"maestra",frasi:["Chiedi la ricevuta!","Firma dei genitori","Mano sinistra: assente","Rifallo!","Fidarsi è bene..."],
+  ...posa(1024,1536,[{f:"mc18-0",s:.1,l:-1.2,t:-6},
+  {f:"mc18-4",W:162,H:295,z:6,s:.068,l:28,t:20,k:"app e2",solo:1,h:`<span class="appeso"><i></i>${im("mc18-4")}</span>`},
+  {f:"mc18-2",W:522,H:753,z:12,s:.077,l:29.9,t:47,k:"cade",solo:1,fa:112},
+  {f:"mc18-3",W:172,H:304,z:16,s:.072,l:63,t:24,k:"app",solo:1,h:`<span class="appeso"><i></i>${im("mc18-3")}</span>`},
+  {f:"mc18-1",z:3,s:.0878,l:5.05,t:2.6,k:"foglio",solo:1,fa:140,h:im("mc18-1")+`<b class="rossa f1" style="left:62%;top:27%;--r:-6deg">Ti sei fidato?</b><b class="rossa f2" style="left:28%;top:58%;--r:5deg">Voto: 2</b><b class="rossa f3" style="left:66%;top:93%;--r:-4deg">Non si fa!</b><i class="orecchio"></i>`}]),
+  piu:pi("p-maestra",30,"")},
 ];
 const crepe=`<svg class="crepe" viewBox="0 0 100 140" aria-hidden="true">${[["M92 6 80 10 76 8 63 13 58 11 44 17 40 15 27 21",.4],["M92 6 82 17 80 23 71 27 69 33 60 37",.3],["M92 6 96 21 95 27 98 35 96.500 42 100 52",.45],["M92 6 79 3.500 72 4.500 62 1.500 55 2.500 46 0",.45],["M76 8 72 3.500 73 0",.3],["M63 13 60 19 53 22",.22],["M80 23 82 31 78 37",.22],["M95 27 100 29",.35],["M44 17 43 23",.2],["M58 11 54 6 55 2.500",.22],["M98 35 95 38",.3]].map(([d,w])=>`<path d="${d}" pathLength="1" stroke-width="${w}"/>`).join("")}</svg>`;
 // il d10 visto di fronte: il 10 è sulla faccia centrale
@@ -325,6 +349,8 @@ const TOCCO={bacio:(x,e)=>bacio(x,e),
  urla:x=>{battuta(x);colpo(x,"scossa",420)},salta:x=>{battuta(x);colpo(x,"salto",520)},sbuffa:x=>battuta(x),
  botto:x=>colpo(x,"botto",5200),
  ripresa:x=>colpo(x,"dritta",5000),
+ maestra:(x,e)=>{if(!x.classList.contains("girata"))return x.classList.add("girata");const[a,b]=punto(x,e),c=C.find(c=>c.k===x.dataset.k);
+  metti(x,".p-maestra",`<b class="rossa mio" style="left:${Math.min(Math.max(a,36),64)}cqw;top:${Math.min(Math.max(b,12),96)}cqw;--r:${Math.random()*16-8}deg">${c.frasi[giro++%c.frasi.length]}</b>`,4)},
  troppi:(x,e)=>{const[a,b]=punto(x,e),n=(x._n=(x._n||47)+1),r=()=>Math.random();
   metti(x,".p-voli",`<i class="pugno mio" style="left:${a}cqw;top:${b}cqw"></i><img class="vola mio" src="mc17-s4.webp" alt="" style="left:${a-7}cqw;top:${b-12}cqw;--w:14cqw;--dx:${(a<50?-1:1)*(20+r()*30)}cqw;--r:${(a<50?-1:1)*(360+r()*360)}deg">`,6);
   for(const s of[0,1])metti(x,".p-rinforzi",`<img class="rinforzo mio" src="mc17-s${s+1}.webp" alt="" style="left:${(s?62:8)+r()*22}cqw;top:${80+r()*7}cqw;--w:${22+r()*8}cqw;${r()<.5?"scale:-1 1":""}">`,10);
@@ -340,7 +366,7 @@ const N=Q.get("carta");
 if(N!==null&&C[+N]){
 const su=window.parent!==window?window.parent:null,c=C[+N],t=document.createElement("div");document.documentElement.classList.add("solo");t.innerHTML=card(c);
 const via=()=>{if(big.open)return;apri(c);su&&su.tgcReady&&su.tgcReady()};
-Promise.all([...t.querySelectorAll("img")].map(i=>i.decode().catch(()=>0)).concat(["Permanent Marker","Caveat Brush","Metal Mania","Tilt Neon","Chewy","Rock Salt","Cinzel","Bangers","Bungee","Monoton","VT323","Luckiest Guy","Audiowide","Limelight","Pinyon Script","Bowlby One","Shojumaru"].filter((f,i)=>i===+N).map(f=>document.fonts.load(`20px "${f}"`).catch(()=>0)),document.fonts.ready)).then(via);setTimeout(via,6000);
+Promise.all([...t.querySelectorAll("img")].map(i=>i.decode().catch(()=>0)).concat(["Permanent Marker","Caveat Brush","Metal Mania","Tilt Neon","Chewy","Rock Salt","Cinzel","Bangers","Bungee","Monoton","VT323","Luckiest Guy","Audiowide","Limelight","Pinyon Script","Bowlby One","Shojumaru","Gloria Hallelujah"].filter((f,i)=>i===+N).map(f=>document.fonts.load(`20px "${f}"`).catch(()=>0)),document.fonts.ready)).then(via);setTimeout(via,6000);
 big.addEventListener("close",()=>su&&su.tgcClose&&su.tgcClose());
 addEventListener("keydown",e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&su&&su.tgcStep){e.preventDefault();su.tgcStep(d)}});
 }else{
