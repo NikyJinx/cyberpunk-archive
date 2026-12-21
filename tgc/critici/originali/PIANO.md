@@ -30,9 +30,10 @@ Carte premio: un critico o una bella giocata, le assegna solo il GM. Protagonist
 | MC-14 | Ritorno a casa (provvisorio) | Echo e sua madre (nome da chiedere), Crow e due guardie sullo sfondo | **fallimento**, pronta; tocco = porte chiuse e «Bentornata a casa» |
 | MC-15 | Pranzo di famiglia (provvisorio) | Echo, la madre e il padre (nomi da chiedere) | **fallimento**, pronta; incisione da banconota; l'occhio azzurro (controllo mentale della madre, `l_mc15o.py`) affiora ogni 16 s, ruota e svanisce; tocco = «Stai dritta.», Echo si raddrizza con gli occhi azzurri |
 | MC-16 | Ma che cazz... | John | **fallimento**, pronta; serigrafia pop in tre riquadri (affare, click, botto); tocco = si rivede la scena |
+| MC-17 | Ma quanti sono?! | Nana | **fallimento**, da provare; xilografia ukiyo-e, fuori dal magazzino della base Militech; Nana spara, fa click, si mette in guardia e gli agenti la accerchiano a cerchi (×1, ×6, ×10, ×47, «TROPPI!»); tocco = un agente vola via e ne arrivano due. Livelli da `l_mc17.py` (occhi corretti in castano, cerchio composto con il foglio di sei agenti `mc17s`) |
 
 Fallimenti: `fallo:true` nella voce della carta (cornice rossa, dado sull'1, etichetta «Fallimento»). Ogni fallimento ha uno stile di disegno suo; le immagini arrivano già separate, personaggi su tinta unita e sfondo a parte (`l_mc14.py` toglie il verde; quelle di GPT sono già trasparenti: in MC-15 Echo è il file com'è, sala e genitori li separa `l_mc15.py`).
-In programma (prompt in `PROMPT.md`): Nana «Ma quanti sono?!» (onda di nemici alla Hokusai), Kaide «Due di picche» (romanzo rosa).
+In programma (prompt in `PROMPT.md`): Kaide «Due di picche» (romanzo rosa).
 
 Ritagli: `originali/l_mcN.py` con `mc.py` e gli strumenti di `originali/strumenti/`, da copiare in una cartella di lavoro fuori dal repository (con le sottocartelle `src/` e `out/` e `srv.py` avviato). `scatti.py` salva un PNG fermo di ogni carta. Da MC-02 in poi i livelli li posa `posa()`.
 Cornice, dado e targa sono comuni a tutto il set (`index.html`); ogni carta è una voce di `C`, da aggiungere sempre in fondo.

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Momenti Critici</title>
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat+Brush&family=Metal+Mania&family=Tilt+Neon&family=Chewy&family=Rock+Salt&family=Cinzel:wght@700&family=Bangers&family=Bungee&family=Monoton&family=VT323&family=Luckiest+Guy&family=Audiowide&family=Limelight&family=Pinyon+Script&family=Bowlby+One&family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat+Brush&family=Metal+Mania&family=Tilt+Neon&family=Chewy&family=Rock+Salt&family=Cinzel:wght@700&family=Bangers&family=Bungee&family=Monoton&family=VT323&family=Luckiest+Guy&family=Audiowide&family=Limelight&family=Pinyon+Script&family=Bowlby+One&family=Shojumaru&family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
 body{margin:0;background:#0b0910;color:#f6effc;font:500 17px/1.45 Rajdhani,"Segoe UI",sans-serif;overflow-x:clip}
@@ -163,6 +163,35 @@ dialog .mc16 .lampo{animation:j-lampo .55s calc(var(--t) + 3.25s)}@keyframes j-l
 dialog .mc16 .in{animation:j-trema .6s calc(var(--t) + 3.3s)}@keyframes j-trema{0%,100%{translate:0}15%{translate:-3cqw 2cqw}30%{translate:3cqw -2cqw}45%{translate:-2cqw -2cqw}60%{translate:2cqw 1.4cqw}80%{translate:-1cqw 0}}
 dialog .mc16 .ttl{animation:j-entra .3s calc(var(--t) + 4.1s) backwards}dialog .mc16 .resto{animation:j-poi .3s calc(var(--t) + 3.9s) backwards}@keyframes j-poi{from{opacity:0}}
 dialog .mc16.fatto:not(.botto) :is(.v1,.v2,.scoppio,.gio,.pezzo,.lampo,.ttl,.resto),dialog .mc16.fatto:not(.botto) .in{animation:none}dialog .mc16.fatto:not(.botto) .spia{animation:j-spia 1s infinite alternate}
+/* MC-17, Ma quanti sono?!: Nana spara, fa click, si mette in guardia; gli agenti arrivano a cerchi finché sono troppi. Al tocco uno vola via e ne arrivano due */
+.mc17 .ttl{bottom:15cqw;font:400 8cqw/1 Shojumaru,serif;color:#f3e6c8;text-shadow:.5cqw .6cqw 0 #b3121f,0 0 3cqw #000}.mc17 .ttl span{transform:rotate(-3deg)}
+.mc17 .n1,.mc17 .n2,.conta>span:not(.c5),.clic{opacity:0}
+.conta{position:absolute;left:6cqw;top:7cqw;display:grid;justify-items:start;rotate:-7deg;font:400 8cqw/1 Shojumaru,serif;color:#f6ead0}
+.conta>span{grid-area:1/1;padding:1.2cqw 2.2cqw 1.6cqw;background:#c41e2a;border:.5cqw solid #f6ead0;outline:.5cqw solid #c41e2a;box-shadow:0 .8cqw 2cqw #000a}
+.conta .num{grid-area:2/1;margin:2.4cqw 0 0 1cqw;font-size:5cqw;color:#ff5a64;text-shadow:0 0 1cqw #000,0 .3cqw 0 #000}.conta .num:empty{display:none}
+.clic{position:absolute;left:12cqw;top:52cqw;padding:.8cqw 1.8cqw;background:#f6ead0;border:.5cqw solid #111;border-radius:50%;font:400 5cqw/1 Shojumaru,serif;color:#111;rotate:-12deg}
+.rinforzo,.vola{position:absolute;width:var(--w);pointer-events:none}
+.rinforzo{animation:m-sale .45s cubic-bezier(.2,1.3,.4,1) backwards}@keyframes m-sale{from{translate:0 30cqw}}
+.vola{animation:m-vola .9s cubic-bezier(.2,.7,.4,1) forwards}@keyframes m-vola{0%{scale:1}100%{translate:var(--dx) -70cqw;rotate:var(--r);scale:.3;opacity:0}}
+.pugno{position:absolute;width:16cqw;aspect-ratio:1;margin:-8cqw;background:radial-gradient(closest-side,#fff8e6,#ffd46a 35%,#ff5a1f 60%,#0000);border-radius:50%;animation:m-pugno .35s forwards}@keyframes m-pugno{from{scale:.2}to{scale:1.3;opacity:0}}
+/* il battito va sul contenitore: rianimare i timbri li farebbe ricomparire tutti */
+.mc17.ancora .conta{animation:m-batte .3s cubic-bezier(.2,1.6,.4,1)}@keyframes m-batte{from{scale:1.35}}
+.p-rinforzi{clip-path:inset(2.6cqw round 1.2cqw);mask:linear-gradient(#000 98cqw,#0000 110cqw);-webkit-mask:linear-gradient(#000 98cqw,#0000 110cqw)}
+dialog .mc17 .n1,dialog .mc17 .n2{opacity:1}
+dialog .mc17 .n1{animation:m-entra .5s 1.1s backwards,m-via .12s 2.5s forwards}
+dialog .mc17 .n2{animation:m-entra .12s 2.5s backwards,m-via .12s 4.4s forwards}
+dialog .mc17 .n3{animation:m-entra .12s 4.4s backwards}
+dialog .mc17 .r1{animation:m-arriva .5s 2.9s backwards}dialog .mc17 .r2{animation:m-arriva .5s 3.5s backwards}
+dialog .mc17 .r3{animation:m-arriva .5s 4.1s cubic-bezier(.2,1.2,.4,1) backwards;--a:24cqw}dialog .mc17 .r4{animation:m-arriva .5s 4.9s cubic-bezier(.2,1.2,.4,1) backwards;--a:30cqw}
+@keyframes m-entra{from{opacity:0}}@keyframes m-via{to{opacity:0}}@keyframes m-arriva{from{opacity:0;translate:0 var(--a,8cqw)}}
+dialog .mc17 .clic{animation:m-clic .9s 2.1s}@keyframes m-clic{0%{opacity:0;scale:.4}15%,75%{opacity:1;scale:1}100%{opacity:0}}
+dialog .mc17 .conta>span{opacity:1}
+dialog .mc17 .c1{animation:m-timbro .3s 1.4s backwards,m-via .1s 2.9s forwards}dialog .mc17 .c2{animation:m-timbro .3s 2.9s backwards,m-via .1s 3.5s forwards}
+dialog .mc17 .c3{animation:m-timbro .3s 3.5s backwards,m-via .1s 4.1s forwards}dialog .mc17 .c4{animation:m-timbro .3s 4.1s backwards,m-via .1s 4.9s forwards}
+dialog .mc17 .c5{animation:m-timbro .35s 4.9s backwards}
+@keyframes m-timbro{from{opacity:0;scale:2.4;rotate:-14deg}}
+dialog .mc17 .ttl{animation-delay:5.3s}
+@media(prefers-reduced-motion:reduce){dialog .mc17 .n1,dialog .mc17 .n2,dialog .mc17 .conta>span:not(.c5){opacity:0}}
 /* ---- carta aperta: il dado gira, esce 10, la cornice si spacca ---- */
 dialog{border:0;padding:0;background:none;margin:auto;width:min(76vw,54vh,600px);overflow:visible}dialog::backdrop{background:#0b0910ee}dialog .card{cursor:pointer}dialog .card:focus-visible{outline:none}
 dialog .in{animation:sway 7s ease-in-out infinite}dialog .hand .in{animation:none}@keyframes sway{0%,100%{transform:perspective(300cqw) rotateX(3deg) rotateY(-9deg)}50%{transform:perspective(300cqw) rotateX(-3deg) rotateY(9deg)}}
@@ -263,6 +292,11 @@ const C=[
   bg:`<span class="vig v1">${im("mc16-1")}<b class="dida">UN AFFARE!</b></span><span class="vig v2">${im("mc16-2")}<i class="spia"></i><b class="dida">CLICK.</b></span><span class="vig v3"></span>`,
   up:pi("",6,scoppio)+posa(1254,1254,[{f:"mc16-1",s:.1,l:0,t:0},{f:"mc16-3",z:18,s:.073,l:5.600,t:34,k:"gio",fa:106,solo:1}]).up,
   piu:pi("",4,`<span class="resto">${fumo(22,42,7,0)+fumo(30,38,9,-1.2)+fumo(36,36,6,-2.4)}</span>`)+pi("",27,pezzo(0,97,38,10,38)+pezzo(1,88,88,9,12)+pezzo(2,101,66,9,-30)+pezzo(3,12,64,10,-18)+pezzo(1,101,50,6,30)+pezzo(0,8,90,8,-120)+pezzo(3,94,104,7,24)+`<span class="resto">${lustro(77,60,0)+lustro(82,66,1.700)}</span>`)+pi("",44,`<i class="lampo"></i>`)},
+ {k:"mc17",fallo:true,n:"Ma quanti sono?!",chi:"Nana",tocco:"troppi",...posa(1024,1536,[{f:"mc17-0",s:.1,l:-1.2,t:-8},
+  {f:"mc17-1",z:4,s:.1,l:-1.2,t:-8,k:"r1",solo:1},{f:"mc17-2",z:8,s:.1,l:-1.2,t:-8,k:"n1",solo:1},{f:"mc17-3",z:8,s:.1,l:-1.2,t:-8,k:"n2",solo:1},
+  {f:"mc17-4",z:8,s:.1,l:-1.2,t:-8,k:"n3",solo:1},{f:"mc17-5",z:12,s:.1,l:-1.2,t:-8,k:"r2",solo:1},{f:"mc17-6",z:18,s:.1,l:-1.2,t:-8,k:"r3",solo:1,fa:110},
+  {f:"mc17-7",z:22,s:.1,l:-1.2,t:-8,k:"r4",solo:1,fa:110}]),
+  piu:pi("p-rinforzi",24,"")+pi("p-voli",34,"")+pi("",40,`<b class="clic">click.</b><b class="conta"><span class="c1">×1</span><span class="c2">×6</span><span class="c3">×10</span><span class="c4">×47</span><span class="c5">TROPPI!</span><i class="num"></i></b>`)},
 ];
 const crepe=`<svg class="crepe" viewBox="0 0 100 140" aria-hidden="true">${[["M92 6 80 10 76 8 63 13 58 11 44 17 40 15 27 21",.4],["M92 6 82 17 80 23 71 27 69 33 60 37",.3],["M92 6 96 21 95 27 98 35 96.500 42 100 52",.45],["M92 6 79 3.500 72 4.500 62 1.500 55 2.500 46 0",.45],["M76 8 72 3.500 73 0",.3],["M63 13 60 19 53 22",.22],["M80 23 82 31 78 37",.22],["M95 27 100 29",.35],["M44 17 43 23",.2],["M58 11 54 6 55 2.500",.22],["M98 35 95 38",.3]].map(([d,w])=>`<path d="${d}" pathLength="1" stroke-width="${w}"/>`).join("")}</svg>`;
 // il d10 visto di fronte: il 10 è sulla faccia centrale
@@ -291,6 +325,10 @@ const TOCCO={bacio:(x,e)=>bacio(x,e),
  urla:x=>{battuta(x);colpo(x,"scossa",420)},salta:x=>{battuta(x);colpo(x,"salto",520)},sbuffa:x=>battuta(x),
  botto:x=>colpo(x,"botto",5200),
  ripresa:x=>colpo(x,"dritta",5000),
+ troppi:(x,e)=>{const[a,b]=punto(x,e),n=(x._n=(x._n||47)+1),r=()=>Math.random();
+  metti(x,".p-voli",`<i class="pugno mio" style="left:${a}cqw;top:${b}cqw"></i><img class="vola mio" src="mc17-s4.webp" alt="" style="left:${a-7}cqw;top:${b-12}cqw;--w:14cqw;--dx:${(a<50?-1:1)*(20+r()*30)}cqw;--r:${(a<50?-1:1)*(360+r()*360)}deg">`,6);
+  for(const s of[0,1])metti(x,".p-rinforzi",`<img class="rinforzo mio" src="mc17-s${s+1}.webp" alt="" style="left:${(s?62:8)+r()*22}cqw;top:${80+r()*7}cqw;--w:${22+r()*8}cqw;${r()<.5?"scale:-1 1":""}">`,10);
+  x.querySelector(".num").textContent="×"+n;colpo(x,"ancora",320)},
  bentornata:x=>colpo(x,"casa",3200),
  blocca:x=>colpo(x,"negato",700),
  spingi:(x,e)=>{colpo(x,"spinge",420);TOCCO.cuori(x,e)},
@@ -302,7 +340,7 @@ const N=Q.get("carta");
 if(N!==null&&C[+N]){
 const su=window.parent!==window?window.parent:null,c=C[+N],t=document.createElement("div");document.documentElement.classList.add("solo");t.innerHTML=card(c);
 const via=()=>{if(big.open)return;apri(c);su&&su.tgcReady&&su.tgcReady()};
-Promise.all([...t.querySelectorAll("img")].map(i=>i.decode().catch(()=>0)).concat(["Permanent Marker","Caveat Brush","Metal Mania","Tilt Neon","Chewy","Rock Salt","Cinzel","Bangers","Bungee","Monoton","VT323","Luckiest Guy","Audiowide","Limelight","Pinyon Script","Bowlby One"].filter((f,i)=>i===+N).map(f=>document.fonts.load(`20px "${f}"`).catch(()=>0)),document.fonts.ready)).then(via);setTimeout(via,6000);
+Promise.all([...t.querySelectorAll("img")].map(i=>i.decode().catch(()=>0)).concat(["Permanent Marker","Caveat Brush","Metal Mania","Tilt Neon","Chewy","Rock Salt","Cinzel","Bangers","Bungee","Monoton","VT323","Luckiest Guy","Audiowide","Limelight","Pinyon Script","Bowlby One","Shojumaru"].filter((f,i)=>i===+N).map(f=>document.fonts.load(`20px "${f}"`).catch(()=>0)),document.fonts.ready)).then(via);setTimeout(via,6000);
 big.addEventListener("close",()=>su&&su.tgcClose&&su.tgcClose());
 addEventListener("keydown",e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&su&&su.tgcStep){e.preventDefault();su.tgcStep(d)}});
 }else{
