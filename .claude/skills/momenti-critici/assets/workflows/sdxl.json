@@ -1,0 +1,12 @@
+{
+  "1": {"class_type": "CheckpointLoaderSimple", "_meta": {"title": "Checkpoint SDXL / Pony / Illustrious"},
+        "inputs": {"ckpt_name": "sdxl.safetensors"}},
+  "4": {"class_type": "CLIPTextEncode", "_meta": {"title": "Prompt positivo"}, "inputs": {"text": "", "clip": ["1", 1]}},
+  "5": {"class_type": "CLIPTextEncode", "_meta": {"title": "Prompt negativo"}, "inputs": {"text": "", "clip": ["1", 1]}},
+  "6": {"class_type": "EmptyLatentImage", "inputs": {"width": 848, "height": 1184, "batch_size": 1}},
+  "7": {"class_type": "KSampler",
+        "inputs": {"seed": 0, "steps": 30, "cfg": 6.0, "sampler_name": "dpmpp_2m", "scheduler": "karras", "denoise": 1.0,
+                   "model": ["1", 0], "positive": ["4", 0], "negative": ["5", 0], "latent_image": ["6", 0]}},
+  "8": {"class_type": "VAEDecode", "inputs": {"samples": ["7", 0], "vae": ["1", 2]}},
+  "9": {"class_type": "SaveImage", "inputs": {"filename_prefix": "cyberpunk-card", "images": ["8", 0]}}
+}

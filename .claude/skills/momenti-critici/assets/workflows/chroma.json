@@ -1,0 +1,21 @@
+{
+  "1": {"class_type": "UNETLoader", "_meta": {"title": "Modello (Chroma / Kroma)"},
+        "inputs": {"unet_name": "chroma.safetensors", "weight_dtype": "default"}},
+  "2": {"class_type": "CLIPLoader", "_meta": {"title": "Text encoder T5-XXL"},
+        "inputs": {"clip_name": "t5xxl_fp8_e4m3fn.safetensors", "type": "chroma", "device": "default"}},
+  "3": {"class_type": "VAELoader", "_meta": {"title": "VAE Flux"},
+        "inputs": {"vae_name": "ae.safetensors"}},
+  "10": {"class_type": "T5TokenizerOptions", "_meta": {"title": "Opzioni tokenizer (Chroma)"},
+        "inputs": {"clip": ["2", 0], "min_padding": 1, "min_length": 0}},
+  "4": {"class_type": "CLIPTextEncode", "_meta": {"title": "Prompt positivo"},
+        "inputs": {"text": "", "clip": ["10", 0]}},
+  "5": {"class_type": "CLIPTextEncode", "_meta": {"title": "Prompt negativo"},
+        "inputs": {"text": "", "clip": ["10", 0]}},
+  "6": {"class_type": "EmptySD3LatentImage", "_meta": {"title": "Dimensioni"},
+        "inputs": {"width": 1008, "height": 1408, "batch_size": 1}},
+  "7": {"class_type": "KSampler", "_meta": {"title": "Sampler"},
+        "inputs": {"seed": 0, "steps": 12, "cfg": 1.0, "sampler_name": "dpmpp_2m_sde_gpu", "scheduler": "simple",
+                   "denoise": 1.0, "model": ["1", 0], "positive": ["4", 0], "negative": ["5", 0], "latent_image": ["6", 0]}},
+  "8": {"class_type": "VAEDecode", "inputs": {"samples": ["7", 0], "vae": ["3", 0]}},
+  "9": {"class_type": "SaveImage", "inputs": {"filename_prefix": "cyberpunk-card", "images": ["8", 0]}}
+}

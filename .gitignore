@@ -1,4 +1,6 @@
-.claude/
+# .claude: impostazioni locali escluse, le skill condivise (tutti i PC le ricevono con git pull) incluse
+.claude/*
+!.claude/skills/
 PROMEMORIA.md
 *.bak
 Thumbs.db
