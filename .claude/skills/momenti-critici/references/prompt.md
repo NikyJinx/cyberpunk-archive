@@ -74,3 +74,16 @@ Se ci sono i dati di generazione (Civitai/ComfyUI), annota modello, sampler, sch
 - I personaggi che entrano da un lato devono essere interi da quel lato.
 - Lascia spazio sopra le teste se il livello deve uscire dalla cornice (`su`).
 - Il quarto in basso dello sfondo è coperto dalla targa e dal titolo: niente di importante lì.
+
+## Lezioni dalle ultime carte (MC-17…MC-19)
+
+- **Gemini rifiuta i nomi** di artisti, opere famose e aziende («Hokusai's great wave», «Militech»): risponde «third-party content providers». Descrivi la forma e lo stile a parole e allega un riferimento. GPT li accetta, ma loghi e nomi di aziende rischiano lettere storte: meglio evitarli anche lì.
+- **GPT a volte disegna la scacchiera** invece della trasparenza (l'immagine è RGB, senza alfa). Aggiungi «IMPORTANT: real transparent PNG background (alpha channel). Do NOT draw a checkerboard pattern.». Se capita lo stesso, non serve rigenerare: `senza_scacchiera()` in `tgc/critici/originali/l_mc19.py` la toglie (anche nei buchi tra i capelli).
+- **Controlla sempre la trasparenza** delle immagini ricevute (modo RGBA e percentuale di pixel trasparenti) prima di dire che va bene.
+- **Gli occhi cambiano colore** anche con la riga EYES: se succede, si correggono in codice senza rigenerare (`occhi()` in `l_mc17.py`).
+- **Stili grezzi** (fumetto underground, zine): GPT tende a rifinire. Se viene troppo pulito, chiedi nella stessa chat «Redraw the SAME image, change only the style» con: crude, loose, scratchy; thick wobbly outlines; FLAT colors only, no shading, no gradients, no shine; grotesque distortion; «not anime, not manga, not a polished illustration, not semi-realistic». Il blocco STYLE che ha funzionato poi va ripetuto per intero in tutti i prompt successivi, con «Keep EXACTLY the same style as the corrected image».
+- **Stile dal riferimento**: allegalo solo al primo prompt della chat, poi GPT lo prende dalle immagini già fatte. Se non lo segue, in una chat nuova chiedi prima «Describe the art style of this image in detail» e usa quella descrizione come STYLE.
+- **Molte figure uguali** (folle, eserciti): non chiederle già composte. Chiedi un foglio di 6 figure singole separate, in viste diverse (di spalle, tre quarti, profilo, di fronte); la folla si compone in codice con copie specchiate e ridimensionate (`l_mc17.py`).
+- **Sequenze di scene**: un foglio con 2-3 vignette in una sola immagine costa una generazione sola e resta coerente (MC-18).
+- **Un'immagine di sfondo basta per due scene** (prima e dopo): la differenza la fanno i personaggi, non un filtro scuro sopra (all'utente non piace che i colori si attenuino).
+

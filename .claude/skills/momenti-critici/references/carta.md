@@ -59,7 +59,7 @@ Valori tipici:
 
 ### Tocchi già usati (oggetto TOCCO)
 
-`bacio` (MC-01), `scatto` flash (MC-02), `tira` (MC-03), `luci` cambio di colore (MC-04), `cuori` (MC-05), `rossetto` scritta (MC-06), `petali` (MC-07), `urla` battuta + scossa (MC-08), `salta` (MC-09), `canta` note (MC-10), `blocca` (MC-11), `spingi` (MC-12), `sbuffa` (MC-13), `bentornata` (MC-14), `ripresa` (MC-15), `botto` (MC-16).
+`bacio` (MC-01), `scatto` flash (MC-02), `tira` (MC-03), `luci` cambio di colore (MC-04), `cuori` (MC-05), `rossetto` scritta (MC-06), `petali` (MC-07), `urla` battuta + scossa (MC-08), `salta` (MC-09), `canta` note (MC-10), `blocca` (MC-11), `spingi` (MC-12), `sbuffa` (MC-13), `bentornata` (MC-14), `ripresa` (MC-15), `botto` (MC-16), `troppi` un nemico vola via e ne arrivano due (MC-17), `maestra` correzioni a penna rossa (MC-18), `braindance` scena dopo scena e battute (MC-19).
 
 Strumenti già pronti:
 - `colpo(x, classe, ms)`: aggiunge una classe alla carta per ms millisecondi, così un'animazione CSS riparte a ogni tocco;
@@ -88,7 +88,7 @@ Due posti, nella stessa posizione:
 1. la riga `<link href="https://fonts.googleapis.com/css2?family=...">` in testa: aggiungi `&family=Nome+Font` (con il peso, se serve: `:wght@700`);
 2. la lista nello script, `["Permanent Marker","Caveat Brush",...]`: l'elemento con indice N-1 è il font della carta MC-N. Serve per aspettare il font prima di mostrare la carta aperta da sola (`?carta=`).
 
-Font già usati: Permanent Marker, Caveat Brush, Metal Mania, Tilt Neon, Chewy, Rock Salt, Cinzel, Bangers, Bungee, Monoton, VT323, Luckiest Guy, Audiowide, Limelight, Pinyon Script, Bowlby One. Meglio sceglierne uno nuovo, adatto allo stile.
+Font già usati: Permanent Marker, Caveat Brush, Metal Mania, Tilt Neon, Chewy, Rock Salt, Cinzel, Bangers, Bungee, Monoton, VT323, Luckiest Guy, Audiowide, Limelight, Pinyon Script, Bowlby One, Shojumaru, Gloria Hallelujah, Rubik Wet Paint (in più Nanum Pen Script per le correzioni della MC-18). Meglio sceglierne uno nuovo, adatto allo stile.
 
 ## Controlli
 
@@ -97,3 +97,14 @@ Font già usati: Permanent Marker, Caveat Brush, Metal Mania, Tilt Neon, Chewy, 
 - Il viso di chi conta non va sotto la targa (ultimi 40cqw) né sotto il dado (in alto a destra).
 - Telefono 375 px: niente scorrimento orizzontale.
 - Console senza errori.
+
+## Carte a tocchi (scena dopo scena)
+
+Dalla MC-18 il primo tocco può cambiare scena invece di fare un effetto: la carta resta sulla prima scena finché l'utente tocca. Lo schema (vedi MC-18 e MC-19):
+- il tocco aggiunge una classe alla carta (`girata`, `sveglio`) e i tocchi dopo fanno l'effetto normale;
+- in `dialog .mcN:not(.classe)` si nascondono la scena finale, il titolo (`.ttl{animation:none}`) e, se serve, targa e riga; con `.classe` si mostrano con `j-poi` e `scrive`;
+- nella griglia (fuori dal `dialog`) si vede la scena finale: la prima scena ha `opacity:0` di base;
+- non aggiungere la classe `fatto` prima del cambio di scena: toglierebbe gli ingressi `poi`/`sx`/`dx`/`giu` e li farebbe comparire subito;
+- gli effetti sullo sfondo (casse che pompano, neon che pulsano) vanno dentro il piano dello sfondo: `p.bg.replace('</span>', html + '</span>')`, con misure in cqw (pixel × `s`), perché il piano ha un margine e si sposta con l'inclinazione;
+- un livello con solo le parti luminose dello sfondo (`mc19-n`, con `mix-blend-mode:screen` dentro lo sfondo) fa brillare neon e laser senza ridisegnarli.
+
