@@ -87,3 +87,7 @@ Se ci sono i dati di generazione (Civitai/ComfyUI), annota modello, sampler, sch
 - **Sequenze di scene**: un foglio con 2-3 vignette in una sola immagine costa una generazione sola e resta coerente (MC-18).
 - **Un'immagine di sfondo basta per due scene** (prima e dopo): la differenza la fanno i personaggi, non un filtro scuro sopra (all'utente non piace che i colori si attenuino).
 
+
+## Pixel art
+
+GPT fa un finto pixel, con quadretti piccoli e irregolari. Nel prompt chiedi figure alte circa 72 pixel, 16 colori, testa e pugni grandi e vestiti a zone piatte senza toppe né grana; poi i pixel veri si fanno in codice, come in `originali/l_mc22.py` (colore mediano per cella, tavolozza ridotta, contorno nero di 1 pixel, filo di luce attorno a chi è vestito di scuro). Tutte le figure hanno pixel della stessa misura, anche il PG. Gli occhi non si ridisegnano a mano (all'utente non sono piaciuti): si cerca l'allineamento della griglia che li conserva meglio, come fa `nana()`. Un braccio diverso dall'altro va descritto posa per posa («the arm stretched out is ALL METAL»), altrimenti li mescola.

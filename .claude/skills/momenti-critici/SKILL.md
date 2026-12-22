@@ -43,6 +43,8 @@ Ogni carta ha uno stile di disegno suo, e ogni fallimento ne ha uno diverso da t
 
 ## 3. Posa, scena e prompt
 
+**Ogni carta ha almeno 2 sequenze da animare** (per esempio: prima e dopo, azione e conseguenza), che si susseguono toccando la carta. Proponile già con l'idea della scena e conta le pose che servono per ognuna.
+
 Decidi con l'utente posa ed espressione di ognuno, inquadratura, ambiente, luce e cosa si anima. Pensa già ai livelli: chi sta davanti, chi dietro, chi entra in scena e da che lato.
 
 Poi scrivi i prompt seguendo `references/prompt.md`. In breve:

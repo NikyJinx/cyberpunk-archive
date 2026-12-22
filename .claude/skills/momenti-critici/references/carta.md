@@ -59,7 +59,7 @@ Valori tipici:
 
 ### Tocchi già usati (oggetto TOCCO)
 
-`bacio` (MC-01), `scatto` flash (MC-02), `tira` (MC-03), `luci` cambio di colore (MC-04), `cuori` (MC-05), `rossetto` scritta (MC-06), `petali` (MC-07), `urla` battuta + scossa (MC-08), `salta` (MC-09), `canta` note (MC-10), `blocca` (MC-11), `spingi` (MC-12), `sbuffa` (MC-13), `bentornata` (MC-14), `ripresa` (MC-15), `botto` (MC-16), `troppi` un nemico vola via e ne arrivano due (MC-17), `maestra` correzioni a penna rossa (MC-18), `braindance` scena dopo scena e battute (MC-19).
+`bacio` (MC-01), `scatto` flash (MC-02), `tira` (MC-03), `luci` cambio di colore (MC-04), `cuori` (MC-05), `rossetto` scritta (MC-06), `petali` (MC-07), `urla` battuta + scossa (MC-08), `salta` (MC-09), `canta` note (MC-10), `blocca` (MC-11), `spingi` (MC-12), `sbuffa` (MC-13), `bentornata` (MC-14), `ripresa` (MC-15), `botto` (MC-16), `troppi` un nemico vola via e ne arrivano due (MC-17), `maestra` correzioni a penna rossa (MC-18), `braindance` scena dopo scena e battute (MC-19), `progetto` si entra e si esce dal foglio, poi laser e battute del gatto (MC-20), `pacco` tre scene di burattini, poi minacce (MC-21), `rissa` picchiaduro: un nemico a tocco, poi il calcio volante (MC-22).
 
 Strumenti già pronti:
 - `colpo(x, classe, ms)`: aggiunge una classe alla carta per ms millisecondi, così un'animazione CSS riparte a ogni tocco;
@@ -88,7 +88,7 @@ Due posti, nella stessa posizione:
 1. la riga `<link href="https://fonts.googleapis.com/css2?family=...">` in testa: aggiungi `&family=Nome+Font` (con il peso, se serve: `:wght@700`);
 2. la lista nello script, `["Permanent Marker","Caveat Brush",...]`: l'elemento con indice N-1 è il font della carta MC-N. Serve per aspettare il font prima di mostrare la carta aperta da sola (`?carta=`).
 
-Font già usati: Permanent Marker, Caveat Brush, Metal Mania, Tilt Neon, Chewy, Rock Salt, Cinzel, Bangers, Bungee, Monoton, VT323, Luckiest Guy, Audiowide, Limelight, Pinyon Script, Bowlby One, Shojumaru, Gloria Hallelujah, Rubik Wet Paint (in più Nanum Pen Script per le correzioni della MC-18). Meglio sceglierne uno nuovo, adatto allo stile.
+Font già usati: Permanent Marker, Caveat Brush, Metal Mania, Tilt Neon, Chewy, Rock Salt, Cinzel, Bangers, Bungee, Monoton, VT323, Luckiest Guy, Audiowide, Limelight, Pinyon Script, Bowlby One, Shojumaru, Gloria Hallelujah, Rubik Wet Paint, Architects Daughter, Stardos Stencil, Press Start 2P (in più Nanum Pen Script per le correzioni della MC-18). Meglio sceglierne uno nuovo, adatto allo stile.
 
 ## Controlli
 
@@ -99,6 +99,8 @@ Font già usati: Permanent Marker, Caveat Brush, Metal Mania, Tilt Neon, Chewy, 
 - Console senza errori.
 
 ## Carte a tocchi (scena dopo scena)
+
+Più pose e più personaggi sulla stessa scena (MC-22): un solo livello con `W:100,H:140,s:1,l:0,t:0` e tutti gli sprite dentro `h`, così il ritaglio della cornice vale per tutti; la posa sta in `data-p` sulla carta e i passaggi li fa il tocco con `setTimeout`. Prima di dare un nome a una classe cerca se esiste già nel file (`vola`, `lampo`…): le regole di altre carte valgono ovunque.
 
 Dalla MC-18 il primo tocco può cambiare scena invece di fare un effetto: la carta resta sulla prima scena finché l'utente tocca. Lo schema (vedi MC-18 e MC-19):
 - il tocco aggiunge una classe alla carta (`girata`, `sveglio`) e i tocchi dopo fanno l'effetto normale;
